@@ -41,6 +41,20 @@ export function stopWatchingPosition(id?: number) {
     }
 }
 
+export function requestCurrentPosition(): Promise<Location | null> {
+    return new Promise(resolve => {
+        if (!navigator.geolocation) {
+            resolve(null);
+            return;
+        }
+        navigator.geolocation.getCurrentPosition(
+            position => resolve({lat: position.coords.latitude, lng: position.coords.longitude}),
+            () => resolve(null),
+            {enableHighAccuracy: true, timeout: 10000, maximumAge: 0},
+        );
+    });
+}
+
 async function getLocationFromGoogle(): Promise<GetLocationResponseData> {
     const response = await fetch(
         `https://www.googleapis.com/geolocation/v1/geolocate?key=${config.googleMapsApiKey}`,
