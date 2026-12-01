@@ -30,8 +30,9 @@ export const create = mutation({
         assertValidMapPointCoordinates(location.latitude, location.longitude);
         assertObjectFieldLengths(location);
         await assertImageCapturable(ctx, imageId, user._id);
+        const billingKey = await findUserOpenRouterKey(ctx, user._id);
         // An account paying for its own analyses has nothing to ration.
-        if (!(await findUserOpenRouterKey(ctx, user._id))) {
+        if (!billingKey) {
             await consumePhotoCaptureQuota(ctx, user._id);
         }
 
@@ -41,6 +42,7 @@ export const create = mutation({
             ...location,
             status: 'processing',
             attempts: 1,
+            billingKeyId: billingKey?._id,
         });
         await ctx.scheduler.runAfter(0, internal.photoCaptureAnalysis.analyze, {captureId});
         return captureId;
@@ -103,14 +105,15 @@ export const loadAnalysisInput = internalQuery({
         if (capture?.status !== 'processing') {
             return null;
         }
-        const [image, userKey] = await Promise.all([
+        const [image, billingKey] = await Promise.all([
             ctx.db.get('images', capture.imageId),
-            findUserOpenRouterKey(ctx, capture.createdById),
+            capture.billingKeyId ? ctx.db.get('userOpenRouterKeys', capture.billingKeyId) : null,
         ]);
         return {
             imageUrl: image ? await ctx.storage.getUrl(image.originalStorageId) : null,
             context: await loadAnalysisContext(ctx, capture),
-            userApiKey: userKey?.apiKey ?? null,
+            isUserFunded: capture.billingKeyId !== undefined,
+            userApiKey: billingKey?.apiKey ?? null,
         };
     },
 });
