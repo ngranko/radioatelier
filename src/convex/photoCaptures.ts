@@ -4,7 +4,6 @@ import type {Doc, Id} from './_generated/dataModel';
 import {mutation, type MutationCtx, query, type QueryCtx} from './_generated/server';
 import {resolveImageThumbnailUrl} from './helpers/imageStorage';
 import {isImageInGallery} from './helpers/objectImages';
-import {consumePhotoCaptureQuota, readPhotoCaptureQuota} from './helpers/photoCaptures/quota';
 import {findUserOpenRouterKey} from './helpers/photoCaptures/userKeys';
 import {
     assertObjectFieldLengths,
@@ -22,10 +21,8 @@ export const create = mutation({
         assertValidMapPointCoordinates(location.latitude, location.longitude);
         assertObjectFieldLengths(location);
         await assertImageCapturable(ctx, imageId, user._id);
-        const billingKey = await findUserOpenRouterKey(ctx, user._id);
-        // An account paying for its own analyses has nothing to ration.
-        if (!billingKey) {
-            await consumePhotoCaptureQuota(ctx, user._id);
+        if (!(await findUserOpenRouterKey(ctx, user._id))) {
+            throw new ConvexError({kind: 'KeyMissing'});
         }
 
         const captureId = await ctx.db.insert('photoCaptures', {
@@ -34,7 +31,6 @@ export const create = mutation({
             ...location,
             status: 'processing',
             attempts: 1,
-            billingKeyId: billingKey?._id,
         });
         await ctx.scheduler.runAfter(0, internal.photoCaptureAnalysis.analyze, {captureId});
         return captureId;
@@ -92,18 +88,6 @@ export const getManualDraft = query({
             image: url ? {id: capture.imageId, url, previewUrl: ''} : null,
             location: {address: capture.address, city: capture.city, country: capture.country},
         };
-    },
-});
-
-export const getQuota = query({
-    args: {},
-    handler: async ctx => {
-        const user = await getCurrentUserOrThrow(ctx);
-        const [userKey, quota] = await Promise.all([
-            findUserOpenRouterKey(ctx, user._id),
-            readPhotoCaptureQuota(ctx, user._id),
-        ]);
-        return {isUnlimited: userKey !== null, ...quota};
     },
 });
 

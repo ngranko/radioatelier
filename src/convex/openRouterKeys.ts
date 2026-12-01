@@ -1,6 +1,6 @@
 import {ConvexError, v} from 'convex/values';
 import {internal} from './_generated/api';
-import {action, internalMutation, mutation} from './_generated/server';
+import {action, internalMutation, mutation, query} from './_generated/server';
 import {findUserOpenRouterKey} from './helpers/photoCaptures/userKeys';
 import {getCurrentUserOrThrow} from './users';
 
@@ -28,6 +28,14 @@ export const store = internalMutation({
         } else {
             await ctx.db.insert('userOpenRouterKeys', {userId: user._id, apiKey});
         }
+    },
+});
+
+export const getStatus = query({
+    args: {},
+    handler: async ctx => {
+        const user = await getCurrentUserOrThrow(ctx);
+        return {isConnected: (await findUserOpenRouterKey(ctx, user._id)) !== null};
     },
 });
 
