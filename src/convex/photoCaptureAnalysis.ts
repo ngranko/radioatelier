@@ -17,7 +17,11 @@ export const analyze = internalAction({
             if (!input) {
                 return;
             }
-            const analysis = await analyzePhoto({...input, apiKey: requireArchiveKey()});
+            const {isUserFunded, userApiKey, ...photo} = input;
+            const analysis = await analyzePhoto({
+                ...photo,
+                apiKey: isUserFunded ? requireUserKey(userApiKey) : requireArchiveKey(),
+            });
             await ctx.runMutation(internal.photoCaptures.complete, {captureId, ...analysis});
         } catch (error) {
             console.error('Photo capture analysis failed:', error);
@@ -28,6 +32,15 @@ export const analyze = internalAction({
         }
     },
 });
+
+// A capture created on the owner's key skipped the hourly bucket, so a key
+// disconnected since then must not hand its analysis to the archive's key.
+function requireUserKey(key: string | null) {
+    if (!key) {
+        throw new MissingKeyError('The OpenRouter key funding this capture was disconnected');
+    }
+    return key;
+}
 
 function requireArchiveKey() {
     const key = process.env.OPENROUTER_API_KEY?.trim();

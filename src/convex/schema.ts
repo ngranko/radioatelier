@@ -103,9 +103,17 @@ export default defineSchema({
         status: v.union(v.literal('processing'), v.literal('failed')),
         attempts: v.number(),
         failureReason: v.optional(v.string()),
+        // Set when the owner's own key pays for the capture, which then skipped
+        // the hourly bucket; the analysis must not fall back to the archive's key.
+        billingKeyId: v.optional(v.id('userOpenRouterKeys')),
     })
         .index('byCreatedById', ['createdById'])
         .index('byImageId', ['imageId']),
+    // Only internal functions read this table: a key never travels back to a browser.
+    userOpenRouterKeys: defineTable({
+        userId: v.id('users'),
+        apiKey: v.string(),
+    }).index('byUserId', ['userId']),
     privateTags: defineTable({
         name: v.string(),
         createdById: v.id('users'),
