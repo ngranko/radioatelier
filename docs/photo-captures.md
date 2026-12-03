@@ -4,7 +4,7 @@ A photo capture adds an Object from a photo taken on the spot. The browser sends
 
 ## Capture
 
-`photoCapture/photoCaptureButton.svelte` is a camera chip at the bottom left of the map, shown only where the main pointer is coarse (`pointer-coarse:`), so phones and tablets get it and laptops don't. It opens the camera directly through `capture="environment"`; there is no gallery path.
+`photoCapture/photoCaptureButton.svelte` is a camera chip at the bottom left of the map, shown only where the main pointer is coarse (`pointer-coarse:`), so phones and tablets get it and laptops don't. A touchscreen laptop doesn't either, because its main pointer is still the touchpad or mouse. On phones and tablets the chip opens the camera directly through `capture="environment"`; there is no gallery path. Desktop browsers ignore `capture`, so a 2-in-1 whose browser reports a coarse main pointer, such as one in tablet mode, gets the chip with a file picker instead, and a picked photo without EXIF GPS takes the device's current position.
 
 Before opening the camera the chip checks the hourly limit (see [Limits](#limits-and-keys)). A photo taken through the browser's camera input is not saved to the camera roll, so a photo that cannot be sent would be lost.
 
@@ -18,7 +18,7 @@ If sending fails, the photo and its coordinates are stored in IndexedDB (`unsent
 
 ## Analysis
 
-`photoCaptures.create` checks that the caller uploaded the image and that no gallery or other capture holds it, charges the limit, stores a `photoCaptures` row (`processing`, attempt 1) and schedules `photoCaptureAnalysis.analyze`.
+`photoCaptures.create` checks that the caller uploaded the image and that no gallery or other capture holds it, charges the limit, stores a `photoCaptures` row (`processing`, attempt 1) and schedules `photoCaptureAnalysis.analyze`. The chip never reuses an upload, but the mutation is public and accepts any image id, so the server can't rely on that. The gallery writer skips an image that another gallery already holds. Without the check, a photo already in a gallery, or sent to a second capture, would use up an analysis and then become an Object with no photo.
 
 The action sends the photo inline to OpenRouter's chat completions endpoint with a strict JSON schema (`helpers/photoCaptures/`):
 
