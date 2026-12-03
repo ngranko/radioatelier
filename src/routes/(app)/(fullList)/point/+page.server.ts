@@ -6,6 +6,7 @@ import {getConvexClient} from '$lib/server/convexClient';
 import {getPostHogClient} from '$lib/server/posthog';
 import {normalizeLatitude, normalizeLongitude} from '$lib/utils/coordinates.ts';
 import {type Actions, error, fail, redirect} from '@sveltejs/kit';
+import type {ConvexHttpClient} from 'convex/browser';
 import {superValidate} from 'sveltekit-superforms';
 import {zod4} from 'sveltekit-superforms/adapters';
 
@@ -25,11 +26,7 @@ export const load = async ({url, locals, isDataRequest}) => {
         : null;
 
     const addressResult =
-        placeId || capture
-            ? capture
-            : await client
-                  .action(api.locations.getAddress, {latitude, longitude})
-                  .catch(() => null);
+        capture?.location ?? (await lookUpAddress(client, placeId, {latitude, longitude}));
 
     const placeResult = placeId
         ? await client.action(api.search.googlePlaceDetails, {placeId}).catch(() => null)
@@ -113,6 +110,18 @@ export const actions: Actions = {
         }
     },
 };
+
+// A Google place brings its own address with the place details.
+async function lookUpAddress(
+    client: ConvexHttpClient,
+    placeId: string | null,
+    position: {latitude: number; longitude: number},
+) {
+    if (placeId) {
+        return null;
+    }
+    return client.action(api.locations.getAddress, position).catch(() => null);
+}
 
 function composePointPreview({
     latitude,

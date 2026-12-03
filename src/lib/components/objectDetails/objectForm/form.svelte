@@ -210,6 +210,10 @@
         addressLookupApplied = true;
     });
 
+    // A form opened straight from a photo capture has no preview behind it, and
+    // leaving would drop the photo and address it was filled with.
+    const canGoBack = $derived(Boolean($formData.id) || !page.data.activePoint?.opensForm);
+
     function handleBack() {
         if ($formData.id) {
             returnToViewMode();
@@ -289,7 +293,9 @@
         >
             Сохранить
         </Button>
-        <BackButton isConfirmationRequired={isTainted($tainted)} onClick={handleBack} />
+        {#if canGoBack}
+            <BackButton isConfirmationRequired={isTainted($tainted)} onClick={handleBack} />
+        {/if}
         <span class="flex-1"></span>
         {#if $formData.id}
             <DeleteButton disabled={$submitting} />

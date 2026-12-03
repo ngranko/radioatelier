@@ -34,6 +34,9 @@
         isBusy = true;
         try {
             await client.mutation(api.openRouterKeys.disconnect, {});
+        } catch (error) {
+            console.error('Failed to disconnect the OpenRouter key:', error);
+            toast.error('Не удалось отключить ключ');
         } finally {
             isBusy = false;
         }

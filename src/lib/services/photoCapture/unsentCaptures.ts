@@ -14,9 +14,10 @@ export interface UnsentCapture extends CaptureDraft {
 
 // A photo taken through the browser's camera never reaches the camera roll, so
 // one that failed to upload lives here until it is sent or dismissed.
-export async function keepUnsentCapture(draft: CaptureDraft) {
+export async function keepUnsentCapture(draft: CaptureDraft): Promise<UnsentCapture> {
     const capture: UnsentCapture = {...draft, id: crypto.randomUUID(), createdAt: Date.now()};
     await runInStore('readwrite', store => store.add(capture));
+    return capture;
 }
 
 export async function listUnsentCaptures(): Promise<UnsentCapture[]> {

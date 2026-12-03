@@ -1,11 +1,8 @@
 <script lang="ts">
     import {Button} from '$lib/components/ui/button';
     import {sendCapture} from '$lib/services/photoCapture/sendCapture';
-    import {
-        forgetUnsentCapture,
-        type UnsentCapture,
-    } from '$lib/services/photoCapture/unsentCaptures';
-    import {refreshUnsentCaptures} from '$lib/state/photoCapture.svelte';
+    import type {UnsentCapture} from '$lib/services/photoCapture/unsentCaptures';
+    import {discardUnsentCapture} from '$lib/state/photoCapture.svelte';
     import {useConvexClient} from 'convex-svelte';
     import {toast} from 'svelte-sonner';
     import FailedCaptureRow from './failedCaptureRow.svelte';
@@ -25,8 +22,7 @@
         isSending = true;
         try {
             await sendCapture(client, capture);
-            await forgetUnsentCapture(capture.id);
-            await refreshUnsentCaptures();
+            await discardUnsentCapture(capture.id);
             toast.info('Фото отправлено на разбор');
         } catch (error) {
             console.error('Failed to resend the photo capture:', error);
@@ -36,9 +32,8 @@
         }
     }
 
-    async function discard() {
-        await forgetUnsentCapture(capture.id);
-        await refreshUnsentCaptures();
+    function discard() {
+        return discardUnsentCapture(capture.id);
     }
 </script>
 

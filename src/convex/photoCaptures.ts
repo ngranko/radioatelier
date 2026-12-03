@@ -90,9 +90,7 @@ export const getManualDraft = query({
         const url = await resolveImageThumbnailUrl(ctx, capture.imageId);
         return {
             image: url ? {id: capture.imageId, url, previewUrl: ''} : null,
-            address: capture.address,
-            city: capture.city,
-            country: capture.country,
+            location: {address: capture.address, city: capture.city, country: capture.country},
         };
     },
 });

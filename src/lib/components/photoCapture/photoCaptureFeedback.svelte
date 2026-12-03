@@ -1,7 +1,7 @@
 <script lang="ts">
     import {api} from '$convex/_generated/api';
     import {trackArrivals} from '$lib/services/photoCapture/arrivals';
-    import {refreshUnsentCaptures} from '$lib/state/photoCapture.svelte';
+    import {loadUnsentCaptures} from '$lib/state/photoCapture.svelte';
     import {useQuery} from 'convex-svelte';
     import posthog from 'posthog-js';
     import {onMount} from 'svelte';
@@ -18,7 +18,7 @@
         failureReason: string | null;
     }>(capture => capture.status === 'failed');
 
-    onMount(refreshUnsentCaptures);
+    onMount(loadUnsentCaptures);
 
     $effect(() => {
         for (const object of pending.data ? takeNewObjects(pending.data) : []) {

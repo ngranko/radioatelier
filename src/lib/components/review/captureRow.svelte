@@ -84,7 +84,13 @@
                     Повторить
                 </Button>
             {/if}
-            <Button size="sm" variant="outline" class="text-sm" onclick={handleFillClick}>
+            <Button
+                size="sm"
+                variant="outline"
+                class="text-sm"
+                disabled={isRetrying}
+                onclick={handleFillClick}
+            >
                 Заполнить вручную
             </Button>
         {/snippet}
