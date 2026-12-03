@@ -1,5 +1,11 @@
 import type {Location} from '$lib/interfaces/location';
-import {listUnsentCaptures, type UnsentCapture} from '$lib/services/photoCapture/unsentCaptures';
+import {
+    type CaptureDraft,
+    forgetUnsentCapture,
+    keepUnsentCapture,
+    listUnsentCaptures,
+    type UnsentCapture,
+} from '$lib/services/photoCapture/unsentCaptures';
 
 export const photoCaptureState = $state({
     isSending: false,
@@ -7,12 +13,24 @@ export const photoCaptureState = $state({
     unsent: [] as UnsentCapture[],
 });
 
-export async function refreshUnsentCaptures() {
+// The store is read in full once per app load; later writes go through the two
+// functions below, which keep the list in step without reading every photo back.
+export async function loadUnsentCaptures() {
     try {
         photoCaptureState.unsent = await listUnsentCaptures();
     } catch (error) {
         console.error('Failed to read unsent photo captures:', error);
     }
+}
+
+export async function storeUnsentCapture(draft: CaptureDraft) {
+    const capture = await keepUnsentCapture(draft);
+    photoCaptureState.unsent = [capture, ...photoCaptureState.unsent];
+}
+
+export async function discardUnsentCapture(id: string) {
+    await forgetUnsentCapture(id);
+    photoCaptureState.unsent = photoCaptureState.unsent.filter(capture => capture.id !== id);
 }
 
 let resolvePin: ((location: Location | null) => void) | null = null;

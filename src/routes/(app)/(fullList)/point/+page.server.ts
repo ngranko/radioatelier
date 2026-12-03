@@ -1,10 +1,12 @@
 import {api} from '$convex/_generated/api.js';
-import type {LooseObject, PointPreviewDetails} from '$lib/interfaces/object.ts';
+import type {Id} from '$convex/_generated/dataModel';
+import type {LooseObject, ObjectImage, PointPreviewDetails} from '$lib/interfaces/object.ts';
 import {schema, toFormDefaults} from '$lib/schema/objectSchema.ts';
 import {getConvexClient} from '$lib/server/convexClient';
 import {getPostHogClient} from '$lib/server/posthog';
 import {normalizeLatitude, normalizeLongitude} from '$lib/utils/coordinates.ts';
 import {type Actions, error, fail, redirect} from '@sveltejs/kit';
+import type {ConvexHttpClient} from 'convex/browser';
 import {superValidate} from 'sveltekit-superforms';
 import {zod4} from 'sveltekit-superforms/adapters';
 
@@ -18,10 +20,13 @@ export const load = async ({url, locals, isDataRequest}) => {
     }
 
     const placeId = url.searchParams.get('placeId')?.trim() || null;
+    const captureId = url.searchParams.get('capture') as Id<'photoCaptures'> | null;
+    const capture = captureId
+        ? await client.query(api.photoCaptures.getManualDraft, {id: captureId}).catch(() => null)
+        : null;
 
-    const addressResult = placeId
-        ? null
-        : await client.action(api.locations.getAddress, {latitude, longitude}).catch(() => null);
+    const addressResult =
+        capture?.location ?? (await lookUpAddress(client, placeId, {latitude, longitude}));
 
     const placeResult = placeId
         ? await client.action(api.search.googlePlaceDetails, {placeId}).catch(() => null)
@@ -34,7 +39,7 @@ export const load = async ({url, locals, isDataRequest}) => {
         addressResult,
         placeResult,
     });
-    const draft = composePointDraft(preview);
+    const draft = composePointDraft(preview, capture?.image ?? null);
     const form = await superValidate(toFormDefaults(draft), zod4(schema), {errors: false});
 
     return {
@@ -44,6 +49,7 @@ export const load = async ({url, locals, isDataRequest}) => {
             id: buildPointDetailsId(preview),
             draft,
             preview,
+            opensForm: capture !== null,
         },
     };
 };
@@ -105,6 +111,18 @@ export const actions: Actions = {
     },
 };
 
+// A Google place brings its own address with the place details.
+async function lookUpAddress(
+    client: ConvexHttpClient,
+    placeId: string | null,
+    position: {latitude: number; longitude: number},
+) {
+    if (placeId) {
+        return null;
+    }
+    return client.action(api.locations.getAddress, position).catch(() => null);
+}
+
 function composePointPreview({
     latitude,
     longitude,
@@ -141,7 +159,10 @@ function composePointPreview({
     };
 }
 
-function composePointDraft(preview: PointPreviewDetails): Partial<LooseObject> {
+function composePointDraft(
+    preview: PointPreviewDetails,
+    image: ObjectImage | null,
+): Partial<LooseObject> {
     return {
         id: null,
         latitude: preview.latitude,
@@ -154,6 +175,8 @@ function composePointDraft(preview: PointPreviewDetails): Partial<LooseObject> {
         isRemoved: false,
         isOwner: true,
         isPublic: false,
+        // A photo taken on the spot means the owner was there.
+        ...(image && {isVisited: true, images: [image], cover: image}),
     };
 }
 
