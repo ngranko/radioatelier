@@ -1,6 +1,4 @@
 <script lang="ts">
-    import {goto} from '$app/navigation';
-    import {page} from '$app/state';
     import {api} from '$convex/_generated/api';
     import type {Id} from '$convex/_generated/dataModel';
     import type {LatLngLiteral} from '$lib/interfaces/map';
@@ -9,15 +7,9 @@
     import {registerFocusableMarker} from '$lib/services/map/markerFocus';
     import {saveReposition} from '$lib/services/map/markerReposition';
     import type {MarkerIconKey} from '$lib/services/map/markerStyling.data';
+    import {selectObject, selectSearchResult} from '$lib/services/objectSelection';
     import {mapState} from '$lib/state/map.svelte';
-    import {
-        objectDetailsOverlay,
-        closeDetailsOverlay,
-        showLoadingDetailsOverlay,
-        showObjectDetailsOverlay,
-    } from '$lib/state/objectDetailsOverlay.svelte';
     import {searchPointList} from '$lib/state/searchPointList.svelte.ts';
-    import {buildPointUrl} from '$lib/utils/pointRoute.ts';
     import {useConvexClient} from 'convex-svelte';
     import {onMount, onDestroy} from 'svelte';
 
@@ -28,6 +20,7 @@
         lng: number;
         isRemoved?: boolean;
         isVisited?: boolean;
+        isPendingReview?: boolean;
         icon: MarkerIcon;
         iconKey?: MarkerIconKey;
         iconClassName?: string;
@@ -44,6 +37,7 @@
         lng,
         isRemoved = false,
         isVisited = false,
+        isPendingReview = false,
         icon,
         iconKey,
         iconClassName = '',
@@ -75,7 +69,7 @@
         if (!marker || !markerId || !mapState.markerManager) {
             return;
         }
-        mapState.markerManager.updateMarkerState(markerId, {isVisited, isRemoved});
+        mapState.markerManager.updateMarkerState(markerId, {isVisited, isRemoved, isPendingReview});
     });
 
     // Re-categorising a point, or restyling its category, only changes these props on a marker that
@@ -100,7 +94,7 @@
 
     function resolveDetailsTargetId() {
         const searchPoint = searchPointId ? searchPointList[searchPointId] : null;
-        return searchPoint?.object.id ?? id ?? null;
+        return searchPoint?.object.id ?? id ?? searchPointId ?? null;
     }
 
     function createMarker() {
@@ -122,6 +116,7 @@
             source,
             isVisited,
             isRemoved,
+            isPendingReview,
             onClick: handleMarkerClick,
             onDragStart: rememberPositionBeforeDrag,
             onDragEnd: handleDragEnd,
@@ -149,10 +144,6 @@
         if (mapState.markerManager && marker) {
             mapState.markerManager.removeMarker(markerId!, marker);
         }
-
-        if (objectDetailsOverlay.detailsId === activeTargetId) {
-            closeDetailsOverlay();
-        }
     });
 
     async function persistPosition(position: LatLngLiteral) {
@@ -168,32 +159,10 @@
 
     function handleMarkerClick() {
         const searchPoint = searchPointId ? searchPointList[searchPointId] : null;
-        const targetId = resolveDetailsTargetId();
-
-        if (source === 'search' && !targetId && searchPoint && searchPointId) {
-            showLoadingDetailsOverlay(searchPointId);
-            goto(
-                buildPointUrl({
-                    latitude: searchPoint.object.latitude,
-                    longitude: searchPoint.object.longitude,
-                    placeId: searchPoint.object.googlePlaceId,
-                }),
-            );
-            return;
+        if (searchPoint) {
+            selectSearchResult(searchPoint.object);
+        } else if (id) {
+            selectObject(id, {latitude: lat, longitude: lng});
         }
-
-        if (!targetId) {
-            return;
-        }
-
-        if (page.params.id === targetId) {
-            // this is a case for anonymous users accessing a shared page
-            // the details are not set here because there is a workaround in the objectDetails.svelte
-            showObjectDetailsOverlay(targetId);
-            return;
-        }
-
-        showLoadingDetailsOverlay(targetId);
-        goto(`/object/${targetId}`);
     }
 </script>

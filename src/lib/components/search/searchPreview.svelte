@@ -1,9 +1,11 @@
 <script lang="ts">
     import {api} from '$convex/_generated/api';
+    import {Button} from '$lib/components/ui/button';
     import type {SearchPreviewResponsePayload} from '$lib/interfaces/object';
     import {objectDetailsOverlay} from '$lib/state/objectDetailsOverlay.svelte';
     import {searchState} from '$lib/state/search.svelte';
     import CircleAlertIcon from '@lucide/svelte/icons/circle-alert';
+    import RotateCwIcon from '@lucide/svelte/icons/rotate-cw';
     import ZoomOutIcon from '@lucide/svelte/icons/zoom-out';
     import {useConvexClient} from 'convex-svelte';
     import {cubicInOut} from 'svelte/easing';
@@ -11,6 +13,7 @@
     import LoadMoreButton from './loadMoreButton.svelte';
     import {focusSearchResults} from './resultFocus';
     import SearchItemSkeleton from './searchItemSkeleton.svelte';
+    import SearchNotice from './searchNotice.svelte';
     import SearchPreviewItem from './searchPreviewItem.svelte';
 
     const client = useConvexClient();
@@ -20,22 +23,33 @@
     let isError = $state(false);
 
     $effect(() => {
-        if (!searchState.query || !searchState.lat || !searchState.lng) {
+        const request = readPreviewRequest();
+        if (!request) {
             results = null;
             isLoading = false;
             isError = false;
             return;
         }
+        loadPreview(request);
+    });
 
+    function readPreviewRequest() {
+        if (!searchState.query || !searchState.lat || !searchState.lng) {
+            return null;
+        }
+        return {
+            query: searchState.query,
+            latitude: Number(searchState.lat),
+            longitude: Number(searchState.lng),
+        };
+    }
+
+    function loadPreview(request: {query: string; latitude: number; longitude: number}) {
         isLoading = true;
         isError = false;
 
         void client
-            .action(api.search.preview, {
-                query: searchState.query,
-                latitude: Number(searchState.lat),
-                longitude: Number(searchState.lng),
-            })
+            .action(api.search.preview, request)
             .then(nextResults => {
                 results = nextResults;
             })
@@ -47,7 +61,14 @@
             .finally(() => {
                 isLoading = false;
             });
-    });
+    }
+
+    function handleRetryClick() {
+        const request = readPreviewRequest();
+        if (request) {
+            loadPreview(request);
+        }
+    }
 
     function handleLoadMoreClick(evt: MouseEvent) {
         searchState.isResultsShown = true;
@@ -61,29 +82,36 @@
 
 {#if !objectDetailsOverlay.detailsId}
     <div
-        class="glass absolute top-0 flex max-h-[calc(100dvh-24px)] w-full flex-col overflow-hidden rounded-t-2xl rounded-b-xl pt-11"
+        class="bg-background surface-edge absolute top-0 flex max-h-[calc(100dvh-24px)] w-full flex-col overflow-hidden rounded-t-2xl rounded-b-xl pt-11"
         transition:fade={{duration: 120, easing: cubicInOut}}
     >
         <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain">
             {#if isLoading}
-                <div class="divide-y divide-black/[0.04] dark:divide-white/[0.06]">
+                <div class="divide-y divide-black/4 dark:divide-white/6">
                     <SearchItemSkeleton />
                     <SearchItemSkeleton />
                     <SearchItemSkeleton />
                 </div>
             {:else if isError}
-                <div class="text-muted-foreground flex items-center gap-2.5 px-4 py-4 text-sm">
-                    <CircleAlertIcon class="text-destructive/70 size-4" />
-                    Что-то пошло не так
-                </div>
+                <SearchNotice
+                    icon={CircleAlertIcon}
+                    iconClass="text-destructive/70"
+                    message="Не удалось загрузить результаты"
+                >
+                    <Button variant="outline" size="sm" class="text-sm" onclick={handleRetryClick}>
+                        <RotateCwIcon />
+                        Повторить
+                    </Button>
+                </SearchNotice>
             {:else if results}
                 {#if results.items.length === 0}
-                    <div class="text-muted-foreground flex items-center gap-2.5 px-4 py-4 text-sm">
-                        <ZoomOutIcon class="size-4" />
-                        Ничего не найдено
-                    </div>
+                    <SearchNotice
+                        icon={ZoomOutIcon}
+                        iconClass="text-muted-foreground/50"
+                        message="Ничего не найдено"
+                    />
                 {:else}
-                    <div class="divide-y divide-black/[0.04] dark:divide-white/[0.06]">
+                    <div class="divide-y divide-black/4 dark:divide-white/6">
                         {#each results.items as object (getPreviewKey(object))}
                             <SearchPreviewItem {object} />
                         {/each}
@@ -91,7 +119,7 @@
                 {/if}
 
                 {#if results.hasMore}
-                    <div class="border-t border-black/[0.04] dark:border-white/[0.06]">
+                    <div class="border-t border-black/4 dark:border-white/6">
                         <LoadMoreButton onLoadMoreClick={handleLoadMoreClick} />
                     </div>
                 {/if}

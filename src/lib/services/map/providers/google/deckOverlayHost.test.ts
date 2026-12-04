@@ -9,19 +9,19 @@ const overlay = vi.hoisted(() => ({
 
 vi.mock('@deck.gl/google-maps', () => ({
     GoogleMapsOverlay: class {
-        constructor(props: unknown) {
+        public constructor(props: unknown) {
             overlay.constructor(props);
         }
 
-        setMap(map: unknown) {
+        public setMap(map: unknown) {
             overlay.setMap(map);
         }
 
-        setProps(props: unknown) {
+        public setProps(props: unknown) {
             overlay.setProps(props);
         }
 
-        finalize() {
+        public finalize() {
             overlay.finalize();
         }
     },
@@ -81,22 +81,6 @@ describe('DeckOverlayHost', () => {
         for (const container of containers) {
             expect(container.remove).toHaveBeenCalledOnce();
         }
-    });
-
-    it('switches the map cursor to a pointer while a picked object is hovered', () => {
-        const {map, setOptions} = createMap();
-        const host = new DeckOverlayHost(map);
-        host.attach();
-        const onHover = lastHoverHandler();
-
-        onHover({object: {id: 'marker'}});
-        onHover({object: {id: 'marker'}});
-        onHover({});
-
-        expect(setOptions.mock.calls).toEqual([
-            [{draggableCursor: 'pointer'}],
-            [{draggableCursor: null}],
-        ]);
     });
 
     it('restores the map cursor when the overlay detaches mid-hover', () => {

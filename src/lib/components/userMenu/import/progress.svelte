@@ -2,6 +2,7 @@
     import {api} from '$convex/_generated/api';
     import type {Doc, Id} from '$convex/_generated/dataModel';
     import Spinner from '$lib/components/spinner.svelte';
+    import {buttonVariants} from '$lib/components/ui/button';
     import {DialogClose, DialogFooter} from '$lib/components/ui/dialog';
     import {Progress} from '$lib/components/ui/progress';
     import type {ImportJobSnapshot} from '$lib/interfaces/import';
@@ -39,7 +40,7 @@
 <div class="flex flex-1 items-center justify-center pt-12 pb-6">
     <div class="w-full max-w-md space-y-6">
         <div class="flex flex-col items-center gap-4">
-            <div class="bg-primary/10 flex h-16 w-16 items-center justify-center rounded-full">
+            <div class="bg-primary/10 flex size-16 items-center justify-center rounded-full">
                 <Spinner class="text-primary size-6 stroke-2" />
             </div>
             <div class="space-y-2 text-center">
@@ -61,6 +62,6 @@
         </div>
     </div>
 </div>
-<DialogFooter>
-    <DialogClose>Отменить</DialogClose>
+<DialogFooter class="max-sm:grid max-sm:auto-cols-fr max-sm:grid-flow-col max-sm:*:h-11">
+    <DialogClose class={buttonVariants({variant: 'outline'})}>Отменить</DialogClose>
 </DialogFooter>

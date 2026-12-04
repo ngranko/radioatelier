@@ -1,4 +1,5 @@
-import type {LooseObject, Object, PointPreviewDetails} from '$lib/interfaces/object';
+import type {LooseObject, MapPlaceable, Object, PointPreviewDetails} from '$lib/interfaces/object';
+import {usesSidePanelOffset} from '$lib/services/map/detailsFocusOffset';
 import {untrack} from 'svelte';
 
 export type ObjectDetailsOverlayMode = 'objectView' | 'objectEdit' | 'pointPreview' | 'pointCreate';
@@ -14,6 +15,8 @@ interface ObjectDetailsOverlay {
     mode: ObjectDetailsOverlayMode;
     details?: Partial<LooseObject>;
     pointDetails?: PointPreviewDetails;
+    // picked from the empty cover in view mode, uploaded once the edit form mounts
+    pendingCoverFile?: File;
 }
 
 function defaultState(): ObjectDetailsOverlay {
@@ -26,6 +29,7 @@ function defaultState(): ObjectDetailsOverlay {
         mode: 'objectView',
         details: undefined,
         pointDetails: undefined,
+        pendingCoverFile: undefined,
     };
 }
 
@@ -61,6 +65,9 @@ export const objectDetailsOverlay = {
     get pointDetails() {
         return overlay.pointDetails;
     },
+    get pendingCoverFile() {
+        return overlay.pendingCoverFile;
+    },
 };
 
 function transition(next: Partial<ObjectDetailsOverlay>) {
@@ -74,10 +81,56 @@ function transition(next: Partial<ObjectDetailsOverlay>) {
     overlay.mode = nextState.mode;
     overlay.details = nextState.details;
     overlay.pointDetails = nextState.pointDetails;
+    overlay.pendingCoverFile = nextState.pendingCoverFile;
 }
 
-export function showLoadingDetailsOverlay(id: string) {
-    transition({isOpen: true, isLoading: true, detailsId: id});
+// Switching cards leaves a peeking sheet in place so the map stays in reach, but
+// reopens a minimized one at the opening size, since its header alone would hide
+// the new contents.
+function resolveSwitchPosition(): ObjectDetailsOverlayPosition {
+    return untrack(() =>
+        overlay.isOpen && overlay.position !== 'minimized'
+            ? overlay.position
+            : resolveOpenPosition(),
+    );
+}
+
+// Phones open at peek so the tapped spot stays visible above the sheet.
+function resolveOpenPosition(): ObjectDetailsOverlayPosition {
+    return isSidePanelLayout() ? 'full' : 'peek';
+}
+
+function resolvePointPosition(id: string): ObjectDetailsOverlayPosition {
+    return untrack(() => {
+        if (overlay.isOpen && overlay.detailsId === id) {
+            return overlay.position;
+        }
+        return isSidePanelLayout() ? resolveSwitchPosition() : 'peek';
+    });
+}
+
+function isSidePanelLayout() {
+    return typeof document === 'undefined' || usesSidePanelOffset(document.body.clientWidth);
+}
+
+export function showLoadingPointOverlay(id: string, position: MapPlaceable) {
+    transition({
+        isOpen: true,
+        isLoading: true,
+        detailsId: id,
+        details: position,
+        position: resolvePointPosition(id),
+    });
+}
+
+export function showLoadingDetailsOverlay(id: string, position?: MapPlaceable) {
+    transition({
+        isOpen: true,
+        isLoading: true,
+        detailsId: id,
+        details: position,
+        position: resolveSwitchPosition(),
+    });
 }
 
 export function showObjectDetailsOverlay(id: string, initialValues?: Object) {
@@ -110,6 +163,7 @@ export function showPointPreviewOverlay(
         isOpen: true,
         detailsId: id,
         mode: 'pointPreview',
+        position: resolvePointPosition(id),
         details: initialValues,
         pointDetails,
     });
@@ -135,8 +189,9 @@ export function closeDetailsOverlay(options?: {preserveDetails?: boolean}) {
     transition(options?.preserveDetails ? {details} : {});
 }
 
-export function enterEditMode() {
+export function enterEditMode(coverFile?: File) {
     overlay.mode = 'objectEdit';
+    overlay.pendingCoverFile = coverFile;
 }
 
 export function returnToViewMode() {
@@ -149,10 +204,6 @@ export function returnToPointPreview() {
 
 export function setOverlayPosition(position: ObjectDetailsOverlayPosition) {
     overlay.position = position;
-}
-
-export function refreshOverlayDetails(details: Partial<LooseObject>) {
-    overlay.details = details;
 }
 
 export function setOverlayAddressLoading(isLoading: boolean) {

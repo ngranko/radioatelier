@@ -5,6 +5,8 @@ import {internalQuery, mutation, query} from './_generated/server';
 import {buildObjectSearchRecord, deleteObjectAggregate} from './helpers/objectAggregate';
 import {loadObjectDetails} from './helpers/objectDetails';
 import {updateIsVisited} from './helpers/objectHelpers';
+import {replaceObjectImages} from './helpers/objectImages';
+import {updateObjectPersonalState} from './helpers/objectPersonalState';
 import {loadObjectAggregate, loadObjectAggregates} from './helpers/objectReader';
 import {
     createObjectRecords,
@@ -13,6 +15,7 @@ import {
     replaceObjectRecords,
     upsertPrivateTags,
 } from './helpers/objectWriter';
+import {releaseCapturesHolding} from './helpers/photoCaptures/releaseCaptures';
 import {deleteSyncStateForObject} from './notionSync/state';
 import {
     assertObjectFieldLengths,
@@ -91,11 +94,11 @@ export const create = mutation({
             installedPeriod: data.installedPeriod ?? null,
             removalPeriod: data.removalPeriod ?? null,
             source: data.source ?? null,
-            coverId: data.coverId ?? null,
             categoryId: data.categoryId,
             tagIds: data.tagIds,
             isPublic: data.isPublic,
             isRemoved: data.isRemoved,
+            isPendingReview: false,
             latitude: data.latitude,
             longitude: data.longitude,
             address: data.address,
@@ -103,6 +106,8 @@ export const create = mutation({
             country: data.country,
         });
 
+        await replaceObjectImages(ctx, objectId, user._id, data.imageIds);
+        await releaseCapturesHolding(ctx, user._id, data.imageIds);
         await upsertPrivateTags(ctx, objectId, user._id, data.privateTags);
         if (data.isVisited) {
             await updateIsVisited(ctx, objectId, user._id, true);
@@ -127,51 +132,67 @@ export const update = mutation({
         id: v.id('objects'),
         data: v.object(updateObjectRecordFields),
     },
+    returns: v.object({id: v.id('objects'), wasApproved: v.boolean()}),
     handler: async (ctx, {id, data}) => {
         const user = await getCurrentUserOrThrow(ctx);
-        assertObjectFieldLengths(data);
-
         const target = await loadObjectTarget(ctx, id);
 
         const isOwner = target.object.createdById === user._id;
-        if (!isOwner && !target.object.isPublic) {
-            throw new Error('Not allowed to update this object');
+        if (!isOwner) {
+            await updateObjectPersonalState(ctx, id, user, data);
+            return {id, wasApproved: false};
         }
+        assertObjectFieldLengths(data);
+        // Saving the form means the owner has looked the Object over.
+        const wasApproved = target.object.isPendingReview;
 
-        if (isOwner) {
-            await replaceObjectRecords(ctx, target, {
-                name: data.name,
-                description: data.description,
-                coverId: data.coverId,
-                categoryId: data.categoryId,
-                tagIds: data.tagIds,
-                isPublic: data.isPublic,
-                isRemoved: data.isRemoved,
-                installedPeriod: data.installedPeriod,
-                removalPeriod: data.removalPeriod,
-                source: data.source,
-                address: data.address,
-                city: data.city,
-                country: data.country,
-            });
+        await replaceObjectRecords(ctx, target, {
+            name: data.name,
+            description: data.description,
+            categoryId: data.categoryId,
+            tagIds: data.tagIds,
+            isPublic: data.isPublic,
+            isRemoved: data.isRemoved,
+            installedPeriod: data.installedPeriod,
+            removalPeriod: data.removalPeriod,
+            source: data.source,
+            address: data.address,
+            city: data.city,
+            country: data.country,
+            isPendingReview: false,
+        });
+        await replaceObjectImages(ctx, id, user._id, data.imageIds);
 
-            // Non-owners only touch per-user state (private tags, visited), so
-            // outbound sync stays untouched for them.
-            if (user.notionSyncEnabled) {
-                await ctx.scheduler.runAfter(
-                    0,
-                    internal.notionSync.outbound.enqueueOutboundObjectSync,
-                    {
-                        objectId: id,
-                    },
-                );
-            }
+        if (user.notionSyncEnabled) {
+            await ctx.scheduler.runAfter(
+                0,
+                internal.notionSync.outbound.enqueueOutboundObjectSync,
+                {
+                    objectId: id,
+                },
+            );
         }
 
         await upsertPrivateTags(ctx, id, user._id, data.privateTags);
         await updateIsVisited(ctx, id, user._id, data.isVisited);
 
-        return id;
+        return {id, wasApproved};
+    },
+});
+
+export const approve = mutation({
+    args: {id: v.id('objects')},
+    handler: async (ctx, {id}) => {
+        const user = await getCurrentUserOrThrow(ctx);
+        const target = await loadObjectTarget(ctx, id);
+        if (target.object.createdById !== user._id) {
+            throw new Error('Only the owner can approve this object');
+        }
+        if (!target.object.isPendingReview) {
+            return;
+        }
+
+        await patchObjectRecords(ctx, target, {isPendingReview: false});
     },
 });
 
