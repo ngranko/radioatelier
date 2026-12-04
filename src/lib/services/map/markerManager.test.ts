@@ -3,7 +3,7 @@ import type {MarkerIcon, MarkerOptions} from '$lib/interfaces/marker';
 import type {Marker} from '$lib/services/map/marker';
 import type {MarkerRenderer} from '$lib/services/map/renderer/markerRenderer';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
-import {MarkerManager, type RendererMode} from './markerManager';
+import {MarkerManager} from './markerManager';
 
 const markerOptions: MarkerOptions = {
     icon: (() => {}) as unknown as MarkerIcon,
@@ -11,38 +11,27 @@ const markerOptions: MarkerOptions = {
     source: 'list',
 };
 
-function makeProvider(zoom = 15) {
-    const provider = {
+function makeProvider() {
+    return {
         preloadMarkerLibrary: async () => {},
         getBounds: () => undefined,
-        getZoom: vi.fn(() => zoom),
-    };
-    return {provider: provider as unknown as MapProvider, getZoom: provider.getZoom};
+    } as unknown as MapProvider;
 }
 
 function makeRenderer() {
     const removed: Marker[] = [];
     const applyState = vi.fn();
+    const syncAll = vi.fn();
     const renderer: MarkerRenderer = {
         ensureCreated: () => {},
-        syncAll: vi.fn(),
+        syncAll,
         show: () => {},
         hide: () => {},
         remove: marker => void removed.push(marker),
         applyState,
         destroy: vi.fn(),
     };
-    return {renderer, removed, applyState};
-}
-
-function makeRendererFactory() {
-    const created: {mode: RendererMode; renderer: MarkerRenderer}[] = [];
-    const factory = (mode: RendererMode) => {
-        const {renderer} = makeRenderer();
-        created.push({mode, renderer});
-        return renderer;
-    };
-    return {factory, created};
+    return {renderer, removed, applyState, syncAll};
 }
 
 describe('MarkerManager', () => {
@@ -56,7 +45,7 @@ describe('MarkerManager', () => {
 
     it('removes the marker instance before allowing the id to be re-added', () => {
         const {renderer, removed} = makeRenderer();
-        const manager = new MarkerManager(makeProvider().provider, () => renderer);
+        const manager = new MarkerManager(makeProvider(), renderer);
         const first = manager.addMarker('marker', {lat: 1, lng: 2}, markerOptions);
 
         manager.removeMarker('marker', first as Marker);
@@ -69,44 +58,19 @@ describe('MarkerManager', () => {
         expect(manager.getMarker('marker')).toBe(replacement);
     });
 
-    it('switches renderers when the zoom crosses the threshold', () => {
-        const {provider, getZoom} = makeProvider(15);
-        const {factory, created} = makeRendererFactory();
-        const manager = new MarkerManager(provider, factory, {deckZoomThreshold: 10});
+    it('syncs every marker into the renderer when the viewport settles', () => {
+        const {renderer, syncAll} = makeRenderer();
+        const manager = new MarkerManager(makeProvider(), renderer);
         const marker = manager.addMarker('marker', {lat: 1, lng: 2}, markerOptions);
 
-        getZoom.mockReturnValue(8);
         manager.syncRendererWithViewport();
 
-        expect(manager.isDeckRenderer).toBe(true);
-        expect(created).toHaveLength(2);
-        expect(created[1].mode).toBe('deck');
-        expect(created[0].renderer.destroy).toHaveBeenCalled();
-        const syncedMarkers = [...vi.mocked(created[1].renderer.syncAll).mock.calls[0][0]];
-        expect(syncedMarkers).toEqual([marker]);
-    });
-
-    it('keeps one GPU renderer at every zoom for the gpu strategy', () => {
-        const {provider, getZoom} = makeProvider(15);
-        const {factory, created} = makeRendererFactory();
-        const manager = new MarkerManager(provider, factory, {
-            rendererStrategy: 'gpu',
-        });
-        const marker = manager.addMarker('marker', {lat: 1, lng: 2}, markerOptions);
-
-        getZoom.mockReturnValue(8);
-        manager.syncRendererWithViewport();
-
-        expect(manager.isGpuRenderer).toBe(true);
-        expect(manager.isDeckRenderer).toBe(true);
-        expect(created).toHaveLength(1);
-        expect(created[0].mode).toBe('deck');
-        expect([...vi.mocked(created[0].renderer.syncAll).mock.calls[0][0]]).toEqual([marker]);
+        expect([...syncAll.mock.calls[0][0]]).toEqual([marker]);
     });
 
     it('repaints a marker whose category style changed and skips an unchanged one', () => {
         const {renderer, applyState} = makeRenderer();
-        const manager = new MarkerManager(makeProvider().provider, () => renderer);
+        const manager = new MarkerManager(makeProvider(), renderer);
         const marker = manager.addMarker('marker', {lat: 1, lng: 2}, markerOptions) as Marker;
         applyState.mockClear();
 
@@ -119,28 +83,5 @@ describe('MarkerManager', () => {
         manager.updateMarkerStyle('marker', {icon: markerOptions.icon, color: '#ff0000'});
 
         expect(applyState).not.toHaveBeenCalled();
-    });
-
-    it('keeps non-viewport-managed markers visible across a renderer switch', () => {
-        const {provider, getZoom} = makeProvider(15);
-        const {factory, created} = makeRendererFactory();
-        const manager = new MarkerManager(provider, factory, {deckZoomThreshold: 10});
-        const shareOptions: MarkerOptions = {...markerOptions, source: 'share'};
-        manager.addMarker('share-1', {lat: 1, lng: 2}, shareOptions);
-        const list = manager.addMarker('list-1', {lat: 1, lng: 2}, markerOptions);
-
-        // Seed the visible set as a prior viewport pass would have.
-        const engine = (manager as unknown as {visibilityEngine: {show: (id: string) => void}})
-            .visibilityEngine;
-        engine.show('share-1');
-        engine.show('list-1');
-
-        const firstHide = vi.fn();
-        created[0].renderer.hide = firstHide;
-
-        getZoom.mockReturnValue(8);
-        manager.syncRendererWithViewport();
-
-        expect(firstHide.mock.calls.map(([marker]) => marker)).toEqual([list]);
     });
 });

@@ -29,15 +29,9 @@ Browser initialization enables exception capture and uses the PostHog defaults s
 
 The service version combines `package.json` version with the first seven characters of `GIT_COMMIT_SHA`, falling back to `local`. The Docker build also accepts Railway's commit argument. `svelte.config.js` uses absolute asset paths for session replay.
 
-## Renderer feature flag
-
-`src/lib/services/map/gpuRendererFlag.ts` evaluates `map-gpu-clustered-renderer` once while the map initializes. The name is historical; it selects the sprite-based GPU renderer without clustering.
-
-An enabled flag selects GPU mode. Disabled, missing, failed, or timed-out evaluations select the legacy zoom-based renderer. The timeout is 1.5 seconds. Later flag refreshes do not replace the active renderer. See [Map architecture](map-architecture.md#renderer-selection).
-
 ## Marker filter feature flag
 
-`watchMarkerFilterFlag` in `src/lib/state/markerFilter.svelte.ts` mirrors `marker-filter-panel` into `markerFilterState.isEnabled`. The app layout subscribes on mount, and the flag gates both the filter trigger in the search bar and the panel itself. Disabled, missing, or not-yet-loaded flags hide the filter. Unlike the renderer flag, later flag refreshes (for example after sign-in) apply immediately.
+`watchMarkerFilterFlag` in `src/lib/state/markerFilter.svelte.ts` mirrors `marker-filter-panel` into `markerFilterState.isEnabled`. The app layout subscribes on mount, and the flag gates both the filter trigger in the search bar and the panel itself. Disabled, missing, or not-yet-loaded flags hide the filter. Later flag refreshes (for example after sign-in) apply immediately.
 
 ## Identity
 

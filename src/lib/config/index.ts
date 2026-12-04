@@ -17,5 +17,4 @@ export default {
     get googleMapsId() {
         return requirePublicEnv(PUBLIC_GOOGLE_MAPS_MAP_ID, 'PUBLIC_GOOGLE_MAPS_MAP_ID');
     },
-    deckZoomThreshold: 10,
 };

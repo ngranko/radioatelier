@@ -2,13 +2,11 @@
     import StreetView from '$lib/components/map/streetView.svelte';
     import type {Location} from '$lib/interfaces/location';
     import type {MapProvider} from '$lib/interfaces/map';
-    import {createMarkerRenderer} from '$lib/services/map/createMarkerRenderer';
     import {
         getInitialCenter,
         startWatchingPosition,
         stopWatchingPosition,
     } from '$lib/services/map/geolocation';
-    import {resolveGpuRendererFlag} from '$lib/services/map/gpuRendererFlag';
     import {
         MAP_CLICK_DEBOUNCE_MS,
         MapClickTimeout,
@@ -17,6 +15,7 @@
     import {notifyFocusableMarkerShown} from '$lib/services/map/markerFocus';
     import {MarkerManager} from '$lib/services/map/markerManager';
     import {PointerDragZoomController} from '$lib/services/map/pointerDragZoom';
+    import {GpuHybridRenderer} from '$lib/services/map/providers/google/gpuHybridRenderer';
     import {GoogleMapsProvider} from '$lib/services/map/providers/google/provider';
     import {cancelActiveMarkerHold} from '$lib/services/map/renderer/markerHold';
     import {focusObjectSelection} from '$lib/services/objectSelection';
@@ -43,11 +42,10 @@
 
     async function setupProviderAndMarkers() {
         const provider = new GoogleMapsProvider();
-        const gpuRendererEnabled = resolveGpuRendererFlag();
         const center = await getInitialCenter();
         await provider.initialize(container!, center);
         mapState.provider = provider;
-        mapState.markerManager = await initMarkerManager(provider, await gpuRendererEnabled);
+        mapState.markerManager = await initMarkerManager(provider);
         mapState.isReady = true;
         mapState.markerManager.scheduleViewportUpdate();
     }
@@ -99,17 +97,11 @@
         focusObjectSelection();
     });
 
-    async function initMarkerManager(
-        provider: MapProvider,
-        gpuRendererEnabled: boolean,
-    ): Promise<MarkerManager> {
+    async function initMarkerManager(provider: MapProvider): Promise<MarkerManager> {
         const manager = new MarkerManager(
             provider,
-            createMarkerRenderer(provider, gpuRendererEnabled, markRendererInteraction),
-            {
-                onMarkerShown: notifyFocusableMarkerShown,
-                rendererStrategy: gpuRendererEnabled ? 'gpu' : 'legacy',
-            },
+            new GpuHybridRenderer(provider, markRendererInteraction),
+            {onMarkerShown: notifyFocusableMarkerShown},
         );
         await manager.initialize();
         return manager;
@@ -146,18 +138,13 @@
     }
 
     function shouldIgnoreMapClick(): boolean {
-        const manager = mapState.markerManager;
-        const legacyDeckMode = Boolean(manager?.isDeckRenderer && !manager.isGpuRenderer);
-        if (legacyDeckMode || isInZoomMode) {
+        if (isInZoomMode) {
             return true;
         }
         return consumeRendererInteraction();
     }
 
     function consumeRendererInteraction(): boolean {
-        if (!mapState.markerManager?.isGpuRenderer) {
-            return false;
-        }
         const paired = takePairedRendererClick(lastRendererInteraction, performance.now());
         lastRendererInteraction = undefined;
         return paired;

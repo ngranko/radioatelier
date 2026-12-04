@@ -11,7 +11,6 @@ export interface VisibilityEngineOptions {
 }
 
 export class VisibilityEngine {
-    private suppressed = false;
     private cancelActiveUpdate?: () => void;
 
     public constructor(
@@ -20,16 +19,8 @@ export class VisibilityEngine {
         private renderer: MarkerRenderer,
     ) {}
 
-    public setRenderer(renderer: MarkerRenderer) {
-        this.renderer = renderer;
-    }
-
-    public setSuppressed(value: boolean) {
-        this.suppressed = value;
-    }
-
     // Drop any queued requestAnimationFrame batch so it cannot resume against a
-    // renderer that was swapped out (or a newer visibility target) after suppress.
+    // newer visibility target.
     public cancelPending(): void {
         this.cancelActiveUpdate?.();
     }
@@ -80,7 +71,7 @@ export class VisibilityEngine {
             }
 
             const deadline = performance.now() + this.options.frameBudgetMs;
-            while (cursor < queue.length && !this.suppressed) {
+            while (cursor < queue.length) {
                 if (cursor < hideCount) {
                     this.hide(queue[cursor]);
                 } else {
@@ -93,7 +84,7 @@ export class VisibilityEngine {
                 }
             }
 
-            if (cursor < queue.length && !this.suppressed) {
+            if (cursor < queue.length) {
                 frameId = requestAnimationFrame(step);
                 return;
             }

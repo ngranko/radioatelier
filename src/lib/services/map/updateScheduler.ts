@@ -4,14 +4,13 @@ export class UpdateScheduler {
     private updateInProgress = false;
     private shouldUpdate = false;
     private pendingViewportUpdate = false;
-    private suppressUpdates = false;
 
     public constructor(private triggerFn: () => void) {
         //
     }
 
     public schedule() {
-        if (this.pendingViewportUpdate || this.suppressUpdates) {
+        if (this.pendingViewportUpdate) {
             return;
         }
         this.pendingViewportUpdate = true;
@@ -23,10 +22,6 @@ export class UpdateScheduler {
     }
 
     private trigger() {
-        if (this.suppressUpdates) {
-            markerLifecycle.end();
-            return;
-        }
         if (this.updateInProgress) {
             this.shouldUpdate = true;
             markerLifecycle.end();
@@ -47,24 +42,9 @@ export class UpdateScheduler {
     public complete() {
         this.updateInProgress = false;
         markerLifecycle.end();
-        if (this.shouldUpdate && !this.suppressUpdates) {
+        if (this.shouldUpdate) {
             this.schedule();
         }
-    }
-
-    public disable() {
-        this.suppressUpdates = true;
-    }
-
-    public enable() {
-        this.suppressUpdates = false;
-        if (this.shouldUpdate && !this.updateInProgress) {
-            this.schedule();
-        }
-    }
-
-    public get isSuppressed() {
-        return this.suppressUpdates;
     }
 
     private abortInFlight() {
