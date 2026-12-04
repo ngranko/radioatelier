@@ -14,8 +14,6 @@ import {fetchImageDataUrl, OpenRouterError, requestStructuredAnswer} from './ope
 // mark the capture failed, and the capture stays processing for good.
 const ANALYSIS_TIMEOUT_MS = 5 * 60_000;
 
-export class MissingKeyError extends Error {}
-
 export interface AnalysisInput {
     apiKey: string;
     imageUrl: string | null;
@@ -40,9 +38,6 @@ export async function analyzePhoto(input: AnalysisInput): Promise<PhotoAnalysis>
 
 // Short codes for the review list and analytics; the full error goes to the logs.
 export function classifyAnalysisFailure(error: unknown): string {
-    if (error instanceof MissingKeyError) {
-        return 'key_missing';
-    }
     if (error instanceof OpenRouterError) {
         if (error.status === 401 || error.status === 403) {
             return 'key_rejected';

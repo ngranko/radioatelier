@@ -21,18 +21,18 @@ export const create = mutation({
         assertValidMapPointCoordinates(location.latitude, location.longitude);
         assertObjectFieldLengths(location);
         await assertImageCapturable(ctx, imageId, user._id);
-        if (!(await findUserOpenRouterKey(ctx, user._id))) {
-            throw new ConvexError({kind: 'KeyMissing'});
-        }
+        const canAnalyse = (await findUserOpenRouterKey(ctx, user._id)) !== null;
 
         const captureId = await ctx.db.insert('photoCaptures', {
             createdById: user._id,
             imageId,
             ...location,
-            status: 'processing',
-            attempts: 1,
+            status: canAnalyse ? 'processing' : 'draft',
+            attempts: canAnalyse ? 1 : 0,
         });
-        await ctx.scheduler.runAfter(0, internal.photoCaptureAnalysis.analyze, {captureId});
+        if (canAnalyse) {
+            await ctx.scheduler.runAfter(0, internal.photoCaptureAnalysis.analyze, {captureId});
+        }
         return captureId;
     },
 });
@@ -40,7 +40,10 @@ export const create = mutation({
 export const retry = mutation({
     args: {id: v.id('photoCaptures')},
     handler: async (ctx, {id}) => {
-        const capture = await loadOwnFailedCapture(ctx, id);
+        const capture = await loadOwnIdleCapture(ctx, id);
+        if (capture.status !== 'failed') {
+            throw new ConvexError('Only a failed capture can be retried');
+        }
         if (capture.attempts >= MAX_ATTEMPTS) {
             throw new ConvexError('No attempts left');
         }
@@ -56,7 +59,7 @@ export const retry = mutation({
 export const dismiss = mutation({
     args: {id: v.id('photoCaptures')},
     handler: async (ctx, {id}) => {
-        await loadOwnFailedCapture(ctx, id);
+        await loadOwnIdleCapture(ctx, id);
         await ctx.db.delete('photoCaptures', id);
     },
 });
@@ -74,13 +77,13 @@ export const list = query({
     },
 });
 
-// What the create form needs to take over a capture the analysis gave up on.
+// What the create form needs to take over a draft or a capture the analysis gave up on.
 export const getManualDraft = query({
     args: {id: v.id('photoCaptures')},
     handler: async (ctx, {id}) => {
         const user = await getCurrentUserOrThrow(ctx);
         const capture = await ctx.db.get('photoCaptures', id);
-        if (capture?.createdById !== user._id || capture.status !== 'failed') {
+        if (capture?.createdById !== user._id || capture.status === 'processing') {
             return null;
         }
         const url = await resolveImageThumbnailUrl(ctx, capture.imageId);
@@ -104,10 +107,11 @@ async function assertImageCapturable(ctx: MutationCtx, imageId: Id<'images'>, us
     }
 }
 
-async function loadOwnFailedCapture(ctx: MutationCtx, id: Id<'photoCaptures'>) {
+// A processing capture belongs to the analysis until it settles.
+async function loadOwnIdleCapture(ctx: MutationCtx, id: Id<'photoCaptures'>) {
     const user = await getCurrentUserOrThrow(ctx);
     const capture = await ctx.db.get('photoCaptures', id);
-    if (capture?.createdById !== user._id || capture.status !== 'failed') {
+    if (capture?.createdById !== user._id || capture.status === 'processing') {
         throw new ConvexError('Capture not found');
     }
     return capture;
@@ -120,6 +124,7 @@ async function describeCapture(ctx: QueryCtx, capture: Doc<'photoCaptures'>) {
         failureReason: capture.failureReason ?? null,
         canRetry: capture.attempts < MAX_ATTEMPTS,
         imageUrl: await resolveImageThumbnailUrl(ctx, capture.imageId),
+        address: capture.address,
         latitude: capture.latitude,
         longitude: capture.longitude,
         createdAt: capture._creationTime,

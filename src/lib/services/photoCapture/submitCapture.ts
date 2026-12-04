@@ -1,7 +1,6 @@
 import {photoCaptureState, storeUnsentCapture} from '$lib/state/photoCapture.svelte';
 import {resizeImage} from '$lib/utils/imageResizer';
 import type {ConvexClient} from 'convex/browser';
-import {ConvexError} from 'convex/values';
 import posthog from 'posthog-js';
 import {toast} from 'svelte-sonner';
 import {resolveCaptureLocation} from './captureLocation';
@@ -38,14 +37,6 @@ async function deliverCapture(client: ConvexClient, draft: CaptureDraft) {
     } catch (error) {
         console.error('Failed to send the photo capture:', error);
         await storeUnsentCapture(draft);
-        toast.error(
-            isKeyMissing(error)
-                ? 'Ключ OpenRouter не подключён. Фото сохранено в «На проверке»'
-                : 'Не удалось отправить фото. Оно сохранено в «На проверке»',
-        );
+        toast.error('Не удалось отправить фото. Оно сохранено в «На проверке»');
     }
-}
-
-function isKeyMissing(error: unknown) {
-    return error instanceof ConvexError && error.data?.kind === 'KeyMissing';
 }

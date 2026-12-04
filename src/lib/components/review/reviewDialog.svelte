@@ -11,6 +11,7 @@
     import {useQuery} from 'convex-svelte';
     import type {Snippet} from 'svelte';
     import CaptureRow from './captureRow.svelte';
+    import DraftCaptureRow from './draftCaptureRow.svelte';
     import OpenRouterKeySection from './openRouterKeySection.svelte';
     import PendingObjectRow from './pendingObjectRow.svelte';
     import UnsentCaptureRow from './unsentCaptureRow.svelte';
@@ -20,9 +21,10 @@
     const captures = useQuery(api.photoCaptures.list, {});
     const pending = useQuery(api.pendingReview.list, {});
 
-    const inProgressCount = $derived(
-        photoCaptureState.unsent.length + (captures.data?.length ?? 0),
-    );
+    const drafts = $derived(captures.data?.filter(capture => capture.status === 'draft') ?? []);
+    const analysed = $derived(captures.data?.filter(capture => capture.status !== 'draft') ?? []);
+    const inProgressCount = $derived(photoCaptureState.unsent.length + analysed.length);
+    const waitingCount = $derived(drafts.length + (pending.data?.length ?? 0));
     const isLoading = $derived(!captures.data || !pending.data);
 </script>
 
@@ -53,7 +55,7 @@
                 <div class="text-muted-foreground px-3 py-8 text-center text-sm">
                     <LoadingDots />
                 </div>
-            {:else if inProgressCount === 0 && pending.data?.length === 0}
+            {:else if inProgressCount === 0 && waitingCount === 0}
                 <p class="text-muted-foreground px-3 py-8 text-center text-sm">Всё проверено</p>
             {/if}
             {#if inProgressCount > 0}
@@ -61,19 +63,22 @@
                     {#each photoCaptureState.unsent as capture (capture.id)}
                         <UnsentCaptureRow {capture} />
                     {/each}
-                    {#each captures.data ?? [] as capture (capture.id)}
+                    {#each analysed as capture (capture.id)}
                         <CaptureRow {capture} />
                     {/each}
                 {/snippet}
                 {@render section('В обработке', null, inProgressRows)}
             {/if}
-            {#if pending.data?.length}
-                {#snippet pendingRows()}
+            {#if waitingCount > 0}
+                {#snippet waitingRows()}
+                    {#each drafts as capture (capture.id)}
+                        <DraftCaptureRow {capture} />
+                    {/each}
                     {#each pending.data ?? [] as object (object.id)}
                         <PendingObjectRow {object} />
                     {/each}
                 {/snippet}
-                {@render section('Ждут проверки', pending.data.length, pendingRows)}
+                {@render section('Ждут проверки', waitingCount, waitingRows)}
             {/if}
             <OpenRouterKeySection />
         </div>

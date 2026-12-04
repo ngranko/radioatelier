@@ -32,7 +32,7 @@
     // Everything on the review page that waits for the owner, not for the server.
     const reviewCount = $derived(
         (pending.data?.length ?? 0) +
-            (captures.data?.filter(capture => capture.status === 'failed').length ?? 0) +
+            (captures.data?.filter(capture => capture.status !== 'processing').length ?? 0) +
             photoCaptureState.unsent.length,
     );
 
