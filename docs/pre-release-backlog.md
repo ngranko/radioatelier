@@ -20,11 +20,8 @@ Listed so the audit is reconstructable, not as work to redo.
 - **IDOR in `images.updatePreview`.** Auth was checked, ownership was not, and
   cover ids are handed to every viewer — so any signed-in user could repoint
   another user's image preview and delete the file behind the old one. Images
-  now carry `createdById` and the mutation checks it. Before deploying, run
-  `npx convex run migrations:run '{"fn": "migrations:backfillImageOwners"}'` so
-  legacy covers inherit their Object's author; the migration logs every image
-  it cannot resolve to exactly one owner, and those stay locked until assigned
-  by hand.
+  now carry `createdById` and the mutation checks it. Legacy covers were later
+  copied into images owned by their Object's author when galleries arrived.
 - **Clerk session cookie forwarded to PostHog.** The `/ingest` proxy copied
   request headers verbatim; `cookie` and `authorization` are now stripped.
 - **`.dockerignore` did not exclude env files**, so `COPY . .` could bake
@@ -62,6 +59,53 @@ Listed so the audit is reconstructable, not as work to redo.
   `package.json` now requires the patched Kit. The remaining low-severity
   `cookie@0.6` advisory is pinned by Kit itself and only matters when cookie
   names or paths come from user input, which the app never does.
+- **`storage.cleanup` read three whole tables in one mutation**, which would hit
+  Convex's per-query document limits, and it could delete an upload sitting in
+  an unsaved form. It is now `storage.sweepUnusedImages` followed by
+  `storage.sweepUnusedFiles`. Each pages through its table and checks
+  references through indexes, and both skip anything younger than a day.
+- **`imports.cleanupOldJobs` had the same shape.** It collected every import
+  job. It now pages through them in batches and reschedules itself.
+- **`getNextInternalId` skipped `RA-2`.** The first call returned `RA-1` but
+  seeded the counter at `2`. It now seeds `1`, so the next call returns `RA-2`.
+- **Memory leaks.** `locationMarker.svelte`'s orientation `$effect` never
+  removed its `deviceorientation` listener, and a component destroyed while
+  `onMount` awaited the marker library still created the marker and its
+  interval. The effect now returns a teardown, and `onMount` bails out after the
+  await if the component is gone. `tooltip.svelte`'s window `click` listener
+  lived until a second click; it now belongs to an `$effect` on `isOpen`.
+- **`bun run check` was red on a clean checkout.** SvelteKit generates the
+  `$env/static/public` types from whatever env files exist at sync time, so
+  without `.env.local` it declares nothing. The hand-written block in
+  `src/app.d.ts` merges with it (it does not shadow it) and is what types a
+  clean checkout, but it lacked `PUBLIC_CONVEX_URL`; now it declares it.
+  `PUBLIC_CLERK_PUBLISHABLE_KEY` comes from the `svelte-clerk/env` reference.
+- **Dockerfile.** The production stage ran as root and `bun i` was not frozen,
+  so image builds could drift from `bun.lock`. The prod stage now runs as the
+  image's `node` user, and the install uses `--frozen-lockfile`.
+- **Notion webhook retries.** The route ran the inbound sync inline, so a
+  `rejectInbound` decision returned 500 and Notion redelivered the event
+  indefinitely. The route now schedules `processWebhookEvent` and acknowledges
+  right away; a rejected page fails the scheduled run and shows in the logs.
+- **A redelivered `page.created` duplicated the Object.** The inbound action
+  checked for an existing link, then spent seconds on a Notion fetch and a
+  geocode before `createObjectFromSync` ran, so a retry in that window created a
+  second Object for the page. The mutation now re-checks `byNotionPageId` and
+  returns the linked Object instead.
+- **Leftover debug logging.** `src/lib/services/map/markerManager.ts:50` logged on
+  every construction. `src/convex/http.ts:58` still logs the Notion webhook
+  verification token into the Convex logs, this is needed to set up the integration.
+- **A missing category crashed the map render.** The marker loop read
+  `category.markerIcon` without checking the category exists, so one marker
+  pointing at a deleted category threw and took the map down. The loop now skips
+  such markers.
+- **The test suite needed env vars to run.** `src/lib/config/index.ts` threw at
+  import when the Google Maps keys were unset, failing `markerManager.test.ts`
+  in a bare checkout. The keys are now getters, so they throw only when read.
+- **Saves waited on PostHog.** The `save` and `delete` actions and
+  `handleError` awaited `posthog.flush()` before responding. The client already
+  sends each capture immediately (`flushAt: 1`), so the awaits are gone, and
+  pending events are drained on adapter-node's graceful shutdown instead.
 
 ---
 
@@ -106,21 +150,6 @@ ceiling is server-side. Bounding the query by viewport bounds, or tiling markers
 by geohash prefix and fetching the tiles in view, both fit the existing client
 without changes to it.
 
-### `storage.cleanup` reads three whole tables in one mutation
-
-`src/convex/storage.ts:8` collects all objects, all images, and all of
-`_storage`. Same document limits apply, and when it starts failing it fails
-silently inside a cron.
-
-It also races uploads: an image created by `images.create` but not yet attached
-to a saved object is unreferenced, so a cron run landing between upload and save
-deletes it. Add a grace period on `_creationTime` (skip anything younger than,
-say, a day) and paginate the scan.
-
-### `imports.cleanupOldJobs` has the same shape
-
-`src/convex/imports.ts:396` — `collect()` over every import job ever created.
-
 ### The `counters` row is a global write hotspot
 
 `src/convex/helpers/objectHelpers.ts:16` — every object creation patches the
@@ -129,89 +158,7 @@ serialize against each other and retry on OCC conflicts. Sharding the counter,
 or deriving the internal id from something that does not need a global sequence,
 removes the contention.
 
----
-
-## Memory leaks
-
-The map teardown is careful overall (`map.svelte:185`, `gpuHybridRenderer.ts:88`,
-`DeckOverlayHost.destroy()` calling `finalize()`), so these are the whole list.
-
-- `src/lib/components/map/locationMarker.svelte:87` — the `$effect` adds a
-  `deviceorientation` listener and returns no teardown. Destroying the component
-  while orientation is enabled leaves the listener attached, holding the marker
-  and its DOM element alive. The same file's `onMount` awaits
-  `preloadMarkerLibrary()` before it creates the marker and the 1-second
-  interval. If the component is destroyed during that await, `onDestroy` has
-  already run, so both are created afterwards and never cleaned up.
-- `src/lib/components/tooltip.svelte:21` — the window `click` listener is only
-  removed by a second click. Destroy the component while the tooltip is open and
-  it leaks, and keeps toggling state on a dead component.
-
----
-
-## Correctness and hygiene
-
-### `bun run check` is red on a clean checkout
-
-`src/app.d.ts:3` redeclares `$env/static/public`, which shadows the declaration
-SvelteKit generates, and the redeclaration omits `PUBLIC_CONVEX_URL` and
-`PUBLIC_CLERK_PUBLISHABLE_KEY`. Two errors, in `src/lib/server/convexClient.ts`
-and `src/routes/+layout.svelte`. Deleting the manual block is most likely the
-right fix — the generated ambient types already cover every `PUBLIC_` var.
-
-### `getNextInternalId` skips `RA-2`
-
-`src/convex/helpers/objectHelpers.ts:19` — the first call returns `RA-1` but
-seeds the counter at `2`, so the next call increments to `3` and returns `RA-3`.
-Cosmetic, but the ids are user-visible.
-
-### A missing category crashes the map render
-
-`src/routes/(app)/(fullList)/+layout.svelte:229` —
-`categoriesState.categories[point.categoryId]` is unguarded, and the next line
-reads `category.markerIcon`. A marker referencing a deleted category throws
-during render and takes the whole map down. Skip the marker instead.
-
-### Leftover debug logging
-
-- `src/lib/services/map/markerManager.ts:50` logs on every construction.
-- `src/convex/http.ts:58` logs the Notion webhook verification token into the
-  Convex logs.
-
-### The test suite needs env vars to run
-
-`src/lib/config/index.ts:12` throws at import time when
-`PUBLIC_GOOGLE_MAPS_API_KEY` is unset, which fails one test file in a bare
-checkout. CI needs those vars set, or the config should degrade at import and
-throw at use.
-
-### Dockerfile
-
-`docker/app/Dockerfile` — the production stage runs as root (add a `USER`), and
-`bun i` at line 5 is not frozen, so image builds are not reproducible against
-`bun.lock`.
-
-### Notion webhook retries
-
-`src/convex/http.ts:87` runs the inbound sync action inline in the HTTP handler.
-A `rejectInbound` decision throws, the route returns 500, and Notion retries the
-delivery indefinitely. Acknowledging the webhook and scheduling the work would
-decouple the two.
-
-### A redelivered `page.created` duplicates the Object
-
-`src/convex/objectsSync.ts:71` — `createSyncedObject` does not check whether a
-sync record for the page already exists. The inbound action checks once at the
-start, then spends seconds on a Notion fetch and a geocode before the mutation
-runs. Notion delivers webhooks at least once, so a retry that arrives in that
-window creates a second Object linked to the same page. After that,
-`getSyncRecordByPageId` calls `.unique()` and throws on every later event for
-the page. Re-check `byNotionPageId` inside the mutation and skip if a record
-already exists.
-
-### Saves wait on PostHog
-
-The `save` and `delete` actions in both `+page.server.ts` files, and
-`handleError` in `hooks.server.ts`, `await posthog.flush()` before responding.
-When PostHog is slow, every save is slow with it, up to the client's request
-timeout. Capture without awaiting the flush, or flush on shutdown.
+Deferred: with one or two active writers the conflicts are rare and Convex
+retries them in milliseconds, while sharding makes ids non-consecutive (a
+user-sharded counter was tried and dropped). Revisit when many users create
+objects concurrently.

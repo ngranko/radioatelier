@@ -59,6 +59,14 @@ Point Clerk user webhooks at `https://<deployment>.convex.site/clerk-users-webho
 
 `GOOGLE_API_KEY` is used by Convex geocoding and Google Places search. Configure it separately from the browser key. The browser key serves Maps JavaScript, Street View, and initial geolocation; the server key serves Geocoding and Places.
 
+### OpenRouter
+
+| Variable           | Consumer                                                                                                |
+| ------------------ | ------------------------------------------------------------------------------------------------------- |
+| `OPENROUTER_MODEL` | Optional model id; default `anthropic/claude-sonnet-5.5`. It must accept images and structured outputs. |
+
+There is no archive-wide key: analyses run on each user's own key. See [Photo captures](photo-captures.md#keys).
+
 ### Typesense
 
 | Variable                 | Consumer                                        |

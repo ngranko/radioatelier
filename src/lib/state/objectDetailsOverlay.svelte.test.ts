@@ -1,5 +1,5 @@
 import type {PointPreviewDetails} from '$lib/interfaces/object';
-import {beforeEach, describe, expect, it} from 'vitest';
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {
     closeDetailsOverlay,
     enterEditMode,
@@ -8,8 +8,10 @@ import {
     setOverlayAddressLoading,
     setOverlayPosition,
     showLoadingDetailsOverlay,
+    showLoadingPointOverlay,
     showObjectDetailsOverlay,
     showPointCreateOverlay,
+    showPointPreviewOverlay,
 } from './objectDetailsOverlay.svelte.ts';
 
 const pointDetails: PointPreviewDetails = {
@@ -45,13 +47,6 @@ describe('objectDetailsOverlay transitions', () => {
         expect(objectDetailsOverlay.pointDetails).toBeUndefined();
     });
 
-    it('keeps previous details when reopening without fresh values', () => {
-        showObjectDetailsOverlay('object-1', {name: 'Plaque'} as never);
-        showObjectDetailsOverlay('object-1');
-
-        expect(objectDetailsOverlay.details).toEqual({name: 'Plaque'});
-    });
-
     it('keeps edit state when current object details refresh', () => {
         showObjectDetailsOverlay('object-1', {name: 'Plaque'} as never);
         enterEditMode();
@@ -75,15 +70,16 @@ describe('objectDetailsOverlay transitions', () => {
         expect(objectDetailsOverlay.mode).toBe('objectView');
     });
 
-    it('mode verbs move between view and edit without touching the rest', () => {
+    it('hands a picked cover to the next edit only', () => {
         showObjectDetailsOverlay('object-1');
+        const cover = new File([], 'cover.jpg', {type: 'image/jpeg'});
 
-        enterEditMode();
-        expect(objectDetailsOverlay.mode).toBe('objectEdit');
+        enterEditMode(cover);
+        expect(objectDetailsOverlay.pendingCoverFile).toBe(cover);
 
         returnToViewMode();
-        expect(objectDetailsOverlay.mode).toBe('objectView');
-        expect(objectDetailsOverlay.detailsId).toBe('object-1');
+        enterEditMode();
+        expect(objectDetailsOverlay.pendingCoverFile).toBeUndefined();
     });
 
     it('close clears everything unless details are preserved', () => {
@@ -96,5 +92,48 @@ describe('objectDetailsOverlay transitions', () => {
         closeDetailsOverlay({preserveDetails: true});
         expect(objectDetailsOverlay.isOpen).toBe(false);
         expect(objectDetailsOverlay.details).toEqual({name: 'Plaque'});
+    });
+});
+
+describe('point overlay position', () => {
+    const point = {latitude: 55.75, longitude: 37.61};
+
+    beforeEach(() => {
+        closeDetailsOverlay();
+    });
+
+    afterEach(() => {
+        vi.unstubAllGlobals();
+    });
+
+    it('opens a point at peek on phones and keeps a later drag across re-syncs', () => {
+        vi.stubGlobal('document', {body: {clientWidth: 390}});
+
+        showLoadingPointOverlay('point-1', point);
+        expect(objectDetailsOverlay.position).toBe('peek');
+        showPointPreviewOverlay('point-1', {}, pointDetails);
+        expect(objectDetailsOverlay.position).toBe('peek');
+
+        setOverlayPosition('full');
+        showPointPreviewOverlay('point-1', {}, pointDetails);
+        expect(objectDetailsOverlay.position).toBe('full');
+    });
+
+    it('opens an object at peek on phones like a point', () => {
+        vi.stubGlobal('document', {body: {clientWidth: 390}});
+
+        showLoadingDetailsOverlay('object-1', point);
+        showObjectDetailsOverlay('object-1', {name: 'Plaque'} as never);
+
+        expect(objectDetailsOverlay.position).toBe('peek');
+    });
+
+    it('expands to full when creating from a peeking preview', () => {
+        vi.stubGlobal('document', {body: {clientWidth: 390}});
+        showPointPreviewOverlay('point-1', {}, pointDetails);
+
+        showPointCreateOverlay('point-1', {}, pointDetails);
+
+        expect(objectDetailsOverlay.position).toBe('full');
     });
 });

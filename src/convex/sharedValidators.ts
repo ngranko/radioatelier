@@ -56,41 +56,56 @@ export const mapPointTableFields = {
     ...mapPointCoreFields,
 };
 
-export const objectCoreFields = {
+const objectFormFields = {
     name: v.string(),
     description: v.nullable(v.string()),
     installedPeriod: v.nullable(v.string()),
     isRemoved: v.boolean(),
     removalPeriod: v.nullable(v.string()),
     source: v.nullable(v.string()),
-    coverId: v.nullable(v.id('images')),
     categoryId: v.id('categories'),
     isPublic: v.boolean(),
     tagIds: v.array(v.id('tags')),
+};
+
+export const objectCoreFields = {
+    ...objectFormFields,
+    // Set on Objects created from a Photo capture until their owner approves them.
+    isPendingReview: v.boolean(),
 };
 
 export type ObjectCoreData = Infer<ReturnType<typeof v.object<typeof objectCoreFields>>>;
 
 export const objectTableFields = {
     ...objectCoreFields,
+    // Retired: the cover is the first gallery image. Kept only until the
+    // clearObjectCovers migration has unset it on every Object.
+    coverId: v.optional(v.nullable(v.id('images'))),
     mysqlId: v.optional(v.string()),
     mapPointId: v.id('mapPoints'),
     createdById: v.id('users'),
     internalId: v.string(),
 };
 
-export const createObjectRecordFields = {
-    ...objectCoreFields,
-    ...mapPointCoreFields,
+export const objectPersonalFields = {
     privateTags: v.array(v.id('privateTags')),
     isVisited: v.boolean(),
 };
 
+export type ObjectPersonalData = Infer<ReturnType<typeof v.object<typeof objectPersonalFields>>>;
+
+export const createObjectRecordFields = {
+    ...objectFormFields,
+    ...mapPointCoreFields,
+    imageIds: v.array(v.id('images')),
+    ...objectPersonalFields,
+};
+
 export const updateObjectRecordFields = {
-    ...objectCoreFields,
+    ...objectFormFields,
     ...mapPointAddressFields,
-    privateTags: v.array(v.id('privateTags')),
-    isVisited: v.boolean(),
+    imageIds: v.array(v.id('images')),
+    ...objectPersonalFields,
 };
 
 export const repositionObjectRecordFields = {

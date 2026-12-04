@@ -18,6 +18,7 @@ interface TaxonomlessObject {
     isPublic: boolean;
     isVisited: boolean;
     isOwner: boolean;
+    isPendingReview: boolean;
     readonly internalId: string | null;
 }
 
@@ -25,11 +26,13 @@ interface BaseObject extends TaxonomlessObject {
     category: Category;
     tags: Tag[];
     privateTags: PrivateTag[];
-    cover: {
-        id: Id<'images'>;
-        url: string;
-        previewUrl: string;
-    } | null;
+    images: ObjectImage[];
+}
+
+export interface ObjectImage {
+    id: Id<'images'>;
+    url: string;
+    previewUrl: string;
 }
 
 export interface Object extends BaseObject {
