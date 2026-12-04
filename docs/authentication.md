@@ -12,7 +12,12 @@ Clerk handles sessions. SvelteKit uses `withClerkHandler` in `src/hooks.server.t
 | Anonymous              | `/object/[id]`   | Continue with an empty category list for the shared view  |
 | Anonymous              | Other app routes | Redirect with status 307 to `/login?ref=<path and query>` |
 
-The exception tests the `/object/` path prefix. New routes under the app layout otherwise inherit its sign-in requirement. `/login` redirects signed-in users to `/`.
+The exception tests the `/object/` path prefix (`allowsAnonymousViewer` in `src/lib/utils/loginRoute.ts`). New routes under the app layout otherwise inherit its sign-in requirement. `/login` redirects signed-in users to `/`.
+
+The server only judges the request in front of it, so the browser repeats both checks against Clerk's client-side session:
+
+- The app layout sends a signed-out viewer to login. This covers pages restored from the back-forward cache and sessions ended in another tab.
+- The login page, once Clerk loads with an active session, refreshes the session token and returns to `ref`. A client-side navigation from a backgrounded tab can carry an expired session cookie: Clerk only performs its refresh handshake for document requests, so the server treats the data request as signed out.
 
 `normalizeRef` in `src/lib/utils.ts` reduces login return URLs to a safe same-origin path. Password and SSO flows carry `ref` through authentication.
 
@@ -52,6 +57,8 @@ Route access and data permissions are separate. The current backend behavior is 
 `isPublic` controls discovery in the catalog and search. It does not block reads by object ID. A private-object link grants a read-only view to non-owners, not personal editing rights.
 
 Details return the viewer's own private tags and visited state. Anonymous viewers receive no private tags, `isVisited: false`, and no internal ID. Signed-in viewers receive the internal ID, including when they are not the owner.
+
+The dedicated `objectPersonal.update` mutation uses the same owner-or-public permission rule for personal writes. It rechecks the Object's visibility in the transaction, so a non-owner cannot save after the Object becomes private. Shared fields are absent from this mutation's payload.
 
 The stored user `role` is not the authorization rule for these object operations. Collection and individual-grant permissions are a [proposal](collection-access-control.md), with no corresponding tables in the current schema.
 

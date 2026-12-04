@@ -7,6 +7,7 @@ import type {Id} from './_generated/dataModel';
 import {internalMutation, mutation, query} from './_generated/server';
 import {ensureCategory, ensurePrivateTags, ensureTags} from './helpers/importHelpers';
 import {updateIsVisited} from './helpers/objectHelpers';
+import {replaceObjectImages} from './helpers/objectImages';
 import {createObjectRecords, upsertPrivateTags} from './helpers/objectWriter';
 import {getCurrentUserOrThrow} from './users';
 
@@ -52,6 +53,7 @@ const importRowValidator = {
 
 const FEEDBACK_LIMIT = 300;
 const JOB_RETENTION_MS = 1000 * 60 * 60 * 24 * 7;
+const CLEANUP_BATCH_SIZE = 50;
 
 function trimToLimit(value: string, maxLength: number) {
     return value.trim().slice(0, maxLength);
@@ -269,9 +271,9 @@ export const importBatch = mutation({
                     isRemoved: row.isRemoved,
                     removalPeriod: toLimitedNullable(row.removalPeriod, LIMITS.period),
                     source: validatedSource,
-                    coverId: row.imageId ?? null,
                     categoryId,
                     isPublic: row.isPublic,
+                    isPendingReview: false,
                     tagIds,
                     latitude: coordinates.latitude,
                     longitude: coordinates.longitude,
@@ -280,6 +282,12 @@ export const importBatch = mutation({
                     country: toLimitedNullable(row.country, LIMITS.country),
                 });
 
+                await replaceObjectImages(
+                    ctx,
+                    objectId,
+                    user._id,
+                    row.imageId ? [row.imageId] : [],
+                );
                 await upsertPrivateTags(ctx, objectId, user._id, privateTagIds);
                 await updateIsVisited(ctx, objectId, user._id, row.isVisited);
                 if (user.notionSyncEnabled) {
@@ -378,17 +386,25 @@ export const finalizeJob = mutation({
 });
 
 export const cleanupOldJobs = internalMutation({
-    args: {},
+    args: {cursor: v.nullable(v.string())},
     returns: v.null(),
-    handler: async ctx => {
+    handler: async (ctx, {cursor}) => {
         const threshold = Date.now() - JOB_RETENTION_MS;
-        const jobs = await ctx.db.query('importJobs').collect();
+        const page = await ctx.db
+            .query('importJobs')
+            .paginate({numItems: CLEANUP_BATCH_SIZE, cursor});
 
-        for (const job of jobs) {
+        for (const job of page.page) {
             const lastRelevantTimestamp = job.finishedAt ?? job.startedAt ?? job._creationTime;
             if (lastRelevantTimestamp < threshold) {
                 await ctx.db.delete(job._id);
             }
+        }
+
+        if (!page.isDone) {
+            await ctx.scheduler.runAfter(0, internal.imports.cleanupOldJobs, {
+                cursor: page.continueCursor,
+            });
         }
 
         return null;
