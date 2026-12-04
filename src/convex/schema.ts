@@ -1,13 +1,17 @@
 import {defineSchema, defineTable} from 'convex/server';
 import {v} from 'convex/values';
-import {mapPointTableFields, objectTableFields} from './sharedValidators';
+import {mapPointCoreFields, mapPointTableFields, objectTableFields} from './sharedValidators';
 
 export default defineSchema({
     categories: defineTable({
+        isDeleting: v.optional(v.boolean()),
+        deletionReplacementId: v.optional(v.id('categories')),
         name: v.string(),
         markerColor: v.string(),
         markerIcon: v.string(),
-    }).index('byName', ['name']),
+    })
+        .index('byName', ['name'])
+        .index('byDeletionReplacementId', ['deletionReplacementId']),
     counters: defineTable({
         name: v.string(),
         value: v.number(),
@@ -15,11 +19,12 @@ export default defineSchema({
     images: defineTable({
         originalStorageId: v.id('_storage'),
         previewStorageId: v.optional(v.id('_storage')),
-        // Optional for rows created before uploads were attributed. The
-        // backfillImageOwners migration fills them in; rows it cannot resolve to
-        // a single owner stay unset and locked against preview writes.
+        // Optional for rows created before uploads were attributed. Those stay
+        // locked against preview writes; no gallery holds one any more.
         createdById: v.optional(v.id('users')),
-    }),
+    })
+        .index('byOriginalStorageId', ['originalStorageId'])
+        .index('byPreviewStorageId', ['previewStorageId']),
     geocodeLookupLeases: defineTable({
         latitude: v.number(),
         longitude: v.number(),
@@ -61,20 +66,50 @@ export default defineSchema({
         tagIds: v.array(v.id('tags')),
         isRemoved: v.boolean(),
         isPublic: v.boolean(),
+        isPendingReview: v.boolean(),
     })
         .index('byCreatedByIdAndIsPublic', ['createdById', 'isPublic'])
         .index('byIsPublic', ['isPublic'])
-        .index('byObjectId', ['objectId']),
+        .index('byObjectId', ['objectId'])
+        .index('byCategoryId', ['categoryId']),
     objects: defineTable(objectTableFields)
         .index('byIsPublic', ['isPublic'])
         .index('byMysqlId', ['mysqlId'])
         .index('byCreatedById', ['createdById'])
-        .index('byCoverId', ['coverId']),
+        .index('byCreatedByIdAndIsPendingReview', ['createdById', 'isPendingReview']),
+    objectImages: defineTable({
+        objectId: v.id('objects'),
+        imageId: v.id('images'),
+        position: v.number(),
+    })
+        .index('byObjectIdAndPosition', ['objectId', 'position'])
+        .index('byImageId', ['imageId']),
     objectPrivateTags: defineTable({
         objectId: v.id('objects'),
         privateTagIds: v.array(v.id('privateTags')),
         userId: v.id('users'),
-    }).index('byObjectIdUserId', ['objectId', 'userId']),
+    })
+        .index('byObjectIdUserId', ['objectId', 'userId'])
+        .index('byUserId', ['userId']),
+    // A photo waiting for analysis. Success turns it into an Object pending
+    // review and deletes the row; a failed one stays until retried or dismissed.
+    // Without the owner's key there is nothing to analyse with, so the photo
+    // stays a draft until the owner fills it in by hand or dismisses it.
+    photoCaptures: defineTable({
+        createdById: v.id('users'),
+        imageId: v.id('images'),
+        ...mapPointCoreFields,
+        status: v.union(v.literal('processing'), v.literal('failed'), v.literal('draft')),
+        attempts: v.number(),
+        failureReason: v.optional(v.string()),
+    })
+        .index('byCreatedById', ['createdById'])
+        .index('byImageId', ['imageId']),
+    // Only internal functions read this table: a key never travels back to a browser.
+    userOpenRouterKeys: defineTable({
+        userId: v.id('users'),
+        apiKey: v.string(),
+    }).index('byUserId', ['userId']),
     privateTags: defineTable({
         name: v.string(),
         createdById: v.id('users'),
@@ -83,7 +118,11 @@ export default defineSchema({
         .index('byNameCreatedById', ['name', 'createdById']),
     tags: defineTable({
         name: v.string(),
-    }).index('byName', ['name']),
+        isDeleting: v.optional(v.boolean()),
+        deletionReplacementId: v.optional(v.id('tags')),
+    })
+        .index('byName', ['name'])
+        .index('byDeletionReplacementId', ['deletionReplacementId']),
     users: defineTable({
         email: v.string(),
         // this is the Clerk ID, stored in the subject JWT field
@@ -115,7 +154,8 @@ export default defineSchema({
         isHidden: v.boolean(),
     })
         .index('byUserId', ['userId'])
-        .index('byUserIdCategoryId', ['userId', 'categoryId']),
+        .index('byUserIdCategoryId', ['userId', 'categoryId'])
+        .index('byCategoryId', ['categoryId']),
     userVisitedChunks: defineTable({
         userId: v.id('users'),
         chunkId: v.string(),

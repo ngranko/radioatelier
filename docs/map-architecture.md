@@ -31,7 +31,7 @@ The full-list layout subscribes to two authenticated Convex queries:
 - `markers.list` reads the user's private markers and all public markers from the compact `markers` table.
 - `markers.listVisitedIds` reads the user's visited object IDs from `userVisitedChunks`.
 
-The layout merges visited IDs into the catalog. Keeping them separate prevents a visit toggle from invalidating the entire marker payload. Category colors and icons come from the merged [category settings](category-settings.md).
+The layout merges visited IDs into the catalog. Keeping them separate prevents a visit toggle from invalidating the entire marker payload. Category colors and icons come from the merged [category settings](category-settings.md). `markers.list` also reports `isPendingReview`, true only for the owner: DOM markers and GPU sprites draw it as an amber dot on the ring, while the legacy Deck layer below zoom 10 leaves it out. See [Photo captures](photo-captures.md#pending-review).
 
 Both queries pass the Clerk user ID, which the backend checks against the session. `keepPreviousData` retains results during reconnects; client identity and `isStale` guards decide when those results can render. The layout waits for usable visited data before rendering the merged list. Neither query seeds an empty initial result, so first-load state remains distinguishable from an empty catalog.
 
@@ -61,7 +61,7 @@ Service markers are `search`, `share`, and `draft`. `list` and `map` use the arc
 
 ## Focus and gestures
 
-`markerFocus.ts` owns focused-marker registration, highlighting, and recentering. The map component bridges the overlay's `detailsId` and sheet position into it. Search selection uses the same `focusDetailsTarget` helper.
+`markerFocus.ts` owns focused-marker registration, highlighting, and recentering. The map module follows Object selection through `focusObjectSelection`, including map readiness, target coordinates, and sheet position. A target can be centered using its coordinates before its Marker registers; registration then applies its highlight. Marker destruction only removes rendering and focus registration. Object selection handles confirmed deletion separately.
 
 Focus zooms to 15 when the current zoom is below 13. `detailsFocusOffset.ts` shifts the center for a 424 px side panel when at least 400 px of map remains. On narrower screens, only the `peek` sheet adds a vertical offset.
 

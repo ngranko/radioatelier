@@ -1,7 +1,6 @@
 <script lang="ts">
     import {goto} from '$app/navigation';
     import {page} from '$app/state';
-    import {api} from '$convex/_generated/api';
     import type {Id} from '$convex/_generated/dataModel';
     import ImageUpload from '$lib/components/input/imageUpload/index.svelte';
     import AddressLoadingIndicator from '$lib/components/objectDetails/objectForm/addressLoadingIndicator.svelte';
@@ -18,8 +17,9 @@
     } from '$lib/components/ui/form/index.js';
     import {Input} from '$lib/components/ui/input';
     import {Textarea} from '$lib/components/ui/textarea';
-    import type {LooseObject} from '$lib/interfaces/object';
+    import type {LooseObject, ObjectImage} from '$lib/interfaces/object';
     import {schema, toFormDefaults} from '$lib/schema/objectSchema.ts';
+    import {uploadImage} from '$lib/services/imageUpload';
     import {
         objectDetailsOverlay,
         returnToPointPreview,
@@ -28,7 +28,7 @@
     } from '$lib/state/objectDetailsOverlay.svelte';
     import {getActiveSearchUrl} from '$lib/state/search.svelte';
     import {removeSearchPoint, removeSearchPointsAt} from '$lib/state/searchPointList.svelte.ts';
-    import {getErrorArray} from '$lib/utils/formErrors.ts';
+    import {describeValidationFailure, getErrorArray} from '$lib/utils/formErrors.ts';
     import {resizeImage} from '$lib/utils/imageResizer';
     import GhostIcon from '@lucide/svelte/icons/ghost';
     import LockOpenIcon from '@lucide/svelte/icons/lock-open';
@@ -48,13 +48,13 @@
     const client = useConvexClient();
 
     let {initialValues, registerCloseConfirmationCheck}: Props = $props();
-    // the form intentionally captures only the initial cover
+    // the form intentionally captures only the initial images
     // svelte-ignore state_referenced_locally
-    let imageUrl = $state(initialValues.cover?.url);
-    // svelte-ignore state_referenced_locally
-    let imagePreviewUrl = $state(initialValues.cover?.previewUrl);
+    let images = $state.raw(initialValues.images ?? []);
+    let isUploadingImage = $state(false);
 
-    let lastAction = '';
+    let lastAction = $state('');
+    let nameInput = $state<HTMLInputElement | null>(null);
     let submitToastId: string | number | undefined;
 
     function getSubmitErrorMessage(error: unknown, fallback: string): string {
@@ -98,7 +98,9 @@
             }
 
             if (result.type === 'failure') {
-                toast.error('Что-то не так во введенных данных', {id: submitToastId});
+                toast.error(describeValidationFailure(result.data?.form?.errors), {
+                    id: submitToastId,
+                });
                 submitToastId = undefined;
                 return;
             }
@@ -141,9 +143,25 @@
         },
     });
 
-    const {form: formData, errors, enhance, isTainted, submitting} = form;
+    const {form: formData, errors, enhance, isTainted, tainted, submitting} = form;
 
     onMount(() => registerCloseConfirmationCheck?.(() => isTainted()) ?? undefined);
+
+    onMount(() => {
+        if (!$formData.id) {
+            nameInput?.focus({preventScroll: true});
+        }
+    });
+
+    const isSaveBlocked = $derived($submitting || isUploadingImage);
+
+    function handleFormKeydown(event: KeyboardEvent) {
+        if (event.key !== 'Enter' || !(event.metaKey || event.ctrlKey) || isSaveBlocked) {
+            return;
+        }
+        event.preventDefault();
+        (event.currentTarget as HTMLFormElement).requestSubmit();
+    }
 
     let isAddressExpanded = $state(false);
     const resolvedAddress = $derived(
@@ -192,6 +210,10 @@
         addressLookupApplied = true;
     });
 
+    // A form opened straight from a photo capture has no preview behind it, and
+    // leaving would drop the photo and address it was filled with.
+    const canGoBack = $derived(Boolean($formData.id) || !page.data.activePoint?.opensForm);
+
     function handleBack() {
         if ($formData.id) {
             returnToViewMode();
@@ -214,22 +236,14 @@
 
     async function doImageChange(file: File) {
         const resizedFile = await resizeImage(file);
-        const image = await uploadImage(resizedFile);
+        const image = await uploadImage(client, resizedFile);
 
-        $formData.cover = image.id;
-        imageUrl = image.url;
-        imagePreviewUrl = image.previewUrl;
+        showImages([...images, image]);
     }
 
-    async function uploadImage(file: File) {
-        const uploadUrl = await client.mutation(api.images.generateUploadUrl, {});
-        const result = await fetch(uploadUrl, {
-            method: 'POST',
-            headers: {'Content-Type': file.type},
-            body: file,
-        });
-        const {storageId} = await result.json();
-        return client.mutation(api.images.create, {storageId});
+    function showImages(next: ObjectImage[]) {
+        images = next;
+        $formData.images = next.map(image => image.id);
     }
 
     function handleSaveSuccess(id: Id<'objects'>) {
@@ -261,24 +275,42 @@
     }
 </script>
 
-<form method="POST" action="?/save" class="flex min-h-0 flex-1 flex-col" use:enhance>
+<!-- the listener only catches Cmd/Ctrl+Enter bubbling up from the fields -->
+<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+<form
+    method="POST"
+    action="?/save"
+    class="flex min-h-0 flex-1 flex-col"
+    use:enhance
+    onkeydown={handleFormKeydown}
+>
     <div class="bg-muted/40 flex items-center justify-between gap-3 border-b px-4 py-2.5">
-        <Button type="submit" disabled={$submitting} class="px-6 text-base">Сохранить</Button>
-        <BackButton isConfirmationRequired={isTainted()} onClick={handleBack} />
+        <Button
+            type="submit"
+            disabled={isSaveBlocked}
+            loading={$submitting && lastAction === 'save'}
+            class="px-6 text-base"
+        >
+            Сохранить
+        </Button>
+        {#if canGoBack}
+            <BackButton isConfirmationRequired={isTainted($tainted)} onClick={handleBack} />
+        {/if}
         <span class="flex-1"></span>
         {#if $formData.id}
             <DeleteButton disabled={$submitting} />
         {/if}
     </div>
     <div class="min-h-0 flex-1 overflow-x-hidden overflow-y-auto p-4">
-        <FormField {form} name="cover" class="mb-6">
+        <FormField {form} name="images" class="mb-3">
             <FormControl>
                 {#snippet children({props})}
                     <ImageUpload
                         {...props}
-                        bind:value={$formData.cover}
-                        bind:url={imageUrl}
-                        bind:previewUrl={imagePreviewUrl}
+                        bind:images={() => images, showImages}
+                        bind:isUploading={isUploadingImage}
+                        categoryId={$formData.category || null}
+                        initialFile={objectDetailsOverlay.pendingCoverFile}
                         disabled={$submitting}
                         onChange={handleImageChange}
                     />
@@ -300,6 +332,9 @@
                             <Input
                                 type="text"
                                 {...props}
+                                aria-required="true"
+                                placeholder="Обязательное поле"
+                                bind:ref={nameInput}
                                 bind:value={$formData.name}
                                 data-1p-ignore
                             />
@@ -309,7 +344,7 @@
                 <FormFieldErrors />
             </FormField>
 
-            <div class="col-span-full flex flex-wrap gap-2">
+            <div class="col-span-full flex flex-wrap gap-2 *:flex-1 *:justify-center *:px-2">
                 <FlagToggle
                     name="isVisited"
                     label="посещена"
@@ -333,7 +368,9 @@
             <FormField {form} name="category" class="col-span-full">
                 <FormControl>
                     {#snippet children({props})}
-                        <div class="space-y-1">
+                        <!-- a flex gap rather than space-y, which would put a bottom margin on the
+                             field ahead of its trailing hidden inputs and widen the next group gap -->
+                        <div class="flex flex-col gap-1">
                             <FormLabel>категория и теги</FormLabel>
                             <TaxonomyField
                                 {...props}
@@ -349,15 +386,18 @@
                 <FormFieldErrors />
             </FormField>
             {#if isAddressCollapsed}
-                <div class="col-span-full mt-3 space-y-1">
+                <div class="col-span-full mt-3 -mb-1.5 space-y-0.5">
                     <span class="flex items-center gap-2 text-sm leading-none">адрес</span>
                     <button
                         type="button"
                         onclick={() => (isAddressExpanded = true)}
-                        class="flex w-full items-start gap-2 py-1 text-left"
+                        title={resolvedAddress}
+                        class="relative flex w-full items-center gap-2 text-left pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:top-1/2 pointer-coarse:after:h-11 pointer-coarse:after:min-h-full pointer-coarse:after:-translate-y-1/2"
                     >
-                        <span class="min-w-0 flex-1 text-base break-words">{resolvedAddress}</span>
-                        <PencilIcon class="text-muted-foreground mt-1 size-4 shrink-0" />
+                        <span class="min-w-0 flex-1 truncate text-base">
+                            {resolvedAddress}
+                        </span>
+                        <PencilIcon class="text-muted-foreground size-4 shrink-0" />
                     </button>
                 </div>
                 <input type="hidden" name="address" value={$formData.address ?? ''} />
@@ -418,7 +458,12 @@
                     {#snippet children({props})}
                         <div class="space-y-1">
                             <FormLabel>период создания</FormLabel>
-                            <Input type="text" {...props} bind:value={$formData.installedPeriod} />
+                            <Input
+                                type="text"
+                                placeholder="1960-е, 1972–1975"
+                                {...props}
+                                bind:value={$formData.installedPeriod}
+                            />
                         </div>
                     {/snippet}
                 </FormControl>
@@ -432,6 +477,7 @@
                                 <FormLabel>период пропажи</FormLabel>
                                 <Input
                                     type="text"
+                                    placeholder="2010-е, 2015–2018"
                                     {...props}
                                     bind:value={$formData.removalPeriod}
                                 />
@@ -462,7 +508,14 @@
                     {#snippet children({props})}
                         <div class="space-y-1">
                             <FormLabel>ссылка на источник</FormLabel>
-                            <Input type="text" {...props} bind:value={$formData.source} />
+                            <Input
+                                type="text"
+                                inputmode="url"
+                                autocapitalize="off"
+                                spellcheck="false"
+                                {...props}
+                                bind:value={$formData.source}
+                            />
                         </div>
                     {/snippet}
                 </FormControl>

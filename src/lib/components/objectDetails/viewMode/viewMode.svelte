@@ -4,9 +4,13 @@
     import Flags from '$lib/components/objectDetails/viewMode/flags.svelte';
     import type {LooseObject} from '$lib/interfaces/object.ts';
     import type {Permissions} from '$lib/interfaces/permissions';
+    import {hasAnyFlag} from '$lib/utils/objectFlags';
+    import {extractHostname} from '$lib/utils/url';
     import ExternalLinkIcon from '@lucide/svelte/icons/external-link';
     import Actions from './actions.svelte';
+    import AddCoverButton from './addCoverButton.svelte';
     import Address from './address.svelte';
+    import PendingReviewNotice from './pendingReviewNotice.svelte';
     import Tags from './tags.svelte';
 
     interface Props {
@@ -16,12 +20,21 @@
 
     let {initialValues, permissions = {canEditAll: true, canEditPersonal: true}}: Props = $props();
 
-    function startsWithNumber(str: string): boolean {
-        const char = str.charAt(0);
-        return char >= '0' && char <= '9';
-    }
-
+    const flags = $derived({
+        isPublic: initialValues.isPublic ?? false,
+        isVisited: initialValues.isVisited ?? false,
+        isRemoved: initialValues.isRemoved ?? false,
+    });
+    const hasChips = $derived(
+        hasAnyFlag(flags) ||
+            Boolean(initialValues.tags?.length || initialValues.privateTags?.length),
+    );
     const description = $derived(initialValues.description?.replace(/\\r\\n|\\n|\\r/g, '\n'));
+    // unticking "утрачена" hides the field in the form but keeps its value
+    const removalPeriod = $derived(initialValues.isRemoved ? initialValues.removalPeriod : null);
+    const sourceHost = $derived(
+        initialValues.source ? extractHostname(initialValues.source) : null,
+    );
 </script>
 
 <Actions
@@ -33,38 +46,38 @@
 />
 <div class="relative min-h-0 flex-1 space-y-3 overflow-x-hidden overflow-y-auto p-4">
     <div class="mb-3">
-        <ImageUpload
-            value={initialValues.cover?.id}
-            onChange={() => {
-                /* do nothing */
-            }}
-            url={initialValues.cover?.url}
-            previewUrl={initialValues.cover?.previewUrl}
-            disabled
-        />
+        {#if !initialValues.images?.length && permissions.canEditAll}
+            <AddCoverButton categoryId={initialValues.category?.id} />
+        {:else}
+            <ImageUpload
+                onChange={() => {
+                    /* do nothing */
+                }}
+                images={initialValues.images}
+                categoryId={initialValues.category?.id}
+                disabled
+            />
+        {/if}
     </div>
-    <div class={!initialValues.tags?.length && !initialValues.privateTags?.length ? 'mb-4' : ''}>
-        <div class="flex items-center justify-between">
-            {#if initialValues.category}
+    {#if initialValues.isPendingReview && initialValues.id}
+        <PendingReviewNotice id={initialValues.id} />
+    {/if}
+    <div class={hasChips ? '' : 'mb-4'}>
+        {#if initialValues.category}
+            <div class="flex">
                 <CategoryBadge
                     name={initialValues.category.name}
                     categoryId={initialValues.category.id}
                 />
-            {:else}
-                <span></span>
-            {/if}
-            <Flags
-                isPublic={initialValues.isPublic ?? false}
-                isVisited={initialValues.isVisited ?? false}
-                isRemoved={initialValues.isRemoved ?? false}
-            />
-        </div>
-        <h1 class="text-foreground text-2xl leading-tight font-semibold">
+            </div>
+        {/if}
+        <h1 class="text-foreground text-2xl/tight font-semibold wrap-break-word">
             {initialValues.name}
         </h1>
     </div>
-    {#if initialValues.tags?.length || initialValues.privateTags?.length}
-        <div class="mb-4">
+    {#if hasChips}
+        <div class="mb-4 flex flex-wrap gap-2">
+            <Flags {...flags} />
             <Tags tags={initialValues.tags ?? []} privateTags={initialValues.privateTags ?? []} />
         </div>
     {/if}
@@ -76,31 +89,25 @@
         />
     {/if}
     {#if description}
-        <p class="text-foreground/80 text-sm leading-relaxed whitespace-pre-line">
+        <p class="text-foreground text-base/relaxed wrap-break-word whitespace-pre-line">
             {description}
         </p>
     {/if}
-    {#if initialValues.installedPeriod || initialValues.removalPeriod}
-        <div class="space-y-1">
+    {#if initialValues.installedPeriod || removalPeriod}
+        <dl class="flex gap-4 text-sm">
             {#if initialValues.installedPeriod}
-                <div class="text-muted-foreground text-sm">
-                    Появилась <span class="lowercase">
-                        {startsWithNumber(initialValues.installedPeriod)
-                            ? 'в ' + initialValues.installedPeriod
-                            : initialValues.installedPeriod}
-                    </span>
+                <div class="min-w-0 flex-1">
+                    <dt class="text-muted-foreground">Появилась</dt>
+                    <dd class="wrap-break-word">{initialValues.installedPeriod}</dd>
                 </div>
             {/if}
-            {#if initialValues.removalPeriod}
-                <div class="text-muted-foreground text-sm">
-                    Пропала <span class="lowercase">
-                        {startsWithNumber(initialValues.removalPeriod)
-                            ? 'в ' + initialValues.removalPeriod
-                            : initialValues.removalPeriod}
-                    </span>
+            {#if removalPeriod}
+                <div class="min-w-0 flex-1">
+                    <dt class="text-muted-foreground">Пропала</dt>
+                    <dd class="wrap-break-word">{removalPeriod}</dd>
                 </div>
             {/if}
-        </div>
+        </dl>
     {/if}
     {#if initialValues.source}
         <div class="pt-2">
@@ -108,10 +115,12 @@
                 href={initialValues.source}
                 target="_blank"
                 rel="noopener noreferrer nofollow"
-                class="text-primary hover:text-primary/90 inline-flex items-center gap-1 text-sm hover:underline"
+                class="text-primary hover:text-primary/90 relative inline-flex max-w-full items-center gap-1 text-sm hover:underline pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:top-1/2 pointer-coarse:after:h-11 pointer-coarse:after:-translate-y-1/2"
             >
-                Источник
-                <ExternalLinkIcon class="ml-1 size-3.5" />
+                <span class="truncate">
+                    {sourceHost ? `Источник · ${sourceHost}` : 'Источник'}
+                </span>
+                <ExternalLinkIcon class="ml-1 size-3.5 shrink-0" />
             </a>
         </div>
     {/if}

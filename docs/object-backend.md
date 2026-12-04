@@ -4,16 +4,17 @@ Convex stores archive data and schedules external synchronization. The interacti
 
 ## Data ownership
 
-| Table                              | Contents                                                                        |
-| ---------------------------------- | ------------------------------------------------------------------------------- |
-| `objects`                          | Metadata, owner, category/tag IDs, cover reference, visibility, and internal ID |
-| `mapPoints`                        | Coordinates and address fields                                                  |
-| `markers`                          | Compact map projection, including owner, category, coordinates, and visibility  |
-| `categories`, `tags`               | Shared taxonomy                                                                 |
-| `privateTags`, `objectPrivateTags` | Personal labels and per-object associations                                     |
-| `userVisitedChunks`                | Per-user visited object IDs                                                     |
-| `images`                           | Original and preview storage references, plus uploader ownership                |
-| `objectNotionSync`                 | Notion page link, sync hashes, timestamps, and errors                           |
+| Table                                 | Contents                                                                                          |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `objects`                             | Metadata, owner, category/tag IDs, cover reference, visibility, review state, and internal ID     |
+| `mapPoints`                           | Coordinates and address fields                                                                    |
+| `markers`                             | Compact map projection, including owner, category, coordinates, and visibility                    |
+| `categories`, `tags`                  | Shared taxonomy                                                                                   |
+| `privateTags`, `objectPrivateTags`    | Personal labels and per-object associations                                                       |
+| `userVisitedChunks`                   | Per-user visited object IDs                                                                       |
+| `images`                              | Original and preview storage references, plus uploader ownership                                  |
+| `objectNotionSync`                    | Notion page link, sync hashes, timestamps, and errors                                             |
+| `photoCaptures`, `userOpenRouterKeys` | Photos waiting for analysis, and users' own OpenRouter keys ([Photo captures](photo-captures.md)) |
 
 The complete schema is in [schema.ts](../src/convex/schema.ts). See [Authentication](authentication.md#object-permissions) for read and write permissions.
 
@@ -51,9 +52,15 @@ objects.ts / imports.ts / objectsSync.ts
 
 `objectRecordPatch.ts` routes fields to tables and filters unchanged values. The writer drops unsafe source URLs. If no stored field changes, patching returns without writes or a search action. Otherwise it schedules a Typesense update from the resulting object and map point, even if the changed field itself is not indexed.
 
+Taxonomy editing is the one deliberate exception to the writer: it rewrites the category or tags of many objects at once and batches the resulting search and sync work. See [Taxonomy management](taxonomy-management.md).
+
 Callers handle authentication, category/tag resolution, visited state, and outbound Notion scheduling. Visited changes use `helpers/objectHelpers.ts`; they do not rewrite the marker catalog.
 
 ## Personal state and deletion
+
+`objectPersonal.update` accepts only private-tag IDs and the visited flag, alongside the Object ID. Its implementation in `helpers/objectPersonalState.ts` checks owner-or-public access in the writing transaction and updates only the caller's personal records. It does not replace the Object, touch its gallery, or load map/category relations. The limited form uses its own schema and the Object route's `savePersonal` action.
+
+The existing full `objects.update` payload remains supported. Its non-owner branch delegates to the same personal-write module; owner edits keep their full-form behavior. A dedicated personal write schedules Notion sync only when a sync-enabled owner's visited flag changes. Other viewers' personal writes schedule neither Notion sync nor search indexing.
 
 Visited state is bucketed by user and object-ID hash. `src/convex/utils/visitedChunks.ts` takes the first three hexadecimal characters of an FNV-1a hash, giving 4,096 possible bucket keys. A `userVisitedChunks` row stores visited IDs for one user and bucket; it is not a fixed-size page of objects.
 
@@ -67,7 +74,8 @@ Object deletion removes personal tag associations for all viewers. It uses the o
 
 | Module                              | Operations                                                                         |
 | ----------------------------------- | ---------------------------------------------------------------------------------- |
-| `objects.ts`                        | Public `create`, `update`, `reposition`, and `remove` mutations                    |
+| `objects.ts`                        | Public `create`, `update`, `approve`, `reposition`, and `remove` mutations         |
+| `photoCaptureAnalysis.ts`           | Internal analysis action; `complete` creates the pending Object through the writer |
 | `imports.ts`                        | `importBatch`, creating records for each accepted row                              |
 | `objectsSync.ts`                    | Internal `createObjectFromSync`, `patchObjectFromSync`, and `deleteObjectFromSync` |
 | `notionSync/objectWriterAdapter.ts` | Resolve sync taxonomy and translate sync fields into writer payloads               |

@@ -1,5 +1,5 @@
 <script lang="ts">
-    import {Button} from '$lib/components/ui/button';
+    import {Button, buttonVariants} from '$lib/components/ui/button';
     import {DialogClose, DialogFooter} from '$lib/components/ui/dialog';
     import {importState, resetImportState} from '$lib/state/import.svelte.ts';
     import CircleXMarkIcon from '@lucide/svelte/icons/circle-x';
@@ -12,7 +12,7 @@
 <div class="flex flex-1 items-center justify-center pt-12 pb-6">
     <div class="w-full max-w-md space-y-6">
         <div class="flex flex-col items-center gap-4">
-            <div class="bg-destructive/10 flex h-16 w-16 items-center justify-center rounded-full">
+            <div class="bg-destructive/10 flex size-16 items-center justify-center rounded-full">
                 <CircleXMarkIcon class="text-destructive size-6 stroke-2" />
             </div>
             <div class="space-y-2 text-center">
@@ -29,7 +29,7 @@
         </div>
     </div>
 </div>
-<DialogFooter>
-    <DialogClose>Закрыть</DialogClose>
+<DialogFooter class="gap-3 max-sm:*:h-11">
+    <DialogClose class={buttonVariants({variant: 'outline'})}>Закрыть</DialogClose>
     <Button onclick={handleReset}>Импортировать другой файл</Button>
 </DialogFooter>
