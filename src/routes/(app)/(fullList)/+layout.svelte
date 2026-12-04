@@ -106,12 +106,10 @@
             return [];
         }
 
-        const catalogMarkers = rawMarkerPoints.map(
-            (item): RenderedMarkerPoint => ({
-                ...item,
-                isVisited: visitedObjectIdSet.has(item.id),
-            }),
-        );
+        const catalogMarkers = rawMarkerPoints.map((item): RenderedMarkerPoint => ({
+            ...item,
+            isVisited: visitedObjectIdSet.has(item.id),
+        }));
 
         const activeMarker = getActiveListMarker();
         if (activeMarker && !catalogMarkers.some(item => item.id === activeMarker.id)) {
@@ -187,6 +185,7 @@
             isRemoved: renderedObject.isRemoved,
             isPublic: renderedObject.isPublic,
             isOwner: renderedObject.isOwner,
+            isPendingReview: renderedObject.isPendingReview,
             isVisited: visitedObjectIdSet.has(renderedObject.id) || renderedObject.isVisited,
         };
     }
@@ -211,7 +210,7 @@
 {/if}
 
 {#if showOverlay}
-    <div in:flyTransition out:slideFromLeft class="absolute right-0 bottom-0 left-0 z-3">
+    <div in:flyTransition out:slideFromLeft class="absolute inset-x-0 bottom-0 z-40">
         <ObjectDetails
             initialValues={overlayValues}
             pointDetails={overlayPointDetails}
@@ -227,19 +226,23 @@
 {#if mapState.isReady}
     {#each markerPoints as point (point.id)}
         {@const category = categoriesState.categories[point.categoryId]}
-        {@const markerIcon = markerIconMap[category.markerIcon as MarkerIconKey]}
-        <Marker
-            id={point.id}
-            lat={point.latitude}
-            lng={point.longitude}
-            isVisited={point.isVisited}
-            isRemoved={point.isRemoved}
-            isDraggable={point.isOwner}
-            icon={markerIcon.component}
-            iconKey={category.markerIcon as MarkerIconKey}
-            iconClassName={markerIcon.className}
-            color={category.markerColor}
-            source="list"
-        />
+        <!-- A marker whose category was deleted would otherwise throw and take the whole map down. -->
+        {#if category}
+            {@const markerIcon = markerIconMap[category.markerIcon as MarkerIconKey]}
+            <Marker
+                id={point.id}
+                lat={point.latitude}
+                lng={point.longitude}
+                isVisited={point.isVisited}
+                isRemoved={point.isRemoved}
+                isPendingReview={point.isPendingReview}
+                isDraggable={point.isOwner}
+                icon={markerIcon.component}
+                iconKey={category.markerIcon as MarkerIconKey}
+                iconClassName={markerIcon.className}
+                color={category.markerColor}
+                source="list"
+            />
+        {/if}
     {/each}
 {/if}

@@ -1,5 +1,4 @@
 <script lang="ts">
-    import {api} from '$convex/_generated/api';
     import type {Id} from '$convex/_generated/dataModel';
     import {Button} from '$lib/components/ui/button';
     import {
@@ -9,6 +8,7 @@
         DialogTrigger,
     } from '$lib/components/ui/dialog';
     import {DialogClose} from '$lib/components/ui/dialog/index.js';
+    import {uploadImagePreview} from '$lib/services/imageUpload';
     import MinusIcon from '@lucide/svelte/icons/minus';
     import MoveIcon from '@lucide/svelte/icons/move';
     import PlusIcon from '@lucide/svelte/icons/plus';
@@ -27,7 +27,8 @@
     interface Props {
         imageId: string;
         imageUrl: string;
-        onChange(url: string): void;
+        /** Gets the cropped image's id back, since the slide in view may change while it uploads. */
+        onChange(imageId: string, previewUrl: string): void;
     }
 
     const client = useConvexClient();
@@ -56,28 +57,6 @@
 
     function nudgeZoom(delta: number) {
         zoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom + delta));
-    }
-
-    async function uploadPreview(file: File) {
-        const uploadUrl = await client.mutation(api.images.generateUploadUrl, {});
-        const result = await fetch(uploadUrl, {
-            method: 'POST',
-            headers: {'Content-Type': file.type},
-            body: file,
-        });
-        if (!result.ok) {
-            throw new Error('Не удалось загрузить кадрированное изображение');
-        }
-
-        const {storageId} = (await result.json()) as {storageId?: Id<'_storage'>};
-        if (!storageId) {
-            throw new Error('Не удалось получить ID загруженного изображения');
-        }
-
-        return client.mutation(api.images.updatePreview, {
-            id: imageId as Id<'images'>,
-            storageId,
-        });
     }
 
     async function createCroppedFile(imageSourceUrl: string, area: CropArea): Promise<File> {
@@ -145,8 +124,12 @@
                 throw new Error('Не удалось определить область кадрирования');
             }
             const croppedFile = await createCroppedFile(imageUrl, currentPosition);
-            const {previewUrl} = await uploadPreview(croppedFile);
-            onChange(previewUrl);
+            const {id, previewUrl} = await uploadImagePreview(
+                client,
+                imageId as Id<'images'>,
+                croppedFile,
+            );
+            onChange(id, previewUrl);
             isOpen = false;
         } catch (error) {
             console.error('Failed to update preview:', error);
@@ -172,7 +155,7 @@
                 Кадрирование превью
             </DialogTitle>
             <DialogClose
-                class="flex h-7 w-7 items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-black/5 hover:text-zinc-600 dark:text-zinc-500 dark:hover:bg-white/8 dark:hover:text-zinc-300"
+                class="flex size-7 items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-black/5 hover:text-zinc-600 dark:text-zinc-500 dark:hover:bg-white/8 dark:hover:text-zinc-300"
                 disabled={isSubmitting}
             >
                 <XMarkIcon class="size-3.5 stroke-3" />
@@ -194,7 +177,7 @@
             <div class="flex items-center gap-3">
                 <button
                     type="button"
-                    class="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-zinc-400 transition-colors hover:bg-black/5 hover:text-zinc-600 dark:text-zinc-500 dark:hover:bg-white/8 dark:hover:text-zinc-300"
+                    class="flex size-7 shrink-0 items-center justify-center rounded-md text-zinc-400 transition-colors hover:bg-black/5 hover:text-zinc-600 dark:text-zinc-500 dark:hover:bg-white/8 dark:hover:text-zinc-300"
                     onclick={() => nudgeZoom(-ZOOM_STEP)}
                     disabled={zoom <= MIN_ZOOM}
                     aria-label="Уменьшить"
@@ -218,7 +201,7 @@
 
                 <button
                     type="button"
-                    class="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-zinc-400 transition-colors hover:bg-black/5 hover:text-zinc-600 dark:text-zinc-500 dark:hover:bg-white/8 dark:hover:text-zinc-300"
+                    class="flex size-7 shrink-0 items-center justify-center rounded-md text-zinc-400 transition-colors hover:bg-black/5 hover:text-zinc-600 dark:text-zinc-500 dark:hover:bg-white/8 dark:hover:text-zinc-300"
                     onclick={() => nudgeZoom(ZOOM_STEP)}
                     disabled={zoom >= MAX_ZOOM}
                     aria-label="Увеличить"

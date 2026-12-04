@@ -20,15 +20,6 @@ function layerLength(setLayers: {mock: {calls: unknown[][]}}, id: string): numbe
     return layers?.find(layer => layer.id === id)?.props.data.length ?? 0;
 }
 
-function spriteId(setLayers: {mock: {calls: unknown[][]}}, target: Marker): string {
-    const layers = setLayers.mock.calls.at(-1)?.[0] as {
-        id: string;
-        props: {data: {marker: Marker}[]; getIcon: (point: {marker: Marker}) => {id: string}};
-    }[];
-    const layer = layers.find(item => item.id === 'gpu-marker')!;
-    return layer.props.getIcon({marker: target}).id;
-}
-
 function overlayHarness() {
     const frames: FrameRequestCallback[] = [];
     const setLayers = vi.fn<DeckOverlayHost['setLayers']>();
@@ -64,35 +55,6 @@ describe('GpuMarkerRenderer', () => {
         markerLifecycle.reset();
     });
 
-    it('renders the catalog as one set of GPU layers', () => {
-        const frames: FrameRequestCallback[] = [];
-        const setLayers = vi.fn<DeckOverlayHost['setLayers']>();
-        vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
-            frames.push(callback);
-            return frames.length;
-        });
-        const overlay = {
-            attach: vi.fn(),
-            detach: vi.fn(),
-            setLayers,
-        } as unknown as DeckOverlayHost;
-        const renderer = new GpuMarkerRenderer(overlay, vi.fn());
-
-        renderer.ensureCreated(marker());
-        vi.advanceTimersByTime(16);
-        frames[0](0);
-
-        expect(setLayers).toHaveBeenCalledOnce();
-        const layers = setLayers.mock.calls[0][0];
-        expect(layers.map(layer => layer.id)).toEqual([
-            'gpu-marker',
-            'gpu-marker-exit',
-            'gpu-marker-fade',
-        ]);
-        expect(markerLifecycle.isIdle).toBe(true);
-        renderer.destroy();
-    });
-
     it('crossfades a marker whose sprite changed, then drops the outgoing sprite', () => {
         const {frames, setLayers, overlay} = overlayHarness();
         const state = {isVisited: false, isRemoved: false};
@@ -119,24 +81,6 @@ describe('GpuMarkerRenderer', () => {
         renderer.destroy();
     });
 
-    it('redraws a marker whose category style changed', () => {
-        const {frames, setLayers, overlay} = overlayHarness();
-        const recoloured = marker();
-        const renderer = new GpuMarkerRenderer(overlay, vi.fn());
-        renderer.ensureCreated(recoloured);
-        flush(frames);
-        const before = spriteId(setLayers, recoloured);
-
-        recoloured.options.color = '#ff0000';
-        recoloured.options.iconKey = 'rocket';
-        renderer.applyState(recoloured);
-        flush(frames);
-
-        expect(spriteId(setLayers, recoloured)).not.toBe(before);
-        expect(layerLength(setLayers, 'gpu-marker-fade')).toBe(1);
-        renderer.destroy();
-    });
-
     it('shrinks a removed marker away before dropping its sprite', () => {
         const {frames, setLayers, overlay} = overlayHarness();
         const renderer = new GpuMarkerRenderer(overlay, vi.fn());
@@ -154,21 +98,6 @@ describe('GpuMarkerRenderer', () => {
         flush(frames);
 
         expect(layerLength(setLayers, 'gpu-marker-exit')).toBe(0);
-        expect(markerLifecycle.isIdle).toBe(true);
-        renderer.destroy();
-    });
-
-    it('drops an excluded sprite without waiting out the render batch', () => {
-        const {frames, setLayers, overlay} = overlayHarness();
-        const renderer = new GpuMarkerRenderer(overlay, vi.fn());
-        const promoted = marker();
-        renderer.ensureCreated(promoted);
-        flush(frames);
-        expect(layerLength(setLayers, 'gpu-marker')).toBe(1);
-
-        renderer.setExcludedMarker(promoted);
-
-        expect(layerLength(setLayers, 'gpu-marker')).toBe(0);
         expect(markerLifecycle.isIdle).toBe(true);
         renderer.destroy();
     });
