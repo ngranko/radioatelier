@@ -8,6 +8,7 @@ import {
     MissingKeyError,
 } from './helpers/photoCaptures/analyzePhoto';
 import {createCapturedObject} from './helpers/photoCaptures/captureObject';
+import {findUserOpenRouterKey} from './helpers/photoCaptures/userKeys';
 
 export const analyze = internalAction({
     args: {captureId: v.id('photoCaptures')},
@@ -19,11 +20,8 @@ export const analyze = internalAction({
             if (!input) {
                 return;
             }
-            const {isUserFunded, userApiKey, ...photo} = input;
-            const analysis = await analyzePhoto({
-                ...photo,
-                apiKey: isUserFunded ? requireUserKey(userApiKey) : requireArchiveKey(),
-            });
+            const {apiKey, ...photo} = input;
+            const analysis = await analyzePhoto({...photo, apiKey: requireOwnerKey(apiKey)});
             await ctx.runMutation(internal.photoCaptureAnalysis.complete, {captureId, ...analysis});
         } catch (error) {
             console.error('Photo capture analysis failed:', error);
@@ -42,15 +40,14 @@ export const loadAnalysisInput = internalQuery({
         if (capture?.status !== 'processing') {
             return null;
         }
-        const [image, billingKey] = await Promise.all([
+        const [image, ownerKey] = await Promise.all([
             ctx.db.get('images', capture.imageId),
-            capture.billingKeyId ? ctx.db.get('userOpenRouterKeys', capture.billingKeyId) : null,
+            findUserOpenRouterKey(ctx, capture.createdById),
         ]);
         return {
             imageUrl: image ? await ctx.storage.getUrl(image.originalStorageId) : null,
             context: await loadAnalysisContext(ctx, capture),
-            isUserFunded: capture.billingKeyId !== undefined,
-            userApiKey: billingKey?.apiKey ?? null,
+            apiKey: ownerKey?.apiKey ?? null,
         };
     },
 });
@@ -85,19 +82,9 @@ export const fail = internalMutation({
     },
 });
 
-// A capture created on the owner's key skipped the hourly bucket, so a key
-// disconnected since then must not hand its analysis to the archive's key.
-function requireUserKey(key: string | null) {
+function requireOwnerKey(key: string | null) {
     if (!key) {
-        throw new MissingKeyError('The OpenRouter key funding this capture was disconnected');
-    }
-    return key;
-}
-
-function requireArchiveKey() {
-    const key = process.env.OPENROUTER_API_KEY?.trim();
-    if (!key) {
-        throw new MissingKeyError('Missing OPENROUTER_API_KEY environment variable');
+        throw new MissingKeyError("The capture's owner has no OpenRouter key connected");
     }
     return key;
 }

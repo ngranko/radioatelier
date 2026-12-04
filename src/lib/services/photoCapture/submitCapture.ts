@@ -39,14 +39,13 @@ async function deliverCapture(client: ConvexClient, draft: CaptureDraft) {
         console.error('Failed to send the photo capture:', error);
         await storeUnsentCapture(draft);
         toast.error(
-            isRateLimited(error)
-                ? 'Лимит фото на этот час исчерпан. Фото сохранено в «На проверке»'
+            isKeyMissing(error)
+                ? 'Ключ OpenRouter не подключён. Фото сохранено в «На проверке»'
                 : 'Не удалось отправить фото. Оно сохранено в «На проверке»',
         );
     }
 }
 
-// The rate limiter's own helper lives in its server entry point, which the browser shouldn't load.
-function isRateLimited(error: unknown) {
-    return error instanceof ConvexError && error.data?.kind === 'RateLimited';
+function isKeyMissing(error: unknown) {
+    return error instanceof ConvexError && error.data?.kind === 'KeyMissing';
 }

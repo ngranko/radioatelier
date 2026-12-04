@@ -61,12 +61,11 @@ Point Clerk user webhooks at `https://<deployment>.convex.site/clerk-users-webho
 
 ### OpenRouter
 
-| Variable             | Consumer                                                                                                |
-| -------------------- | ------------------------------------------------------------------------------------------------------- |
-| `OPENROUTER_API_KEY` | Photo capture analysis for accounts without their own key                                               |
-| `OPENROUTER_MODEL`   | Optional model id; default `anthropic/claude-sonnet-5.5`. It must accept images and structured outputs. |
+| Variable           | Consumer                                                                                                |
+| ------------------ | ------------------------------------------------------------------------------------------------------- |
+| `OPENROUTER_MODEL` | Optional model id; default `anthropic/claude-sonnet-5.5`. It must accept images and structured outputs. |
 
-See [Photo captures](photo-captures.md).
+There is no archive-wide key: analyses run on each user's own key. See [Photo captures](photo-captures.md#keys).
 
 ### Typesense
 

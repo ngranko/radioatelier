@@ -2,13 +2,12 @@
     import {api} from '$convex/_generated/api';
     import {Button} from '$lib/components/ui/button';
     import {Input} from '$lib/components/ui/input';
-    import {countAvailableCaptures, PHOTO_CAPTURES_PER_HOUR} from '$lib/utils/photoCaptureQuota';
     import CircleCheckIcon from '@lucide/svelte/icons/circle-check';
     import {useConvexClient, useQuery} from 'convex-svelte';
     import {toast} from 'svelte-sonner';
 
     const client = useConvexClient();
-    const quota = useQuery(api.photoCaptures.getQuota, {});
+    const keyStatus = useQuery(api.openRouterKeys.getStatus, {});
 
     let isEditing = $state(false);
     let isBusy = $state(false);
@@ -43,15 +42,12 @@
     }
 </script>
 
-{#if quota.data}
+{#if keyStatus.data}
     <section class="bg-muted/60 rounded-xl p-3">
-        {#if quota.data.isUnlimited}
+        {#if keyStatus.data.isConnected}
             <div class="flex items-center gap-3">
                 <CircleCheckIcon class="text-primary size-5 shrink-0" />
-                <div class="min-w-0 flex-1">
-                    <p class="text-sm font-medium">Свой ключ OpenRouter подключён</p>
-                    <p class="text-muted-foreground text-xs">Распознавание без лимита</p>
-                </div>
+                <p class="min-w-0 flex-1 text-sm font-medium">Свой ключ OpenRouter подключён</p>
                 <Button
                     variant="ghost"
                     size="sm"
@@ -66,11 +62,7 @@
             <div class="flex items-center gap-3">
                 <div class="min-w-0 flex-1">
                     <p class="text-sm font-medium">Свой ключ OpenRouter</p>
-                    <p class="text-muted-foreground text-xs">
-                        Без ключа — {PHOTO_CAPTURES_PER_HOUR} фото в час. Осталось {countAvailableCaptures(
-                            quota.data,
-                        )}.
-                    </p>
+                    <p class="text-muted-foreground text-xs">Нужен, чтобы распознавать фото</p>
                 </div>
                 {#if !isEditing}
                     <Button
