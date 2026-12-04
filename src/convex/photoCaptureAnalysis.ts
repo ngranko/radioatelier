@@ -2,11 +2,7 @@ import {v} from 'convex/values';
 import {internal} from './_generated/api';
 import {internalAction, internalMutation, internalQuery} from './_generated/server';
 import {loadAnalysisContext} from './helpers/photoCaptures/analysisContext';
-import {
-    analyzePhoto,
-    classifyAnalysisFailure,
-    MissingKeyError,
-} from './helpers/photoCaptures/analyzePhoto';
+import {analyzePhoto, classifyAnalysisFailure} from './helpers/photoCaptures/analyzePhoto';
 import {createCapturedObject} from './helpers/photoCaptures/captureObject';
 import {findUserOpenRouterKey} from './helpers/photoCaptures/userKeys';
 
@@ -21,7 +17,13 @@ export const analyze = internalAction({
                 return;
             }
             const {apiKey, ...photo} = input;
-            const analysis = await analyzePhoto({...photo, apiKey: requireOwnerKey(apiKey)});
+            // The owner disconnected the key after sending the photo, which leaves
+            // them where a keyless capture starts.
+            if (!apiKey) {
+                await ctx.runMutation(internal.photoCaptureAnalysis.keepAsDraft, {captureId});
+                return;
+            }
+            const analysis = await analyzePhoto({...photo, apiKey});
             await ctx.runMutation(internal.photoCaptureAnalysis.complete, {captureId, ...analysis});
         } catch (error) {
             console.error('Photo capture analysis failed:', error);
@@ -82,9 +84,12 @@ export const fail = internalMutation({
     },
 });
 
-function requireOwnerKey(key: string | null) {
-    if (!key) {
-        throw new MissingKeyError("The capture's owner has no OpenRouter key connected");
-    }
-    return key;
-}
+export const keepAsDraft = internalMutation({
+    args: {captureId: v.id('photoCaptures')},
+    handler: async (ctx, {captureId}) => {
+        const capture = await ctx.db.get('photoCaptures', captureId);
+        if (capture?.status === 'processing') {
+            await ctx.db.patch('photoCaptures', captureId, {status: 'draft'});
+        }
+    },
+});

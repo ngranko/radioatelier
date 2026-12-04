@@ -1,11 +1,10 @@
 <script lang="ts">
-    import {goto} from '$app/navigation';
     import {api} from '$convex/_generated/api';
     import type {Id} from '$convex/_generated/dataModel';
     import {Button} from '$lib/components/ui/button';
-    import {buildPointUrl} from '$lib/utils/pointRoute';
     import {useConvexClient} from 'convex-svelte';
     import {toast} from 'svelte-sonner';
+    import {dismissCapture, fillCaptureByHand} from './captureActions';
     import {describeCaptureFailure, formatSentTime} from './captureFailures';
     import FailedCaptureRow from './failedCaptureRow.svelte';
     import ReviewThumbnail from './reviewThumbnail.svelte';
@@ -13,7 +12,7 @@
     interface Props {
         capture: {
             id: Id<'photoCaptures'>;
-            status: 'processing' | 'failed';
+            status: 'processing' | 'failed' | 'draft';
             failureReason: string | null;
             canRetry: boolean;
             imageUrl: string | null;
@@ -39,20 +38,6 @@
             isRetrying = false;
         }
     }
-
-    function handleFillClick() {
-        const {latitude, longitude, id} = capture;
-        void goto(buildPointUrl({latitude, longitude, captureId: id}));
-    }
-
-    async function discard() {
-        try {
-            await client.mutation(api.photoCaptures.dismiss, {id: capture.id});
-        } catch (error) {
-            console.error('Failed to dismiss the photo capture:', error);
-            toast.error('Не удалось удалить фото');
-        }
-    }
 </script>
 
 {#if capture.status === 'processing'}
@@ -65,12 +50,12 @@
             </p>
         </div>
     </div>
-{:else}
+{:else if capture.status === 'failed'}
     <FailedCaptureRow
         title="Не удалось распознать"
         hint={describeCaptureFailure(capture.failureReason)}
         imageUrl={capture.imageUrl}
-        onDiscard={discard}
+        onDiscard={() => dismissCapture(client, capture.id)}
     >
         {#snippet actions()}
             {#if capture.canRetry}
@@ -89,7 +74,7 @@
                 variant="outline"
                 class="text-sm"
                 disabled={isRetrying}
-                onclick={handleFillClick}
+                onclick={() => fillCaptureByHand(capture)}
             >
                 Заполнить вручную
             </Button>

@@ -97,11 +97,13 @@ export default defineSchema({
         .index('byUserId', ['userId']),
     // A photo waiting for analysis. Success turns it into an Object pending
     // review and deletes the row; a failed one stays until retried or dismissed.
+    // Without the owner's key there is nothing to analyse with, so the photo
+    // stays a draft until the owner fills it in by hand or dismisses it.
     photoCaptures: defineTable({
         createdById: v.id('users'),
         imageId: v.id('images'),
         ...mapPointCoreFields,
-        status: v.union(v.literal('processing'), v.literal('failed')),
+        status: v.union(v.literal('processing'), v.literal('failed'), v.literal('draft')),
         attempts: v.number(),
         failureReason: v.optional(v.string()),
     })

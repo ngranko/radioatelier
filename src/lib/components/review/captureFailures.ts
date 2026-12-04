@@ -2,7 +2,6 @@
 const HINTS: Record<string, string> = {
     key_rejected: 'OpenRouter отклонил ваш ключ',
     no_credits: 'На ключе OpenRouter закончились средства',
-    key_missing: 'Ключ OpenRouter не подключён',
 };
 
 export function describeCaptureFailure(reason: string | null): string | null {

@@ -62,7 +62,9 @@
             <div class="flex items-center gap-3">
                 <div class="min-w-0 flex-1">
                     <p class="text-sm font-medium">Свой ключ OpenRouter</p>
-                    <p class="text-muted-foreground text-xs">Нужен, чтобы распознавать фото</p>
+                    <p class="text-muted-foreground text-xs">
+                        Без ключа фото сохраняются черновиками, которые нужно заполнить вручную
+                    </p>
                 </div>
                 {#if !isEditing}
                     <Button
