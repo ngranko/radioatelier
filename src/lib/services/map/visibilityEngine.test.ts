@@ -127,7 +127,7 @@ describe('VisibilityEngine', () => {
         expect(onComplete).toHaveBeenCalledTimes(1);
     });
 
-    it('cancels a queued batch so it cannot resume after suppression lifts', () => {
+    it('cancels a queued batch so it cannot resume', () => {
         stubClock(10);
         const {repo} = makeRepo(['a', 'b', 'c', 'd']);
         const {renderer, shown} = makeRenderer();
@@ -137,11 +137,9 @@ describe('VisibilityEngine', () => {
         engine.updateVisibility(new Set(['a', 'b', 'c', 'd']), onComplete);
         expect(shown).toHaveLength(1);
 
-        engine.setSuppressed(true);
         engine.cancelPending();
         expect(onComplete).toHaveBeenCalledTimes(1);
 
-        engine.setSuppressed(false);
         flushAllFrames();
 
         expect(shown).toHaveLength(1);

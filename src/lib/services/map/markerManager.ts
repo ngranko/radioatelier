@@ -1,4 +1,3 @@
-import config from '$lib/config';
 import type {LatLngLiteral, MapProvider} from '$lib/interfaces/map';
 import type {
     MarkerId,
@@ -13,15 +12,9 @@ import {UpdateScheduler} from '$lib/services/map/updateScheduler';
 import {selectVisibleMarkerIds} from '$lib/services/map/viewportSelection';
 import {VisibilityEngine} from '$lib/services/map/visibilityEngine';
 
-export type RendererMode = 'dom' | 'deck';
-export type RendererStrategy = 'legacy' | 'gpu';
-export type RendererFactory = (mode: RendererMode) => MarkerRenderer;
-
 export interface MarkerManagerOptions {
     frameBudgetMs: number;
     maxVisibleMarkers: number;
-    deckZoomThreshold: number;
-    rendererStrategy: RendererStrategy;
     onMarkerShown?: (marker: Marker) => void;
 }
 
@@ -30,38 +23,24 @@ export class MarkerManager {
     private repo = new MarkerRepository();
 
     private scheduler = new UpdateScheduler(() => this.updateMarkersInViewport());
-    private renderer!: MarkerRenderer;
-    private visibilityEngine!: VisibilityEngine;
-    private isDeck = false;
+    private visibilityEngine: VisibilityEngine;
 
     public constructor(
         private provider: MapProvider,
-        private createRenderer: RendererFactory,
+        private renderer: MarkerRenderer,
         options: Partial<MarkerManagerOptions> = {},
     ) {
         this.options = {
             frameBudgetMs: 8,
             maxVisibleMarkers: 1000,
-            deckZoomThreshold: config.deckZoomThreshold,
-            rendererStrategy: 'legacy',
             ...options,
         };
 
-        this.isDeck = this.shouldUseDeck();
-        this.renderer = createRenderer(this.isDeck ? 'deck' : 'dom');
         this.visibilityEngine = new VisibilityEngine(
             this.repo,
             {frameBudgetMs: this.options.frameBudgetMs, onShown: this.options.onMarkerShown},
             this.renderer,
         );
-    }
-
-    public get isDeckRenderer(): boolean {
-        return this.isDeck;
-    }
-
-    public get isGpuRenderer(): boolean {
-        return this.options.rendererStrategy === 'gpu';
     }
 
     public async initialize() {
@@ -84,28 +63,10 @@ export class MarkerManager {
             return upsert.marker;
         }
 
-        if (this.isDeck) {
-            this.renderer.ensureCreated(upsert.marker);
-        }
+        this.renderer.ensureCreated(upsert.marker);
+        this.scheduleViewportUpdateFor(upsert.marker);
 
-        if (upsert.marker.isLazy()) {
-            this.scheduleViewportUpdate();
-            return upsert.marker;
-        }
-
-        return this.createMarker(id);
-    }
-
-    private createMarker(id: MarkerId): Marker {
-        const marker = this.repo.get(id);
-        if (!marker) {
-            throw new Error('Marker not found');
-        }
-
-        this.renderer.ensureCreated(marker);
-        this.scheduleViewportUpdateFor(marker);
-
-        return marker;
+        return upsert.marker;
     }
 
     private scheduleViewportUpdateFor(marker: Marker) {
@@ -124,58 +85,9 @@ export class MarkerManager {
         this.scheduler.schedule();
     }
 
-    // The zoom→renderer decision and the switch sequence (suppress → destroy →
-    // recreate → syncAll → resume) live behind this seam; callers only report
-    // that the viewport settled.
     public syncRendererWithViewport(): void {
-        if (this.isGpuRenderer) {
-            this.renderer.syncAll(this.repo.values());
-            this.scheduleViewportUpdate();
-            return;
-        }
-        const nextIsDeck = this.shouldUseDeck();
-        if (nextIsDeck !== this.isDeck) {
-            this.isDeck = nextIsDeck;
-            this.switchRenderer();
-        }
-        this.scheduleViewportUpdate();
-    }
-
-    private shouldUseDeck(): boolean {
-        return (
-            this.options.rendererStrategy === 'gpu' ||
-            this.provider.getZoom() <= this.options.deckZoomThreshold
-        );
-    }
-
-    private switchRenderer(): void {
-        this.disableMarkers();
-
-        this.renderer.destroy();
-        this.renderer = this.createRenderer(this.isDeck ? 'deck' : 'dom');
-        this.visibilityEngine.setRenderer(this.renderer);
-
         this.renderer.syncAll(this.repo.values());
-
-        this.enableMarkers();
-    }
-
-    private disableMarkers() {
-        this.scheduler.disable();
-        this.visibilityEngine.setSuppressed(true);
-        this.visibilityEngine.cancelPending();
-
-        // hide() removes the entry from the set being iterated; Set iteration tolerates that.
-        for (const id of this.repo.visibleIds()) {
-            if (this.repo.get(id)?.isViewportManaged()) {
-                this.visibilityEngine.hide(id);
-            }
-        }
-    }
-
-    private enableMarkers() {
-        this.scheduler.enable();
-        this.visibilityEngine.setSuppressed(false);
+        this.scheduleViewportUpdate();
     }
 
     public removeMarker(id: MarkerId, marker: Marker) {
@@ -222,7 +134,7 @@ export class MarkerManager {
 
     private updateMarkersInViewport() {
         const bounds = this.provider.getBounds();
-        if (!bounds || this.scheduler.isSuppressed) {
+        if (!bounds) {
             this.scheduler.complete();
             return;
         }

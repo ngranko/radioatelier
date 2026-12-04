@@ -30,10 +30,6 @@ export class Marker {
         this.position = position;
     }
 
-    public isLazy(): boolean {
-        return this.options.source === 'list';
-    }
-
     public isServiceMarker(): boolean {
         return (
             this.options.source === 'share' ||
