@@ -2,6 +2,7 @@
     import CategoryBadge from '$lib/components/categoryBadge.svelte';
     import ImageUpload from '$lib/components/input/imageUpload/index.svelte';
     import {PEEK_SCROLL_LOCK} from '$lib/components/objectDetails/expandOnSwipeUp';
+    import {animateModeSwitch} from '$lib/components/objectDetails/modeTransition';
     import BackButton from '$lib/components/objectDetails/objectForm/backButton.svelte';
     import FlagToggle from '$lib/components/objectDetails/objectForm/flagToggle.svelte';
     import PrivateTagsSelect from '$lib/components/objectDetails/objectForm/privateTagsSelect.svelte';
@@ -103,11 +104,11 @@
     onMount(() => registerCloseConfirmationCheck?.(() => isTainted()) ?? undefined);
 
     function handleSaveSuccess() {
-        returnToViewMode();
+        animateModeSwitch(returnToViewMode);
     }
 
     function handleBack() {
-        returnToViewMode();
+        animateModeSwitch(returnToViewMode);
     }
 </script>
 
@@ -117,16 +118,6 @@
         <BackButton isConfirmationRequired={isTainted($tainted)} onClick={handleBack} />
     </div>
     <div class={cn('min-h-0 flex-1 overflow-x-hidden overflow-y-auto p-4', PEEK_SCROLL_LOCK)}>
-        <div class="mb-3">
-            <ImageUpload
-                onChange={() => {
-                    /* do nothing */
-                }}
-                images={initialValues.images}
-                categoryId={initialValues.category?.id}
-                disabled
-            />
-        </div>
         {#if initialValues.category}
             <div class="flex">
                 <CategoryBadge
@@ -143,6 +134,16 @@
                 <Flags {...flags} />
             </div>
         {/if}
+        <div class="mb-3 [view-transition-name:details-cover]">
+            <ImageUpload
+                onChange={() => {
+                    /* do nothing */
+                }}
+                images={initialValues.images}
+                categoryId={initialValues.category?.id}
+                disabled
+            />
+        </div>
 
         <div class="bg-muted/40 space-y-4 rounded-lg border p-4">
             <div class="flex flex-col items-start gap-1.5">

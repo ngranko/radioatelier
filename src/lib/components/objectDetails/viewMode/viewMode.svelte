@@ -52,20 +52,6 @@
         PEEK_SCROLL_LOCK,
     )}
 >
-    <div class="mb-3">
-        {#if !initialValues.images?.length && permissions.canEditAll}
-            <AddCoverButton categoryId={initialValues.category?.id} />
-        {:else}
-            <ImageUpload
-                onChange={() => {
-                    /* do nothing */
-                }}
-                images={initialValues.images}
-                categoryId={initialValues.category?.id}
-                disabled
-            />
-        {/if}
-    </div>
     {#if initialValues.isPendingReview && initialValues.id}
         <PendingReviewNotice id={initialValues.id} />
     {/if}
@@ -88,6 +74,20 @@
             <Tags tags={initialValues.tags ?? []} privateTags={initialValues.privateTags ?? []} />
         </div>
     {/if}
+    <div class="mb-3 [view-transition-name:details-cover]">
+        {#if !initialValues.images?.length && permissions.canEditAll}
+            <AddCoverButton categoryId={initialValues.category?.id} />
+        {:else}
+            <ImageUpload
+                onChange={() => {
+                    /* do nothing */
+                }}
+                images={initialValues.images}
+                categoryId={initialValues.category?.id}
+                disabled
+            />
+        {/if}
+    </div>
     {#if initialValues.address || initialValues.city || initialValues.country}
         <Address
             address={initialValues.address}

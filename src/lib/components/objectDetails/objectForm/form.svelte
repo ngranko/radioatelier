@@ -4,6 +4,7 @@
     import type {Id} from '$convex/_generated/dataModel';
     import ImageUpload from '$lib/components/input/imageUpload/index.svelte';
     import {PEEK_SCROLL_LOCK} from '$lib/components/objectDetails/expandOnSwipeUp';
+    import {animateModeSwitch} from '$lib/components/objectDetails/modeTransition';
     import AddressLoadingIndicator from '$lib/components/objectDetails/objectForm/addressLoadingIndicator.svelte';
     import BackButton from '$lib/components/objectDetails/objectForm/backButton.svelte';
     import DeleteButton from '$lib/components/objectDetails/objectForm/deleteButton.svelte';
@@ -218,7 +219,7 @@
 
     function handleBack() {
         if ($formData.id) {
-            returnToViewMode();
+            animateModeSwitch(returnToViewMode);
             return;
         }
 
@@ -255,7 +256,7 @@
             showLoadingDetailsOverlay(id);
             goto(`/object/${id}`);
         } else {
-            returnToViewMode();
+            animateModeSwitch(returnToViewMode);
         }
     }
 
@@ -304,23 +305,6 @@
         {/if}
     </div>
     <div class={cn('min-h-0 flex-1 overflow-x-hidden overflow-y-auto p-4', PEEK_SCROLL_LOCK)}>
-        <FormField {form} name="images" class="mb-3">
-            <FormControl>
-                {#snippet children({props})}
-                    <ImageUpload
-                        {...props}
-                        bind:images={() => images, showImages}
-                        bind:isUploading={isUploadingImage}
-                        categoryId={$formData.category || null}
-                        initialFile={objectDetailsOverlay.pendingCoverFile}
-                        disabled={$submitting}
-                        onChange={handleImageChange}
-                    />
-                {/snippet}
-            </FormControl>
-            <FormFieldErrors />
-        </FormField>
-
         <Input type="hidden" name="id" bind:value={$formData.id} />
         <Input type="hidden" name="latitude" bind:value={$formData.latitude} />
         <Input type="hidden" name="longitude" bind:value={$formData.longitude} />
@@ -383,6 +367,26 @@
                                 disabled={$submitting}
                             />
                         </div>
+                    {/snippet}
+                </FormControl>
+                <FormFieldErrors />
+            </FormField>
+            <FormField
+                {form}
+                name="images"
+                class="col-span-full mt-3 [view-transition-name:details-cover]"
+            >
+                <FormControl>
+                    {#snippet children({props})}
+                        <ImageUpload
+                            {...props}
+                            bind:images={() => images, showImages}
+                            bind:isUploading={isUploadingImage}
+                            categoryId={$formData.category || null}
+                            initialFile={objectDetailsOverlay.pendingCoverFile}
+                            disabled={$submitting}
+                            onChange={handleImageChange}
+                        />
                     {/snippet}
                 </FormControl>
                 <FormFieldErrors />
