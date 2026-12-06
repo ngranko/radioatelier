@@ -40,7 +40,9 @@
     </div>
 </div>
 
-<div class="relative min-h-0 flex-1 space-y-3 overflow-x-hidden overflow-y-auto p-4">
+<div
+    class="relative min-h-0 flex-1 space-y-3 overflow-x-hidden overflow-y-auto p-4 group-data-[position=peek]/sheet:overflow-y-hidden"
+>
     <div>
         {#if details.categoryName}
             <div class="text-muted-foreground text-sm">{details.categoryName}</div>

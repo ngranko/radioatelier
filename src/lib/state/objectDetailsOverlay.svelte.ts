@@ -35,6 +35,8 @@ function defaultState(): ObjectDetailsOverlay {
 
 const overlay = $state<ObjectDetailsOverlay>(defaultState());
 
+let positionBeforeStreetView: ObjectDetailsOverlayPosition | null = null;
+
 // Read-only view of the overlay state: every legal write goes through the
 // transition functions below, so the set of reachable states stays enumerable.
 export const objectDetailsOverlay = {
@@ -189,8 +191,10 @@ export function closeDetailsOverlay(options?: {preserveDetails?: boolean}) {
     transition(options?.preserveDetails ? {details} : {});
 }
 
+// Editing in a peeking sheet means fighting its height, so the form always gets the full one.
 export function enterEditMode(coverFile?: File) {
     overlay.mode = 'objectEdit';
+    overlay.position = 'full';
     overlay.pendingCoverFile = coverFile;
 }
 
@@ -208,4 +212,18 @@ export function setOverlayPosition(position: ObjectDetailsOverlayPosition) {
 
 export function setOverlayAddressLoading(isLoading: boolean) {
     overlay.isAddressLoading = isLoading;
+}
+
+// A repeat panorama request while street view is open must not overwrite the
+// position the sheet had before the first one.
+export function minimizeForStreetView() {
+    positionBeforeStreetView ??= overlay.position;
+    overlay.position = 'minimized';
+}
+
+export function restoreAfterStreetView() {
+    if (positionBeforeStreetView) {
+        overlay.position = positionBeforeStreetView;
+    }
+    positionBeforeStreetView = null;
 }

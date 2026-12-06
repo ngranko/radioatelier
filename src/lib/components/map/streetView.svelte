@@ -2,7 +2,7 @@
     import StreetViewOverlay from '$lib/components/map/streetViewOverlay.svelte';
     import {GoogleMapsProvider} from '$lib/services/map/providers/google/provider';
     import {mapState} from '$lib/state/map.svelte';
-    import {setOverlayPosition} from '$lib/state/objectDetailsOverlay.svelte';
+    import {restoreAfterStreetView} from '$lib/state/objectDetailsOverlay.svelte';
     import {cn} from '$lib/utils';
     import {registerEscapeCloseHandler} from '$lib/utils/escapeClose';
     import {onDestroy, onMount} from 'svelte';
@@ -74,7 +74,7 @@
                 mapState.streetViewVisible = isStreetViewVisible;
                 if (!isStreetViewVisible) {
                     panorama!.setZoom(1);
-                    setOverlayPosition('full');
+                    restoreAfterStreetView();
                 }
             }),
         );

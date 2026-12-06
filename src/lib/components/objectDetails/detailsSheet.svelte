@@ -1,4 +1,5 @@
 <script lang="ts">
+    import {expandOnSwipeUp} from '$lib/components/objectDetails/expandOnSwipeUp';
     import {
         clampSheetHeight,
         getSettledPosition,
@@ -75,13 +76,19 @@
         isDragging = false;
         setOverlayPosition(nearest);
     }
+
+    const expandPeekOnSwipeUp = expandOnSwipeUp(
+        () => objectDetailsOverlay.position === 'peek',
+        () => setOverlayPosition('full'),
+    );
 </script>
 
 <aside
     bind:this={asideElement}
     data-details-sheet
+    data-position={objectDetailsOverlay.position}
     class={cn([
-        'bg-background surface-edge absolute bottom-0 z-3 m-2 flex w-[calc(100dvw-8px*2)] max-w-100 flex-col rounded-2xl transition-[height] ease-out motion-reduce:transition-none',
+        'group/sheet bg-background surface-edge absolute bottom-0 z-3 m-2 flex w-[calc(100dvw-8px*2)] max-w-100 flex-col rounded-2xl transition-[height] ease-out motion-reduce:transition-none',
         {
             'transition-none': isDragging,
             'h-14 overflow-hidden': objectDetailsOverlay.isMinimized,
@@ -97,5 +104,7 @@
         onDragMove: handleDragMove,
         onDragStart: handleDragStart,
     })}
-    {@render children()}
+    <div class="contents" {@attach expandPeekOnSwipeUp}>
+        {@render children()}
+    </div>
 </aside>
