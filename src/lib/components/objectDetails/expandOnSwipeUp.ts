@@ -3,11 +3,14 @@ import type {Attachment} from 'svelte/attachments';
 // Below this a touch is still a tap that wobbled, not a swipe.
 const SWIPE_THRESHOLD_PX = 8;
 
-// Every sheet body scroll container takes this class, so on touch screens a
-// peeking body has nothing to scroll and the first upward swipe expands the sheet
-// instead. A mouse wheel keeps scrolling: desktop opens the sheet at full, so a
-// peeking sheet there is one the user chose.
-export const PEEK_SCROLL_LOCK = 'group-data-[position=peek]/sheet:pointer-coarse:overflow-y-hidden';
+// Every sheet body scroll container takes this class, so a peeking body doesn't
+// scroll under a finger and the first upward swipe expands the sheet instead. A
+// mouse wheel keeps scrolling: desktop opens the sheet at full, so a peeking sheet
+// there is one the user chose. touch-pan-x alone would also spare the wheel on
+// touchscreen laptops, but Chrome lets a vertical swipe that starts on the cover
+// carousel (a nested scroller) through, so phones also get overflow-y-hidden.
+export const PEEK_SCROLL_LOCK =
+    'group-data-[position=peek]/sheet:touch-pan-x group-data-[position=peek]/sheet:pointer-coarse:overflow-y-hidden';
 
 // Listeners stay passive: with nothing to scroll there is no native gesture to
 // cancel, and the cover carousel keeps its horizontal swipe.

@@ -176,6 +176,8 @@ export function showPointCreateOverlay(
     initialValues: Partial<LooseObject>,
     pointDetails?: PointPreviewDetails,
 ) {
+    // Like edit mode, the form opens at full and a restore must not shrink it.
+    positionBeforeMinimize = null;
     transition({
         isOpen: true,
         detailsId: id,
@@ -216,10 +218,14 @@ export function setOverlayAddressLoading(isLoading: boolean) {
     overlay.isAddressLoading = isLoading;
 }
 
-// A repeat minimize before the restore (another panorama while street view is
-// open) must not overwrite the position the sheet had before the first one.
+// Each minimize saves afresh, so a position left over from an earlier session
+// can't come back. An already minimized sheet is skipped: a double tap on the
+// panorama button resolves two lookups, and saving the second would restore
+// the sheet to minimized.
 export function minimizeOverlay() {
-    positionBeforeMinimize ??= overlay.position;
+    if (overlay.position !== 'minimized') {
+        positionBeforeMinimize = overlay.position;
+    }
     overlay.position = 'minimized';
 }
 

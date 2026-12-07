@@ -150,17 +150,28 @@ describe('point overlay position', () => {
         expect(objectDetailsOverlay.position).toBe('full');
     });
 
-    it('restores the position held before the first minimize', () => {
+    it('restores the position held before the latest minimize', () => {
         vi.stubGlobal('document', {body: {clientWidth: 390}});
         showPointPreviewOverlay('point-1', {}, pointDetails);
 
         minimizeOverlay();
         setOverlayPosition('full');
         minimizeOverlay();
+        minimizeOverlay();
         expect(objectDetailsOverlay.position).toBe('minimized');
 
         restorePreviousPosition();
-        expect(objectDetailsOverlay.position).toBe('peek');
+        expect(objectDetailsOverlay.position).toBe('full');
+    });
+
+    it('keeps a point form opened while minimized at full after the restore', () => {
+        vi.stubGlobal('document', {body: {clientWidth: 390}});
+        showPointPreviewOverlay('point-1', {}, pointDetails);
+
+        minimizeOverlay();
+        showPointCreateOverlay('point-1', {});
+        restorePreviousPosition();
+        expect(objectDetailsOverlay.position).toBe('full');
     });
 
     it('keeps an edit started while minimized at full after the restore', () => {
