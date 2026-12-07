@@ -35,6 +35,8 @@ function defaultState(): ObjectDetailsOverlay {
 
 const overlay = $state<ObjectDetailsOverlay>(defaultState());
 
+let positionBeforeMinimize: ObjectDetailsOverlayPosition | null = null;
+
 // Read-only view of the overlay state: every legal write goes through the
 // transition functions below, so the set of reachable states stays enumerable.
 export const objectDetailsOverlay = {
@@ -174,6 +176,8 @@ export function showPointCreateOverlay(
     initialValues: Partial<LooseObject>,
     pointDetails?: PointPreviewDetails,
 ) {
+    // Like edit mode, the form opens at full and a restore must not shrink it.
+    positionBeforeMinimize = null;
     transition({
         isOpen: true,
         detailsId: id,
@@ -189,8 +193,12 @@ export function closeDetailsOverlay(options?: {preserveDetails?: boolean}) {
     transition(options?.preserveDetails ? {details} : {});
 }
 
+// Editing in a peeking sheet means fighting its height, so the form always gets
+// the full one, and a later restorePreviousPosition must not shrink it back.
 export function enterEditMode(coverFile?: File) {
     overlay.mode = 'objectEdit';
+    overlay.position = 'full';
+    positionBeforeMinimize = null;
     overlay.pendingCoverFile = coverFile;
 }
 
@@ -208,4 +216,22 @@ export function setOverlayPosition(position: ObjectDetailsOverlayPosition) {
 
 export function setOverlayAddressLoading(isLoading: boolean) {
     overlay.isAddressLoading = isLoading;
+}
+
+// Each minimize saves afresh, so a position left over from an earlier session
+// can't come back. An already minimized sheet is skipped: a double tap on the
+// panorama button resolves two lookups, and saving the second would restore
+// the sheet to minimized.
+export function minimizeOverlay() {
+    if (overlay.position !== 'minimized') {
+        positionBeforeMinimize = overlay.position;
+    }
+    overlay.position = 'minimized';
+}
+
+export function restorePreviousPosition() {
+    if (positionBeforeMinimize) {
+        overlay.position = positionBeforeMinimize;
+    }
+    positionBeforeMinimize = null;
 }

@@ -1,6 +1,7 @@
 <script lang="ts">
     import CategoryBadge from '$lib/components/categoryBadge.svelte';
     import ImageUpload from '$lib/components/input/imageUpload/index.svelte';
+    import {PEEK_SCROLL_LOCK} from '$lib/components/objectDetails/expandOnSwipeUp';
     import BackButton from '$lib/components/objectDetails/objectForm/backButton.svelte';
     import FlagToggle from '$lib/components/objectDetails/objectForm/flagToggle.svelte';
     import PrivateTagsSelect from '$lib/components/objectDetails/objectForm/privateTagsSelect.svelte';
@@ -17,6 +18,7 @@
     import type {LooseObject} from '$lib/interfaces/object';
     import {objectPersonalSchema, toPersonalFormDefaults} from '$lib/schema/objectPersonalSchema';
     import {returnToViewMode} from '$lib/state/objectDetailsOverlay.svelte';
+    import {cn} from '$lib/utils';
     import {describeValidationFailure, getErrorArray} from '$lib/utils/formErrors';
     import {hasAnyFlag} from '$lib/utils/objectFlags';
     import UserCheckIcon from '@lucide/svelte/icons/user-check';
@@ -114,7 +116,7 @@
         <Button type="submit" disabled={$submitting} class="px-6 text-base">Сохранить</Button>
         <BackButton isConfirmationRequired={isTainted($tainted)} onClick={handleBack} />
     </div>
-    <div class="min-h-0 flex-1 overflow-x-hidden overflow-y-auto p-4">
+    <div class={cn('min-h-0 flex-1 overflow-x-hidden overflow-y-auto p-4', PEEK_SCROLL_LOCK)}>
         <div class="mb-3">
             <ImageUpload
                 onChange={() => {
