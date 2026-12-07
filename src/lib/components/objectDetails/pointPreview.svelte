@@ -1,4 +1,5 @@
 <script lang="ts">
+    import {PEEK_SCROLL_LOCK} from '$lib/components/objectDetails/expandOnSwipeUp';
     import Address from '$lib/components/objectDetails/viewMode/address.svelte';
     import {Button} from '$lib/components/ui/button';
     import type {PointPreviewDetails} from '$lib/interfaces/object.ts';
@@ -6,6 +7,7 @@
         objectDetailsOverlay,
         showPointCreateOverlay,
     } from '$lib/state/objectDetailsOverlay.svelte.js';
+    import {cn} from '$lib/utils';
     import PlusIcon from '@lucide/svelte/icons/plus';
     import NavigationActions from './viewMode/navigationActions.svelte';
 
@@ -41,7 +43,10 @@
 </div>
 
 <div
-    class="relative min-h-0 flex-1 space-y-3 overflow-x-hidden overflow-y-auto p-4 group-data-[position=peek]/sheet:overflow-y-hidden"
+    class={cn(
+        'relative min-h-0 flex-1 space-y-3 overflow-x-hidden overflow-y-auto p-4',
+        PEEK_SCROLL_LOCK,
+    )}
 >
     <div>
         {#if details.categoryName}

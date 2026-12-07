@@ -3,10 +3,14 @@ import type {Attachment} from 'svelte/attachments';
 // Below this a touch is still a tap that wobbled, not a swipe.
 const SWIPE_THRESHOLD_PX = 8;
 
-// Sheet bodies stop scrolling while the sheet peeks (group-data-[position=peek]),
-// so the first upward swipe or wheel turn expands the sheet instead. Listeners
-// stay passive: with nothing to scroll there is no native gesture to cancel, and
-// the cover carousel keeps its horizontal swipe.
+// Every sheet body scroll container takes this class, so on touch screens a
+// peeking body has nothing to scroll and the first upward swipe expands the sheet
+// instead. A mouse wheel keeps scrolling: desktop opens the sheet at full, so a
+// peeking sheet there is one the user chose.
+export const PEEK_SCROLL_LOCK = 'group-data-[position=peek]/sheet:pointer-coarse:overflow-y-hidden';
+
+// Listeners stay passive: with nothing to scroll there is no native gesture to
+// cancel, and the cover carousel keeps its horizontal swipe.
 export function expandOnSwipeUp(
     isActive: () => boolean,
     expand: () => void,
@@ -40,20 +44,12 @@ export function expandOnSwipeUp(
             }
         }
 
-        function handleWheel(evt: WheelEvent) {
-            if (isActive() && evt.deltaY > 0) {
-                expand();
-            }
-        }
-
         node.addEventListener('touchstart', handleTouchStart, {passive: true});
         node.addEventListener('touchmove', handleTouchMove, {passive: true});
-        node.addEventListener('wheel', handleWheel, {passive: true});
 
         return () => {
             node.removeEventListener('touchstart', handleTouchStart);
             node.removeEventListener('touchmove', handleTouchMove);
-            node.removeEventListener('wheel', handleWheel);
         };
     };
 }

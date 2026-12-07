@@ -3,9 +3,9 @@ import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {
     closeDetailsOverlay,
     enterEditMode,
-    minimizeForStreetView,
+    minimizeOverlay,
     objectDetailsOverlay,
-    restoreAfterStreetView,
+    restorePreviousPosition,
     returnToViewMode,
     setOverlayAddressLoading,
     setOverlayPosition,
@@ -150,16 +150,27 @@ describe('point overlay position', () => {
         expect(objectDetailsOverlay.position).toBe('full');
     });
 
-    it('returns to the pre-panorama position once street view closes', () => {
+    it('restores the position held before the first minimize', () => {
         vi.stubGlobal('document', {body: {clientWidth: 390}});
         showPointPreviewOverlay('point-1', {}, pointDetails);
 
-        minimizeForStreetView();
+        minimizeOverlay();
         setOverlayPosition('full');
-        minimizeForStreetView();
+        minimizeOverlay();
         expect(objectDetailsOverlay.position).toBe('minimized');
 
-        restoreAfterStreetView();
+        restorePreviousPosition();
         expect(objectDetailsOverlay.position).toBe('peek');
+    });
+
+    it('keeps an edit started while minimized at full after the restore', () => {
+        vi.stubGlobal('document', {body: {clientWidth: 390}});
+        showObjectDetailsOverlay('object-1', {name: 'Plaque'} as never);
+        setOverlayPosition('peek');
+
+        minimizeOverlay();
+        enterEditMode();
+        restorePreviousPosition();
+        expect(objectDetailsOverlay.position).toBe('full');
     });
 });

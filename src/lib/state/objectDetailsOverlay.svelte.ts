@@ -35,7 +35,7 @@ function defaultState(): ObjectDetailsOverlay {
 
 const overlay = $state<ObjectDetailsOverlay>(defaultState());
 
-let positionBeforeStreetView: ObjectDetailsOverlayPosition | null = null;
+let positionBeforeMinimize: ObjectDetailsOverlayPosition | null = null;
 
 // Read-only view of the overlay state: every legal write goes through the
 // transition functions below, so the set of reachable states stays enumerable.
@@ -191,10 +191,12 @@ export function closeDetailsOverlay(options?: {preserveDetails?: boolean}) {
     transition(options?.preserveDetails ? {details} : {});
 }
 
-// Editing in a peeking sheet means fighting its height, so the form always gets the full one.
+// Editing in a peeking sheet means fighting its height, so the form always gets
+// the full one, and a later restorePreviousPosition must not shrink it back.
 export function enterEditMode(coverFile?: File) {
     overlay.mode = 'objectEdit';
     overlay.position = 'full';
+    positionBeforeMinimize = null;
     overlay.pendingCoverFile = coverFile;
 }
 
@@ -214,16 +216,16 @@ export function setOverlayAddressLoading(isLoading: boolean) {
     overlay.isAddressLoading = isLoading;
 }
 
-// A repeat panorama request while street view is open must not overwrite the
-// position the sheet had before the first one.
-export function minimizeForStreetView() {
-    positionBeforeStreetView ??= overlay.position;
+// A repeat minimize before the restore (another panorama while street view is
+// open) must not overwrite the position the sheet had before the first one.
+export function minimizeOverlay() {
+    positionBeforeMinimize ??= overlay.position;
     overlay.position = 'minimized';
 }
 
-export function restoreAfterStreetView() {
-    if (positionBeforeStreetView) {
-        overlay.position = positionBeforeStreetView;
+export function restorePreviousPosition() {
+    if (positionBeforeMinimize) {
+        overlay.position = positionBeforeMinimize;
     }
-    positionBeforeStreetView = null;
+    positionBeforeMinimize = null;
 }

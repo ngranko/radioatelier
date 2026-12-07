@@ -3,6 +3,7 @@
     import {page} from '$app/state';
     import type {Id} from '$convex/_generated/dataModel';
     import ImageUpload from '$lib/components/input/imageUpload/index.svelte';
+    import {PEEK_SCROLL_LOCK} from '$lib/components/objectDetails/expandOnSwipeUp';
     import AddressLoadingIndicator from '$lib/components/objectDetails/objectForm/addressLoadingIndicator.svelte';
     import BackButton from '$lib/components/objectDetails/objectForm/backButton.svelte';
     import DeleteButton from '$lib/components/objectDetails/objectForm/deleteButton.svelte';
@@ -28,6 +29,7 @@
     } from '$lib/state/objectDetailsOverlay.svelte';
     import {getActiveSearchUrl} from '$lib/state/search.svelte';
     import {removeSearchPoint, removeSearchPointsAt} from '$lib/state/searchPointList.svelte.ts';
+    import {cn} from '$lib/utils';
     import {describeValidationFailure, getErrorArray} from '$lib/utils/formErrors.ts';
     import {resizeImage} from '$lib/utils/imageResizer';
     import GhostIcon from '@lucide/svelte/icons/ghost';
@@ -301,7 +303,7 @@
             <DeleteButton disabled={$submitting} />
         {/if}
     </div>
-    <div class="min-h-0 flex-1 overflow-x-hidden overflow-y-auto p-4">
+    <div class={cn('min-h-0 flex-1 overflow-x-hidden overflow-y-auto p-4', PEEK_SCROLL_LOCK)}>
         <FormField {form} name="images" class="mb-3">
             <FormControl>
                 {#snippet children({props})}

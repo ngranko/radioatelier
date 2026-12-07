@@ -1,9 +1,11 @@
 <script lang="ts">
     import CategoryBadge from '$lib/components/categoryBadge.svelte';
     import ImageUpload from '$lib/components/input/imageUpload/index.svelte';
+    import {PEEK_SCROLL_LOCK} from '$lib/components/objectDetails/expandOnSwipeUp';
     import Flags from '$lib/components/objectDetails/viewMode/flags.svelte';
     import type {LooseObject} from '$lib/interfaces/object.ts';
     import type {Permissions} from '$lib/interfaces/permissions';
+    import {cn} from '$lib/utils';
     import {hasAnyFlag} from '$lib/utils/objectFlags';
     import {extractHostname} from '$lib/utils/url';
     import ExternalLinkIcon from '@lucide/svelte/icons/external-link';
@@ -45,7 +47,10 @@
     {permissions}
 />
 <div
-    class="relative min-h-0 flex-1 space-y-3 overflow-x-hidden overflow-y-auto p-4 group-data-[position=peek]/sheet:overflow-y-hidden"
+    class={cn(
+        'relative min-h-0 flex-1 space-y-3 overflow-x-hidden overflow-y-auto p-4',
+        PEEK_SCROLL_LOCK,
+    )}
 >
     <div class="mb-3">
         {#if !initialValues.images?.length && permissions.canEditAll}
