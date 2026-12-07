@@ -1,6 +1,8 @@
 <script lang="ts">
     import CloseConfirmDialog from '$lib/components/objectDetails/closeConfirmDialog.svelte';
     import {Button} from '$lib/components/ui/button';
+    import {LAST_ACTION_ESCAPE_PRIORITY, registerEscapeCloseHandler} from '$lib/utils/escapeClose';
+    import {onMount} from 'svelte';
 
     interface Props {
         isConfirmationRequired?: boolean;
@@ -18,6 +20,14 @@
         }
         onClick();
     }
+
+    onMount(() =>
+        registerEscapeCloseHandler({
+            priority: LAST_ACTION_ESCAPE_PRIORITY,
+            isActive: () => true,
+            close: goBack,
+        }),
+    );
 </script>
 
 <Button variant="ghost" onclick={goBack}>Назад</Button>
