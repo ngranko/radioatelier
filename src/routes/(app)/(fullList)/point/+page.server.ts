@@ -175,8 +175,7 @@ function composePointDraft(
         isRemoved: false,
         isOwner: true,
         isPublic: false,
-        // A photo taken on the spot means the owner was there.
-        ...(image && {isVisited: true, images: [image]}),
+        ...(image && {images: [image]}),
     };
 }
 
