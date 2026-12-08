@@ -34,7 +34,7 @@
 
 <div class="relative flex-1 overflow-hidden">
     <div
-        class="absolute inset-0 flex flex-col"
+        class="absolute inset-0 flex flex-col [view-transition-name:details-body]"
         in:fade={{duration: 150}}
         out:fade={{duration: 150}}
     >

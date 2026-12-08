@@ -1,4 +1,5 @@
 <script lang="ts">
+    import {animateModeSwitch} from '$lib/components/objectDetails/modeTransition';
     import {Button} from '$lib/components/ui/button';
     import type {Permissions} from '$lib/interfaces/permissions';
     import {enterEditMode, objectDetailsOverlay} from '$lib/state/objectDetailsOverlay.svelte';
@@ -27,7 +28,7 @@
         if (!objectDetailsOverlay.detailsId) {
             return;
         }
-        enterEditMode();
+        animateModeSwitch(enterEditMode);
     }
 </script>
 

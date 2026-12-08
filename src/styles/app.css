@@ -309,6 +309,26 @@
     --toast-accent: var(--primary);
 }
 
+/* See animateModeSwitch: only the sheet body and its cover take part in the transition. */
+:root[data-details-mode-transition] {
+    view-transition-name: none;
+}
+
+::view-transition-group(details-cover),
+::view-transition-group(details-body) {
+    animation-duration: 320ms;
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+::view-transition-old(details-body) {
+    animation-duration: 160ms;
+}
+
+::view-transition-new(details-body) {
+    animation-duration: 220ms;
+    animation-delay: 80ms;
+}
+
 /* Unlayered on purpose: these have to outrank the layered rules that set the animations. */
 @media (prefers-reduced-motion: reduce) {
     /* Marker pops report their own end, so they are shortened rather than switched off:

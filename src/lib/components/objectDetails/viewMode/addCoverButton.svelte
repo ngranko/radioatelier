@@ -2,6 +2,7 @@
     import type {Id} from '$convex/_generated/dataModel';
     import EmptyPlaceholder from '$lib/components/input/imageUpload/emptyPlaceholder.svelte';
     import {IMAGE_INPUT_ACCEPT} from '$lib/components/input/imageUpload/imageTypes';
+    import {animateModeSwitch} from '$lib/components/objectDetails/modeTransition';
     import {buttonVariants} from '$lib/components/ui/button';
     import {enterEditMode} from '$lib/state/objectDetailsOverlay.svelte';
     import {cn} from '$lib/utils.ts';
@@ -20,7 +21,7 @@
     function handleFileChange() {
         const file = fileInput?.files?.[0];
         if (file) {
-            enterEditMode(file);
+            animateModeSwitch(() => enterEditMode(file));
         }
     }
 </script>

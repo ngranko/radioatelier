@@ -18,10 +18,6 @@
 </div>
 
 <div class="relative min-h-0 flex-1 space-y-3 overflow-x-hidden overflow-y-auto p-4">
-    <div class="mb-3">
-        <Skeleton class="aspect-2/1 w-full rounded-lg" />
-    </div>
-
     <div>
         <div class="flex h-6 items-center">
             <div class="flex items-center gap-1.5">
@@ -36,6 +32,10 @@
         <Skeleton class="h-5.5 w-16" />
         <Skeleton class="h-5.5 w-20" />
         <Skeleton class="h-5.5 w-14" />
+    </div>
+
+    <div class="mb-3">
+        <Skeleton class="aspect-2/1 w-full rounded-lg" />
     </div>
 
     <Skeleton class="my-1 h-4 w-2/3" />
