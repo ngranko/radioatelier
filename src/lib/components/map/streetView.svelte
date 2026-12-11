@@ -4,8 +4,8 @@
     import {mapState} from '$lib/state/map.svelte';
     import {restorePreviousPosition} from '$lib/state/objectDetailsOverlay.svelte';
     import {cn} from '$lib/utils';
-    import {registerEscapeCloseHandler} from '$lib/utils/escapeClose';
-    import {onDestroy, onMount} from 'svelte';
+    import {LAST_ACTION_ESCAPE_PRIORITY, registerEscapeCloseHandler} from '$lib/utils/escapeClose';
+    import {onDestroy} from 'svelte';
 
     let streetViewContainer: HTMLDivElement | undefined = $state();
     let panorama: google.maps.StreetViewPanorama | null = $state(null);
@@ -87,13 +87,19 @@
         panorama = null;
     });
 
-    onMount(() =>
-        registerEscapeCloseHandler({
-            priority: 40,
+    // Registered on open rather than on mount, so Escape weighs it against a form
+    // opened before or after it.
+    $effect(() => {
+        if (!isStreetViewVisible) {
+            return;
+        }
+
+        return registerEscapeCloseHandler({
+            priority: LAST_ACTION_ESCAPE_PRIORITY,
             isActive: () => mapState.streetViewVisible,
             close: () => mapState.provider?.closeStreetView(),
-        }),
-    );
+        });
+    });
 </script>
 
 <div class="pointer-events-none fixed inset-0 z-35">

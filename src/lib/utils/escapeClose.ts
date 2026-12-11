@@ -6,6 +6,10 @@ type EscapeCloseHandler = {
 
 const handlers: EscapeCloseHandler[] = [];
 
+// Street view and the form's Back share this priority, so Escape undoes
+// whichever of them was opened last.
+export const LAST_ACTION_ESCAPE_PRIORITY = 40;
+
 const OPEN_FLOATING_LAYER_SELECTOR = [
     '[data-state="open"][data-slot="dialog-content"]',
     '[data-state="open"][data-slot="alert-dialog-content"]',
@@ -20,7 +24,8 @@ function hasOpenFloatingLayer(): boolean {
 }
 
 export function registerEscapeCloseHandler(handler: EscapeCloseHandler): () => void {
-    handlers.push(handler);
+    // The sort is stable, so among equal priorities the newest handler stays first.
+    handlers.unshift(handler);
     handlers.sort((a, b) => b.priority - a.priority);
 
     return () => {
