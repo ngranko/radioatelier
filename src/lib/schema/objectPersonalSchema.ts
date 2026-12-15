@@ -1,6 +1,6 @@
-import type {Id} from '$convex/_generated/dataModel';
-import type {LooseObject} from '$lib/interfaces/object';
 import {z} from 'zod';
+import type {Id} from '#convex/_generated/dataModel.js';
+import type {LooseObject} from '#lib/interfaces/object.ts';
 
 export const objectPersonalSchema = z.object({
     isVisited: z.boolean(),

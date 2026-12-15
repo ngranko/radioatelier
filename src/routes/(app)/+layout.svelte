@@ -1,41 +1,6 @@
 <script lang="ts">
     import {goto} from '$app/navigation';
     import {navigating, page} from '$app/state';
-    import {api} from '$convex/_generated/api';
-    import GoogleLogo from '$lib/components/branding/googleLogo.svelte';
-    import EscapeCloseHandler from '$lib/components/escapeCloseHandler.svelte';
-    import LocationMarker from '$lib/components/map/locationMarker.svelte';
-    import Map from '$lib/components/map/map.svelte';
-    import Marker from '$lib/components/map/marker.svelte';
-    import OrientationButton from '$lib/components/map/orientationButton.svelte';
-    import PositionButton from '$lib/components/map/positionButton.svelte';
-    import MarkerFilter from '$lib/components/markerFilter/markerFilter.svelte';
-    import CapturePinHint from '$lib/components/photoCapture/capturePinHint.svelte';
-    import PhotoCaptureButton from '$lib/components/photoCapture/photoCaptureButton.svelte';
-    import PhotoCaptureFeedback from '$lib/components/photoCapture/photoCaptureFeedback.svelte';
-    import Search from '$lib/components/search/search.svelte';
-    import UserMenu from '$lib/components/userMenu/userMenu.svelte';
-    import type {Location} from '$lib/interfaces/location.ts';
-    import {selectMapPoint} from '$lib/services/objectSelection';
-    import {setCategories} from '$lib/state/categories.svelte';
-    import {createDraftState} from '$lib/state/createDraft.svelte.ts';
-    import {mapState} from '$lib/state/map.svelte.ts';
-    import {
-        closeMarkerFilter,
-        markerFilterState,
-        watchMarkerFilterFlag,
-    } from '$lib/state/markerFilter.svelte';
-    import {
-        objectDetailsOverlay,
-        setOverlayAddressLoading,
-    } from '$lib/state/objectDetailsOverlay.svelte';
-    import {photoCaptureState, resolveCapturePin} from '$lib/state/photoCapture.svelte';
-    import {setPrivateTags} from '$lib/state/privateTags.svelte';
-    import {hasSearchPointAt, searchPointList} from '$lib/state/searchPointList.svelte.ts';
-    import {sharedMarker} from '$lib/state/sharedMarker.svelte.ts';
-    import {setTags} from '$lib/state/tags.svelte';
-    import {requestDetailsClose} from '$lib/utils/detailsExit.ts';
-    import {allowsAnonymousViewer, buildLoginUrl} from '$lib/utils/loginRoute';
     import SearchIcon from '@lucide/svelte/icons/search';
     import SproutIcon from '@lucide/svelte/icons/sprout';
     import StarIcon from '@lucide/svelte/icons/star';
@@ -43,6 +8,41 @@
     import {useQuery} from 'convex-svelte';
     import {onMount} from 'svelte';
     import {useClerkContext} from 'svelte-clerk';
+    import {api} from '#convex/_generated/api.js';
+    import GoogleLogo from '#lib/components/branding/googleLogo.svelte';
+    import EscapeCloseHandler from '#lib/components/escapeCloseHandler.svelte';
+    import LocationMarker from '#lib/components/map/locationMarker.svelte';
+    import Map from '#lib/components/map/map.svelte';
+    import Marker from '#lib/components/map/marker.svelte';
+    import OrientationButton from '#lib/components/map/orientationButton.svelte';
+    import PositionButton from '#lib/components/map/positionButton.svelte';
+    import MarkerFilter from '#lib/components/markerFilter/markerFilter.svelte';
+    import CapturePinHint from '#lib/components/photoCapture/capturePinHint.svelte';
+    import PhotoCaptureButton from '#lib/components/photoCapture/photoCaptureButton.svelte';
+    import PhotoCaptureFeedback from '#lib/components/photoCapture/photoCaptureFeedback.svelte';
+    import Search from '#lib/components/search/search.svelte';
+    import UserMenu from '#lib/components/userMenu/userMenu.svelte';
+    import type {Location} from '#lib/interfaces/location.ts';
+    import {selectMapPoint} from '#lib/services/objectSelection.ts';
+    import {setCategories} from '#lib/state/categories.svelte.ts';
+    import {createDraftState} from '#lib/state/createDraft.svelte.ts';
+    import {mapState} from '#lib/state/map.svelte.ts';
+    import {
+        closeMarkerFilter,
+        markerFilterState,
+        watchMarkerFilterFlag,
+    } from '#lib/state/markerFilter.svelte.ts';
+    import {
+        objectDetailsOverlay,
+        setOverlayAddressLoading,
+    } from '#lib/state/objectDetailsOverlay.svelte.ts';
+    import {photoCaptureState, resolveCapturePin} from '#lib/state/photoCapture.svelte.ts';
+    import {setPrivateTags} from '#lib/state/privateTags.svelte.ts';
+    import {hasSearchPointAt, searchPointList} from '#lib/state/searchPointList.svelte.ts';
+    import {sharedMarker} from '#lib/state/sharedMarker.svelte.ts';
+    import {setTags} from '#lib/state/tags.svelte.ts';
+    import {requestDetailsClose} from '#lib/utils/detailsExit.ts';
+    import {allowsAnonymousViewer, buildLoginUrl} from '#lib/utils/loginRoute.ts';
     import type {LayoutProps} from './$types';
 
     // this is needed to avoid deck.gl error
@@ -117,7 +117,7 @@
         // from the back-forward cache, or a session ended in another tab, leaves the map up
         // for a signed-out viewer unless the browser-side session is followed too.
         if (clerkCtx.auth.userId === null && !allowsAnonymousViewer(page.url.pathname)) {
-            goto(buildLoginUrl(page.url), {replaceState: true});
+            goto(buildLoginUrl(page.url), {replace: true});
         }
     });
 </script>

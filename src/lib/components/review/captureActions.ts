@@ -1,9 +1,9 @@
 import {goto} from '$app/navigation';
-import {api} from '$convex/_generated/api';
-import type {Id} from '$convex/_generated/dataModel';
-import {buildPointUrl} from '$lib/utils/pointRoute';
 import type {ConvexClient} from 'convex/browser';
 import {toast} from 'svelte-sonner';
+import {api} from '#convex/_generated/api.js';
+import type {Id} from '#convex/_generated/dataModel.js';
+import {buildPointUrl} from '#lib/utils/pointRoute.ts';
 
 interface CaptureRef {
     id: Id<'photoCaptures'>;

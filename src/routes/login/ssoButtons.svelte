@@ -1,14 +1,14 @@
 <script lang="ts">
     import {page} from '$app/state';
-    import GoogleLogo from '$lib/components/branding/googleLogo.svelte';
-    import LoadingDots from '$lib/components/loadingDots.svelte';
-    import Button from '$lib/components/ui/button/button.svelte';
-    import {normalizeRef} from '$lib/utils';
     import type {OAuthStrategy} from '@clerk/shared/types';
     import {SvglAppleLogo, SvglGitHubLogo} from '@selemondev/svgl-svelte';
     import posthog from 'posthog-js';
     import {useClerkContext} from 'svelte-clerk';
     import {toast} from 'svelte-sonner';
+    import GoogleLogo from '#lib/components/branding/googleLogo.svelte';
+    import LoadingDots from '#lib/components/loadingDots.svelte';
+    import Button from '#lib/components/ui/button/button.svelte';
+    import {normalizeRef} from '#lib/utils.ts';
 
     type ClerkWithEnvironment = typeof ctx.clerk & {
         __unstable__environment?: {

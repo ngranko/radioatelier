@@ -1,6 +1,13 @@
 <script lang="ts">
-    import ClearButton from '$lib/components/search/clearButton.svelte';
-    import {Button} from '$lib/components/ui/button';
+    import ChevronLeftIcon from '@lucide/svelte/icons/chevron-left';
+    import LockIcon from '@lucide/svelte/icons/lock';
+    import MapPinIcon from '@lucide/svelte/icons/map-pin';
+    import TagIcon from '@lucide/svelte/icons/tag';
+    import {onMount, tick} from 'svelte';
+    import {cubicOut} from 'svelte/easing';
+    import {fly} from 'svelte/transition';
+    import ClearButton from '#lib/components/search/clearButton.svelte';
+    import {Button} from '#lib/components/ui/button/index.ts';
     import {
         markerFilterState,
         closeMarkerFilter,
@@ -10,15 +17,8 @@
         type FilterKind,
         type FilterOption,
         type TrayItem,
-    } from '$lib/state/markerFilter.svelte';
-    import {registerEscapeCloseHandler} from '$lib/utils/escapeClose';
-    import ChevronLeftIcon from '@lucide/svelte/icons/chevron-left';
-    import LockIcon from '@lucide/svelte/icons/lock';
-    import MapPinIcon from '@lucide/svelte/icons/map-pin';
-    import TagIcon from '@lucide/svelte/icons/tag';
-    import {onMount, tick} from 'svelte';
-    import {cubicOut} from 'svelte/easing';
-    import {fly} from 'svelte/transition';
+    } from '#lib/state/markerFilter.svelte.ts';
+    import {registerEscapeCloseHandler} from '#lib/utils/escapeClose.ts';
     import MarkerFilterSection from './markerFilterSection.svelte';
     import MarkerFilterTray from './markerFilterTray.svelte';
 

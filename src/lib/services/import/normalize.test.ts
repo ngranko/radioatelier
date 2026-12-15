@@ -1,5 +1,5 @@
-import type {ImportMappingsForJob} from '$lib/interfaces/import';
 import {describe, expect, it} from 'vitest';
+import type {ImportMappingsForJob} from '#lib/interfaces/import.ts';
 import {normalizeRows} from './normalize';
 
 const mappings: ImportMappingsForJob = {

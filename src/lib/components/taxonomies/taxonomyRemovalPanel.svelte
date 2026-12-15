@@ -1,8 +1,8 @@
 <script lang="ts">
-    import Combobox from '$lib/components/input/combobox.svelte';
-    import {Button} from '$lib/components/ui/button';
-    import type {Option} from '$lib/interfaces/option';
-    import type {TaxonomyEntry, TaxonomyType} from '$lib/interfaces/taxonomy';
+    import Combobox from '#lib/components/input/combobox.svelte';
+    import {Button} from '#lib/components/ui/button/index.ts';
+    import type {Option} from '#lib/interfaces/option.ts';
+    import type {TaxonomyEntry, TaxonomyType} from '#lib/interfaces/taxonomy.ts';
 
     interface Props {
         entry: TaxonomyEntry;

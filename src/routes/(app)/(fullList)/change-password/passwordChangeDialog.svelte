@@ -1,12 +1,4 @@
 <script lang="ts">
-    import DialogHeading from '$lib/components/dialogHeading.svelte';
-    import PasswordInput from '$lib/components/input/passwordInput.svelte';
-    import RoutedDialog from '$lib/components/routedDialog.svelte';
-    import {Button, buttonVariants} from '$lib/components/ui/button';
-    import {Checkbox} from '$lib/components/ui/checkbox';
-    import {Content, Footer} from '$lib/components/ui/dialog';
-    import {DialogClose} from '$lib/components/ui/dialog/index.ts';
-    import {FormLabel, FormField, FormControl, FormFieldErrors} from '$lib/components/ui/form';
     import KeyRoundIcon from '@lucide/svelte/icons/key-round';
     import ShieldCheckIcon from '@lucide/svelte/icons/shield-check';
     import TriangleAlertIcon from '@lucide/svelte/icons/triangle-alert';
@@ -15,6 +7,19 @@
     import {toast} from 'svelte-sonner';
     import {defaults, superForm} from 'sveltekit-superforms';
     import {zod4, zod4Client} from 'sveltekit-superforms/adapters';
+    import DialogHeading from '#lib/components/dialogHeading.svelte';
+    import PasswordInput from '#lib/components/input/passwordInput.svelte';
+    import RoutedDialog from '#lib/components/routedDialog.svelte';
+    import {Button, buttonVariants} from '#lib/components/ui/button/index.ts';
+    import {Checkbox} from '#lib/components/ui/checkbox/index.ts';
+    import {Content, Footer} from '#lib/components/ui/dialog/index.ts';
+    import {DialogClose} from '#lib/components/ui/dialog/index.ts';
+    import {
+        FormLabel,
+        FormField,
+        FormControl,
+        FormFieldErrors,
+    } from '#lib/components/ui/form/index.ts';
     import {schema} from './schema.ts';
 
     interface Props {

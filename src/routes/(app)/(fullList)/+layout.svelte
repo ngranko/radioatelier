@@ -1,29 +1,29 @@
 <script lang="ts">
     import {page} from '$app/state';
-    import {api} from '$convex/_generated/api.js';
-    import type {Id} from '$convex/_generated/dataModel';
-    import FirstRunHint from '$lib/components/map/firstRunHint.svelte';
-    import Marker from '$lib/components/map/marker.svelte';
-    import ObjectDetails from '$lib/components/objectDetails/objectDetails.svelte';
-    import type {MarkerListItem} from '$lib/interfaces/marker.ts';
-    import type {Object as ObjectType} from '$lib/interfaces/object.ts';
-    import {markerIconMap, type MarkerIconKey} from '$lib/services/map/markerStyling.js';
-    import {categoriesState} from '$lib/state/categories.svelte.js';
-    import {createDraftState} from '$lib/state/createDraft.svelte.ts';
-    import {mapState} from '$lib/state/map.svelte.ts';
+    import {useQuery} from 'convex-svelte';
+    import {onDestroy} from 'svelte';
+    import {useClerkContext} from 'svelte-clerk';
+    import {api} from '#convex/_generated/api.js';
+    import type {Id} from '#convex/_generated/dataModel.js';
+    import FirstRunHint from '#lib/components/map/firstRunHint.svelte';
+    import Marker from '#lib/components/map/marker.svelte';
+    import ObjectDetails from '#lib/components/objectDetails/objectDetails.svelte';
+    import type {MarkerListItem} from '#lib/interfaces/marker.ts';
+    import type {Object as ObjectType} from '#lib/interfaces/object.ts';
+    import {markerIconMap, type MarkerIconKey} from '#lib/services/map/markerStyling.js';
+    import {categoriesState} from '#lib/state/categories.svelte.js';
+    import {createDraftState} from '#lib/state/createDraft.svelte.ts';
+    import {mapState} from '#lib/state/map.svelte.ts';
     import {
         objectDetailsOverlay,
         closeDetailsOverlay,
-    } from '$lib/state/objectDetailsOverlay.svelte.js';
+    } from '#lib/state/objectDetailsOverlay.svelte.js';
     import {
         clearSharedMarker,
         setSharedMarkerObject,
         sharedMarker,
-    } from '$lib/state/sharedMarker.svelte.ts';
-    import {slideFromLeft} from '$lib/utils/motion';
-    import {useQuery} from 'convex-svelte';
-    import {onDestroy} from 'svelte';
-    import {useClerkContext} from 'svelte-clerk';
+    } from '#lib/state/sharedMarker.svelte.ts';
+    import {slideFromLeft} from '#lib/utils/motion.ts';
 
     type RenderedMarkerPoint = MarkerListItem & {isVisited: boolean};
 

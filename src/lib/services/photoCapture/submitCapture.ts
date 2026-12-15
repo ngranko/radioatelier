@@ -1,8 +1,8 @@
-import {photoCaptureState, storeUnsentCapture} from '$lib/state/photoCapture.svelte';
-import {resizeImage} from '$lib/utils/imageResizer';
 import type {ConvexClient} from 'convex/browser';
 import posthog from 'posthog-js';
 import {toast} from 'svelte-sonner';
+import {photoCaptureState, storeUnsentCapture} from '#lib/state/photoCapture.svelte.ts';
+import {resizeImage} from '#lib/utils/imageResizer.ts';
 import {resolveCaptureLocation} from './captureLocation';
 import {sendCapture} from './sendCapture';
 import type {CaptureDraft} from './unsentCaptures';

@@ -1,11 +1,11 @@
-import type {Location} from '$lib/interfaces/location';
+import type {Location} from '#lib/interfaces/location.ts';
 import {
     type CaptureDraft,
     forgetUnsentCapture,
     keepUnsentCapture,
     listUnsentCaptures,
     type UnsentCapture,
-} from '$lib/services/photoCapture/unsentCaptures';
+} from '#lib/services/photoCapture/unsentCaptures.ts';
 
 export const photoCaptureState = $state({
     isSending: false,

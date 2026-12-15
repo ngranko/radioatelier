@@ -1,14 +1,14 @@
 <script lang="ts">
-    import CategoryBadge from '$lib/components/categoryBadge.svelte';
-    import CloseButton from '$lib/components/objectDetails/closeButton.svelte';
-    import {badgeVariants} from '$lib/components/ui/badge';
-    import {Button} from '$lib/components/ui/button';
-    import type {LooseObject} from '$lib/interfaces/object';
-    import type {ObjectDetailsOverlayPosition} from '$lib/state/objectDetailsOverlay.svelte';
-    import {cn} from '$lib/utils.ts';
     import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
     import ChevronUpIcon from '@lucide/svelte/icons/chevron-up';
     import {toast} from 'svelte-sonner';
+    import CategoryBadge from '#lib/components/categoryBadge.svelte';
+    import CloseButton from '#lib/components/objectDetails/closeButton.svelte';
+    import {badgeVariants} from '#lib/components/ui/badge/index.ts';
+    import {Button} from '#lib/components/ui/button/index.ts';
+    import type {LooseObject} from '#lib/interfaces/object.ts';
+    import type {ObjectDetailsOverlayPosition} from '#lib/state/objectDetailsOverlay.svelte.ts';
+    import {cn} from '#lib/utils.ts';
 
     interface Props {
         initialValues: Partial<LooseObject>;

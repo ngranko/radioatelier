@@ -1,10 +1,10 @@
 <script lang="ts">
-    import {api} from '$convex/_generated/api';
-    import {Button} from '$lib/components/ui/button';
-    import {Input} from '$lib/components/ui/input';
     import CircleCheckIcon from '@lucide/svelte/icons/circle-check';
     import {useConvexClient, useQuery} from 'convex-svelte';
     import {toast} from 'svelte-sonner';
+    import {api} from '#convex/_generated/api.js';
+    import {Button} from '#lib/components/ui/button/index.ts';
+    import {Input} from '#lib/components/ui/input/index.ts';
 
     const client = useConvexClient();
     const keyStatus = useQuery(api.openRouterKeys.getStatus, {});

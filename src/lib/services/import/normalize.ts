@@ -1,4 +1,4 @@
-import type {ImportMappingsForJob, NormalizedImportRow} from '$lib/interfaces/import';
+import type {ImportMappingsForJob, NormalizedImportRow} from '#lib/interfaces/import.ts';
 
 const EMPTY = '';
 

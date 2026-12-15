@@ -1,5 +1,5 @@
-import {markerLifecycle} from '$lib/services/map/markerLifecycle';
-import {RevealWatcher} from '$lib/services/map/renderer/dom/revealWatcher';
+import {markerLifecycle} from '#lib/services/map/markerLifecycle.ts';
+import {RevealWatcher} from '#lib/services/map/renderer/dom/revealWatcher.ts';
 
 const POP_IN_CLASS = 'animate-popin';
 const POP_OUT_CLASS = 'animate-popout';

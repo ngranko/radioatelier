@@ -1,4 +1,4 @@
-import {PUBLIC_GOOGLE_MAPS_API_KEY, PUBLIC_GOOGLE_MAPS_MAP_ID} from '$env/static/public';
+import {PUBLIC_GOOGLE_MAPS_API_KEY, PUBLIC_GOOGLE_MAPS_MAP_ID} from '$app/env/public';
 
 function requirePublicEnv(value: string | undefined, name: string) {
     const trimmed = value?.trim();

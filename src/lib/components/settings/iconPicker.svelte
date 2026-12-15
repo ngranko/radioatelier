@@ -1,10 +1,10 @@
 <script lang="ts">
-    import MarkerIcon from '$lib/components/map/markerIcon.svelte';
-    import {Button} from '$lib/components/ui/button';
-    import {Root as PopoverRoot, Content, Trigger} from '$lib/components/ui/popover';
-    import type {MarkerIcon as MarkerIconType} from '$lib/interfaces/marker';
-    import {markerIconMap, type MarkerIconKey} from '$lib/services/map/markerStyling';
-    import {MARKER_ICON_KEYS, MARKER_ICON_NAMES} from '$lib/services/map/markerStyling.data';
+    import MarkerIcon from '#lib/components/map/markerIcon.svelte';
+    import {Button} from '#lib/components/ui/button/index.ts';
+    import {Root as PopoverRoot, Content, Trigger} from '#lib/components/ui/popover/index.ts';
+    import type {MarkerIcon as MarkerIconType} from '#lib/interfaces/marker.ts';
+    import {MARKER_ICON_KEYS, MARKER_ICON_NAMES} from '#lib/services/map/markerStyling.data.ts';
+    import {markerIconMap, type MarkerIconKey} from '#lib/services/map/markerStyling.ts';
 
     interface Props {
         value: MarkerIconKey;

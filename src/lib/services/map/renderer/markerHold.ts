@@ -4,7 +4,7 @@
  * raw pointer stream is watched here as well: everything that hints at navigating the map instead of
  * grabbing a marker drops the hold.
  */
-import {tickHaptic} from '$lib/utils/haptics';
+import {tickHaptic} from '#lib/utils/haptics.ts';
 
 export const HOLD_MS = 350;
 

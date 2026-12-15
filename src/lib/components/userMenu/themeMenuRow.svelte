@@ -1,6 +1,6 @@
 <script lang="ts">
-    import ThemeSwitcher, {themeLabels} from '$lib/components/themeSwitcher.svelte';
-    import {themeState} from '$lib/state/theme.svelte';
+    import ThemeSwitcher, {themeLabels} from '#lib/components/themeSwitcher.svelte';
+    import {themeState} from '#lib/state/theme.svelte.ts';
 </script>
 
 <div class="flex items-center justify-between gap-3 py-1 pr-1 pl-2">

@@ -4,11 +4,11 @@
         List,
         Trigger,
         Content as TabsContent,
-    } from '$lib/components/ui/tabs/index.js';
-    import type {createSearchResults} from '$lib/services/search/searchResults.svelte';
-    import {searchState} from '$lib/state/search.svelte';
-    import {cn} from '$lib/utils.ts';
-    import {slideFromLeft} from '$lib/utils/motion';
+    } from '#lib/components/ui/tabs/index.js';
+    import type {createSearchResults} from '#lib/services/search/searchResults.svelte.ts';
+    import {searchState} from '#lib/state/search.svelte.ts';
+    import {cn} from '#lib/utils.ts';
+    import {slideFromLeft} from '#lib/utils/motion.ts';
     import MinimizeButton from './minimizeButton.svelte';
     import SearchResultsList from './searchResultsList.svelte';
 

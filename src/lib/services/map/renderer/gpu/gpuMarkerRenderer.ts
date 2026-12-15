@@ -1,16 +1,16 @@
-import type {Marker} from '$lib/services/map/marker';
-import {markerLifecycle} from '$lib/services/map/markerLifecycle';
-import type {DeckOverlayHost} from '$lib/services/map/providers/google/deckOverlayHost';
-import {buildMarkerLayers} from '$lib/services/map/renderer/gpu/markerLayers';
-import {toMarkerPoints} from '$lib/services/map/renderer/gpu/markerPoints';
-import {SpriteExitTracker, type SpriteExit} from '$lib/services/map/renderer/gpu/spriteExits';
+import type {Marker} from '#lib/services/map/marker.ts';
+import {markerLifecycle} from '#lib/services/map/markerLifecycle.ts';
+import type {DeckOverlayHost} from '#lib/services/map/providers/google/deckOverlayHost.ts';
+import {buildMarkerLayers} from '#lib/services/map/renderer/gpu/markerLayers.ts';
+import {toMarkerPoints} from '#lib/services/map/renderer/gpu/markerPoints.ts';
+import {SpriteExitTracker, type SpriteExit} from '#lib/services/map/renderer/gpu/spriteExits.ts';
 import {
     SPRITE_FADE_MS,
     type SpriteFade,
     SpriteFadeTracker,
-} from '$lib/services/map/renderer/gpu/spriteFades';
-import {SPRITE_POP_OUT_MS} from '$lib/services/map/renderer/gpu/spritePopExtension';
-import type {MarkerRenderer} from '$lib/services/map/renderer/markerRenderer';
+} from '#lib/services/map/renderer/gpu/spriteFades.ts';
+import {SPRITE_POP_OUT_MS} from '#lib/services/map/renderer/gpu/spritePopExtension.ts';
+import type {MarkerRenderer} from '#lib/services/map/renderer/markerRenderer.ts';
 
 const RENDER_DEBOUNCE_MS = 16;
 

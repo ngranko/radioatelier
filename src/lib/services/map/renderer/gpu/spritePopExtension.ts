@@ -1,6 +1,6 @@
-import {readPopNow} from '$lib/services/map/renderer/gpu/spritePopTimes';
-import {respectReducedMotion} from '$lib/utils/motion';
 import {type Accessor, type Layer, LayerExtension} from '@deck.gl/core';
+import {readPopNow} from '#lib/services/map/renderer/gpu/spritePopTimes.ts';
+import {respectReducedMotion} from '#lib/utils/motion.ts';
 
 /** Matches --animate-popin and --animate-popout, the DOM markers' entrance and exit. */
 export const SPRITE_POP_IN_MS = 250;

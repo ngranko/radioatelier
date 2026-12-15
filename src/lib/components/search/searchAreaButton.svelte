@@ -1,9 +1,9 @@
 <script lang="ts">
-    import {Button} from '$lib/components/ui/button';
-    import {searchState} from '$lib/state/search.svelte';
     import RefreshCwIcon from '@lucide/svelte/icons/refresh-cw';
     import {cubicInOut} from 'svelte/easing';
     import {fade} from 'svelte/transition';
+    import {Button} from '#lib/components/ui/button/index.ts';
+    import {searchState} from '#lib/state/search.svelte.ts';
 
     interface Props {
         lat: string;

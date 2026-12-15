@@ -1,12 +1,12 @@
-import {api} from '$convex/_generated/api';
-import type {Id} from '$convex/_generated/dataModel';
+import type {ConvexClient} from 'convex/browser';
+import {api} from '#convex/_generated/api.js';
+import type {Id} from '#convex/_generated/dataModel.js';
 import type {
     ImportMappingsForJob,
     ImportProviderPayload,
     NormalizedImportRow,
-} from '$lib/interfaces/import';
-import {resolveImportImage} from '$lib/services/import/imageResolver';
-import type {ConvexClient} from 'convex/browser';
+} from '#lib/interfaces/import.ts';
+import {resolveImportImage} from '#lib/services/import/imageResolver.ts';
 
 export type ConvexClientLike = ConvexClient;
 

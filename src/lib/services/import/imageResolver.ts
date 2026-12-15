@@ -1,6 +1,6 @@
-import {uploadImage} from '$lib/services/imageUpload';
-import {resizeImage} from '$lib/utils/imageResizer';
 import type {ConvexClient} from 'convex/browser';
+import {uploadImage} from '#lib/services/imageUpload.ts';
+import {resizeImage} from '#lib/utils/imageResizer.ts';
 
 const ALLOWED_IMPORT_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-    import {browser} from '$app/environment';
+    import {browser} from '$app/env';
     import {useConvexClient} from 'convex-svelte';
     import posthog from 'posthog-js';
     import type {Snippet} from 'svelte';

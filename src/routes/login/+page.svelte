@@ -1,8 +1,8 @@
 <script lang="ts">
     import {goto} from '$app/navigation';
     import {page} from '$app/state';
-    import {normalizeRef} from '$lib/utils';
     import {useClerkContext} from 'svelte-clerk';
+    import {normalizeRef} from '#lib/utils.ts';
     import LoginForm from './loginForm.svelte';
     import Logo from './logo.svelte';
     import SecondFactorForm from './secondFactorForm.svelte';
@@ -29,7 +29,7 @@
         // A forced refresh rewrites the session cookie, so the server agrees on the way back.
         await ctx.session?.getToken({skipCache: true});
         await goto(normalizeRef(page.url.searchParams.get('ref'), page.url.href), {
-            replaceState: true,
+            replace: true,
         });
     }
 </script>

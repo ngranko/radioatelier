@@ -1,16 +1,16 @@
 <script lang="ts">
     import {page} from '$app/state';
-    import {api} from '$convex/_generated/api.js';
-    import type {Id} from '$convex/_generated/dataModel.js';
-    import type {Object as ObjectType} from '$lib/interfaces/object.ts';
-    import {closeDeletedObject} from '$lib/services/objectSelection';
-    import {
-        returnToViewMode,
-        showObjectDetailsOverlay,
-    } from '$lib/state/objectDetailsOverlay.svelte.js';
     import {useConvexClient, useQuery} from 'convex-svelte';
     import posthog from 'posthog-js';
     import {onMount} from 'svelte';
+    import {api} from '#convex/_generated/api.js';
+    import type {Id} from '#convex/_generated/dataModel.js';
+    import type {Object as ObjectType} from '#lib/interfaces/object.ts';
+    import {closeDeletedObject} from '#lib/services/objectSelection.ts';
+    import {
+        returnToViewMode,
+        showObjectDetailsOverlay,
+    } from '#lib/state/objectDetailsOverlay.svelte.js';
 
     let {data} = $props();
     const client = useConvexClient();

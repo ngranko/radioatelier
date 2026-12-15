@@ -8,9 +8,9 @@
         Footer,
         Cancel,
         Action,
-    } from '$lib/components/ui/alert-dialog';
-    import {ImportStepProgress} from '$lib/interfaces/import.ts';
-    import {importState} from '$lib/state/import.svelte.ts';
+    } from '#lib/components/ui/alert-dialog/index.ts';
+    import {ImportStepProgress} from '#lib/interfaces/import.ts';
+    import {importState} from '#lib/state/import.svelte.ts';
 
     interface Props {
         isOpen?: boolean;

@@ -1,6 +1,6 @@
-import type {BoundsRect, LatLngLiteral, MapBounds} from '$lib/interfaces/map';
-import type {MarkerId} from '$lib/interfaces/marker';
-import type {MarkerRepository} from '$lib/services/map/markerRepository';
+import type {BoundsRect, LatLngLiteral, MapBounds} from '#lib/interfaces/map.ts';
+import type {MarkerId} from '#lib/interfaces/marker.ts';
+import type {MarkerRepository} from '#lib/services/map/markerRepository.ts';
 
 interface ViewportCandidate {
     id: MarkerId;

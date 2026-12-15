@@ -1,12 +1,12 @@
 <script lang="ts">
-    import {Button, buttonVariants} from '$lib/components/ui/button';
-    import {DialogClose, Footer} from '$lib/components/ui/dialog';
-    import {ImportStepPreview} from '$lib/interfaces/import.ts';
-    import {parseCsv, readCsvFile} from '$lib/services/import/csv';
-    import {importState} from '$lib/state/import.svelte.ts';
-    import {cn} from '$lib/utils.js';
     import FileSpreadsheetIcon from '@lucide/svelte/icons/file-spreadsheet';
     import {toast} from 'svelte-sonner';
+    import {Button, buttonVariants} from '#lib/components/ui/button/index.ts';
+    import {DialogClose, Footer} from '#lib/components/ui/dialog/index.ts';
+    import {ImportStepPreview} from '#lib/interfaces/import.ts';
+    import {parseCsv, readCsvFile} from '#lib/services/import/csv.ts';
+    import {importState} from '#lib/state/import.svelte.ts';
+    import {cn} from '#lib/utils.js';
 
     let isDragging = $state(false);
     let fileInput = $state<HTMLInputElement | null>(null);

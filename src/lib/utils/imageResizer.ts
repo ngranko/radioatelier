@@ -1,15 +1,15 @@
-import {readExifOrientation} from '$lib/utils/image/exif';
-import {createCanvas, getContextOrThrow} from '$lib/utils/image/resizer/canvas';
-import {buildResizePlan} from '$lib/utils/image/resizer/geometry';
-import {createOutputFile, decodeImageFile, toBlobOrThrow} from '$lib/utils/image/resizer/io';
-import {resolveOutputPolicy} from '$lib/utils/image/resizer/policy';
-import {drawWithOrientation} from '$lib/utils/image/resizer/transform';
+import {readExifOrientation} from '#lib/utils/image/exif.ts';
+import {createCanvas, getContextOrThrow} from '#lib/utils/image/resizer/canvas.ts';
+import {buildResizePlan} from '#lib/utils/image/resizer/geometry.ts';
+import {createOutputFile, decodeImageFile, toBlobOrThrow} from '#lib/utils/image/resizer/io.ts';
+import {resolveOutputPolicy} from '#lib/utils/image/resizer/policy.ts';
+import {drawWithOrientation} from '#lib/utils/image/resizer/transform.ts';
 import type {
     ResizeImageDependencies,
     ResizeImageOptions,
     ResizeImageResult,
-} from '$lib/utils/image/resizer/types';
-import {DEFAULT_ORIENTATION} from '$lib/utils/image/resizer/types';
+} from '#lib/utils/image/resizer/types.ts';
+import {DEFAULT_ORIENTATION} from '#lib/utils/image/resizer/types.ts';
 
 async function resolveManualOrientation(
     file: File,

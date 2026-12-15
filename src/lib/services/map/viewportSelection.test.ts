@@ -1,5 +1,5 @@
-import type {BoundsRect, LatLngLiteral, MapBounds} from '$lib/interfaces/map';
 import {describe, expect, it} from 'vitest';
+import type {BoundsRect, LatLngLiteral, MapBounds} from '#lib/interfaces/map.ts';
 import type {Marker} from './marker';
 import type {MarkerRepository} from './markerRepository';
 import {selectVisibleMarkerIds} from './viewportSelection';

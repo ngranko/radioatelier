@@ -1,11 +1,11 @@
 <script lang="ts">
-    import GoogleLogo from '$lib/components/branding/googleLogo.svelte';
-    import CategoryBadge from '$lib/components/categoryBadge.svelte';
-    import {Button} from '$lib/components/ui/button';
-    import type {SearchItem} from '$lib/interfaces/object';
-    import {searchState} from '$lib/state/search.svelte';
-    import {cn} from '$lib/utils';
-    import {formatDistance, metresBetween} from '$lib/utils/distance';
+    import GoogleLogo from '#lib/components/branding/googleLogo.svelte';
+    import CategoryBadge from '#lib/components/categoryBadge.svelte';
+    import {Button} from '#lib/components/ui/button/index.ts';
+    import type {SearchItem} from '#lib/interfaces/object.ts';
+    import {searchState} from '#lib/state/search.svelte.ts';
+    import {cn} from '#lib/utils.ts';
+    import {formatDistance, metresBetween} from '#lib/utils/distance.ts';
     import {focusAdjacentResult, readArrowStep} from './resultFocus';
 
     interface Props {

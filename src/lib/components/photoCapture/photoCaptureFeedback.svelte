@@ -1,11 +1,11 @@
 <script lang="ts">
-    import {api} from '$convex/_generated/api';
-    import {trackArrivals} from '$lib/services/photoCapture/arrivals';
-    import {loadUnsentCaptures} from '$lib/state/photoCapture.svelte';
     import {useQuery} from 'convex-svelte';
     import posthog from 'posthog-js';
     import {onMount} from 'svelte';
     import {toast} from 'svelte-sonner';
+    import {api} from '#convex/_generated/api.js';
+    import {trackArrivals} from '#lib/services/photoCapture/arrivals.ts';
+    import {loadUnsentCaptures} from '#lib/state/photoCapture.svelte.ts';
 
     // Analyses finish on the server, possibly long after the photo was sent, so
     // their outcome is read off the live lists rather than awaited.

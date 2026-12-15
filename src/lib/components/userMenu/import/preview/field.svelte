@@ -1,11 +1,11 @@
 <script lang="ts">
-    import Badge from '$lib/components/ui/badge/badge.svelte';
-    import {FormField, FormControl} from '$lib/components/ui/form';
-    import {Root as SelectRoot, Trigger, Content, Item} from '$lib/components/ui/select';
-    import {importState} from '$lib/state/import.svelte.ts';
-    import {cn} from '$lib/utils.ts';
     import XMarkIcon from '@lucide/svelte/icons/x';
     import {type SuperForm} from 'sveltekit-superforms';
+    import Badge from '#lib/components/ui/badge/badge.svelte';
+    import {FormField, FormControl} from '#lib/components/ui/form/index.ts';
+    import {Root as SelectRoot, Trigger, Content, Item} from '#lib/components/ui/select/index.ts';
+    import {importState} from '#lib/state/import.svelte.ts';
+    import {cn} from '#lib/utils.ts';
 
     interface Props {
         // oxlint-disable-next-line typescript/no-explicit-any

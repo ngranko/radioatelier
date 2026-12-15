@@ -1,8 +1,10 @@
 <script lang="ts">
     import {goto} from '$app/navigation';
     import {page} from '$app/state';
-    import {Root as AvatarRoot, Fallback} from '$lib/components/ui/avatar';
-    import {Button} from '$lib/components/ui/button';
+    import LogInIcon from '@lucide/svelte/icons/log-in';
+    import UserRoundXIcon from '@lucide/svelte/icons/user-round-x';
+    import {Root as AvatarRoot, Fallback} from '#lib/components/ui/avatar/index.ts';
+    import {Button} from '#lib/components/ui/button/index.ts';
     import {
         Root as DropdownMenuRoot,
         Trigger as DropdownMenuTrigger,
@@ -10,10 +12,8 @@
         Group,
         Separator as DropdownMenuSeparator,
         Item as DropdownMenuItem,
-    } from '$lib/components/ui/dropdown-menu';
-    import ThemeMenuRow from '$lib/components/userMenu/themeMenuRow.svelte';
-    import LogInIcon from '@lucide/svelte/icons/log-in';
-    import UserRoundXIcon from '@lucide/svelte/icons/user-round-x';
+    } from '#lib/components/ui/dropdown-menu/index.ts';
+    import ThemeMenuRow from '#lib/components/userMenu/themeMenuRow.svelte';
 
     function handleLoginClick() {
         goto(`/login?ref=${encodeURIComponent(page.url.pathname)}`);

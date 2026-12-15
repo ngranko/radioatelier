@@ -1,5 +1,5 @@
-import {objectDetailsOverlay} from '$lib/state/objectDetailsOverlay.svelte';
 import {tick} from 'svelte';
+import {objectDetailsOverlay} from '#lib/state/objectDetailsOverlay.svelte.ts';
 
 const TRANSITION_FLAG = 'detailsModeTransition';
 

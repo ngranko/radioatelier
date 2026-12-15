@@ -1,9 +1,9 @@
 <script lang="ts">
-    import {Badge} from '$lib/components/ui/badge';
-    import {cn} from '$lib/utils.js';
     import LockIcon from '@lucide/svelte/icons/lock';
     import TagIcon from '@lucide/svelte/icons/tag';
     import XIcon from '@lucide/svelte/icons/x';
+    import {Badge} from '#lib/components/ui/badge/index.ts';
+    import {cn} from '#lib/utils.js';
 
     interface Props {
         name: string;

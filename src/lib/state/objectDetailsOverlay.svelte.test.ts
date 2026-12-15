@@ -1,5 +1,5 @@
-import type {PointPreviewDetails} from '$lib/interfaces/object';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
+import type {PointPreviewDetails} from '#lib/interfaces/object.ts';
 import {
     closeDetailsOverlay,
     enterEditMode,

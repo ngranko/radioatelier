@@ -1,5 +1,7 @@
-import config from '$lib/config';
-import type {Location} from '$lib/interfaces/location';
+import {importLibrary as loadGoogleMapsLibrary, setOptions} from '@googlemaps/js-api-loader';
+import {prefersReducedMotion} from 'svelte/motion';
+import config from '#lib/config/index.ts';
+import type {Location} from '#lib/interfaces/location.ts';
 import type {
     BoundsPadding,
     EventUnsubscribe,
@@ -8,15 +10,13 @@ import type {
     MapProvider,
     MarkerHandle,
     MarkerHandleOptions,
-} from '$lib/interfaces/map';
-import {computeMinZoomForContainer} from '$lib/services/map/mapMinZoom';
-import {MERCATOR_WORLD_RESTRICTION} from '$lib/services/map/mapRestriction';
-import {GoogleMapBounds} from '$lib/services/map/providers/google/bounds';
-import {DeckOverlayHost} from '$lib/services/map/providers/google/deckOverlayHost';
-import {GoogleMarkerHandle} from '$lib/services/map/providers/google/markerHandle';
-import {themeState} from '$lib/state/theme.svelte';
-import {importLibrary as loadGoogleMapsLibrary, setOptions} from '@googlemaps/js-api-loader';
-import {prefersReducedMotion} from 'svelte/motion';
+} from '#lib/interfaces/map.ts';
+import {computeMinZoomForContainer} from '#lib/services/map/mapMinZoom.ts';
+import {MERCATOR_WORLD_RESTRICTION} from '#lib/services/map/mapRestriction.ts';
+import {GoogleMapBounds} from '#lib/services/map/providers/google/bounds.ts';
+import {DeckOverlayHost} from '#lib/services/map/providers/google/deckOverlayHost.ts';
+import {GoogleMarkerHandle} from '#lib/services/map/providers/google/markerHandle.ts';
+import {themeState} from '#lib/state/theme.svelte.ts';
 
 type GoogleMapsLibraryName = Parameters<typeof loadGoogleMapsLibrary>[0];
 

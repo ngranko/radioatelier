@@ -1,6 +1,6 @@
 <script lang="ts">
-    import Spinner from '$lib/components/spinner.svelte';
     import ImageIcon from '@lucide/svelte/icons/image';
+    import Spinner from '#lib/components/spinner.svelte';
 
     interface Props {
         url: string | null;

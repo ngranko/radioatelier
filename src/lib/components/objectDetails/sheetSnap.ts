@@ -1,4 +1,4 @@
-import type {ObjectDetailsOverlayPosition} from '$lib/state/objectDetailsOverlay.svelte';
+import type {ObjectDetailsOverlayPosition} from '#lib/state/objectDetailsOverlay.svelte.ts';
 
 export interface DragSample {
     height: number;

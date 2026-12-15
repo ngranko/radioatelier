@@ -1,10 +1,10 @@
 <script lang="ts">
+    import CheckIcon from '@lucide/svelte/icons/check';
     import {
         MARKER_COLOR_NAMES,
         MARKER_COLORS,
         type MarkerColor,
-    } from '$lib/services/map/markerStyling.data';
-    import CheckIcon from '@lucide/svelte/icons/check';
+    } from '#lib/services/map/markerStyling.data.ts';
 
     interface Props {
         value: MarkerColor;

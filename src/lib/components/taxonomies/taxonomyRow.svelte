@@ -1,21 +1,21 @@
 <script lang="ts">
-    import type {Id} from '$convex/_generated/dataModel';
-    import CategoryBadge from '$lib/components/categoryBadge.svelte';
-    import Spinner from '$lib/components/spinner.svelte';
-    import {bindTaxonomyActions} from '$lib/components/taxonomies/taxonomyActions';
-    import {describeTaxonomyError} from '$lib/components/taxonomies/taxonomyErrors';
-    import TaxonomyRemovalPanel from '$lib/components/taxonomies/taxonomyRemovalPanel.svelte';
-    import {Button} from '$lib/components/ui/button';
-    import {Input} from '$lib/components/ui/input';
-    import type {TaxonomyEntry, TaxonomyRowMode, TaxonomyType} from '$lib/interfaces/taxonomy';
-    import {cn} from '$lib/utils.js';
-    import {pluralizeRussian} from '$lib/utils/plural';
     import CheckIcon from '@lucide/svelte/icons/check';
     import PencilIcon from '@lucide/svelte/icons/pencil';
     import Trash2Icon from '@lucide/svelte/icons/trash-2';
     import XIcon from '@lucide/svelte/icons/x';
     import {useConvexClient} from 'convex-svelte';
     import {toast} from 'svelte-sonner';
+    import type {Id} from '#convex/_generated/dataModel.js';
+    import CategoryBadge from '#lib/components/categoryBadge.svelte';
+    import Spinner from '#lib/components/spinner.svelte';
+    import {bindTaxonomyActions} from '#lib/components/taxonomies/taxonomyActions.ts';
+    import {describeTaxonomyError} from '#lib/components/taxonomies/taxonomyErrors.ts';
+    import TaxonomyRemovalPanel from '#lib/components/taxonomies/taxonomyRemovalPanel.svelte';
+    import {Button} from '#lib/components/ui/button/index.ts';
+    import {Input} from '#lib/components/ui/input/index.ts';
+    import type {TaxonomyEntry, TaxonomyRowMode, TaxonomyType} from '#lib/interfaces/taxonomy.ts';
+    import {cn} from '#lib/utils.js';
+    import {pluralizeRussian} from '#lib/utils/plural.ts';
 
     interface Props {
         entry: TaxonomyEntry;

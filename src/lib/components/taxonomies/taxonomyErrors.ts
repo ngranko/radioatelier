@@ -1,5 +1,5 @@
-import type {TaxonomyErrorCode} from '$lib/interfaces/taxonomy';
 import {ConvexError} from 'convex/values';
+import type {TaxonomyErrorCode} from '#lib/interfaces/taxonomy.ts';
 
 const messages: Record<TaxonomyErrorCode, string> = {
     deletionInProgress: 'Запись удаляется. Выберите другую категорию или тег',

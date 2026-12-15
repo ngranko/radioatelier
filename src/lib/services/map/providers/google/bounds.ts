@@ -1,4 +1,4 @@
-import type {BoundsRect, LatLngLiteral, MapBounds} from '$lib/interfaces/map';
+import type {BoundsRect, LatLngLiteral, MapBounds} from '#lib/interfaces/map.ts';
 
 export class GoogleMapBounds implements MapBounds {
     public constructor(private bounds: google.maps.LatLngBounds) {}

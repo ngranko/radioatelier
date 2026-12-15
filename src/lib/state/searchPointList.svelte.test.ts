@@ -1,6 +1,6 @@
-import type {Id} from '$convex/_generated/dataModel';
-import type {SearchItem} from '$lib/interfaces/object';
 import {beforeEach, describe, expect, it} from 'vitest';
+import type {Id} from '#convex/_generated/dataModel.js';
+import type {SearchItem} from '#lib/interfaces/object.ts';
 import {
     clearSearchPointList,
     clearSelectedSearchPoint,

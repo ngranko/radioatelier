@@ -1,8 +1,8 @@
 <script lang="ts">
-    import {api} from '$convex/_generated/api';
-    import Combobox from '$lib/components/input/combobox.svelte';
-    import {privateTagsState} from '$lib/state/privateTags.svelte';
     import {useConvexClient} from 'convex-svelte';
+    import {api} from '#convex/_generated/api.js';
+    import Combobox from '#lib/components/input/combobox.svelte';
+    import {privateTagsState} from '#lib/state/privateTags.svelte.ts';
 
     interface Props {
         name?: string;

@@ -1,11 +1,11 @@
-import type {Id} from '$convex/_generated/dataModel';
-import type {Category} from '$lib/interfaces/category';
+import type {Id} from '#convex/_generated/dataModel.js';
+import type {Category} from '#lib/interfaces/category.ts';
 import {
     MARKER_COLORS,
     MARKER_ICON_KEYS,
     type MarkerColor,
     type MarkerIconKey,
-} from '$lib/services/map/markerStyling.data';
+} from '#lib/services/map/markerStyling.data.ts';
 
 interface CategoriesState {
     categories: {[id: Id<'categories'>]: Category};

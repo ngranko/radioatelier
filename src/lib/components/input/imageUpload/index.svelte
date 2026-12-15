@@ -1,21 +1,21 @@
 <script lang="ts">
-    import type {Id} from '$convex/_generated/dataModel';
-    import ImageViewer from '$lib/components/imageViewer/imageViewer.svelte';
-    import Carousel from '$lib/components/input/imageUpload/carousel.svelte';
-    import CropDialog from '$lib/components/input/imageUpload/cropDialog.svelte';
-    import EmptyPlaceholder from '$lib/components/input/imageUpload/emptyPlaceholder.svelte';
-    import {IMAGE_INPUT_ACCEPT} from '$lib/components/input/imageUpload/imageTypes';
-    import LoadingOverlay from '$lib/components/input/imageUpload/loadingOverlay.svelte';
-    import {selectUploadable} from '$lib/components/input/imageUpload/selectUploadable';
-    import Thumbnails from '$lib/components/input/imageUpload/thumbnails.svelte';
-    import {Button} from '$lib/components/ui/button';
-    import type {ObjectImage} from '$lib/interfaces/object';
-    import {MAX_OBJECT_IMAGES} from '$lib/utils/fieldLimits';
     import StarIcon from '@lucide/svelte/icons/star';
     import TrashIcon from '@lucide/svelte/icons/trash-2';
     import UploadIcon from '@lucide/svelte/icons/upload';
     import {onMount, tick} from 'svelte';
     import {toast} from 'svelte-sonner';
+    import type {Id} from '#convex/_generated/dataModel.js';
+    import ImageViewer from '#lib/components/imageViewer/imageViewer.svelte';
+    import Carousel from '#lib/components/input/imageUpload/carousel.svelte';
+    import CropDialog from '#lib/components/input/imageUpload/cropDialog.svelte';
+    import EmptyPlaceholder from '#lib/components/input/imageUpload/emptyPlaceholder.svelte';
+    import {IMAGE_INPUT_ACCEPT} from '#lib/components/input/imageUpload/imageTypes.ts';
+    import LoadingOverlay from '#lib/components/input/imageUpload/loadingOverlay.svelte';
+    import {selectUploadable} from '#lib/components/input/imageUpload/selectUploadable.ts';
+    import Thumbnails from '#lib/components/input/imageUpload/thumbnails.svelte';
+    import {Button} from '#lib/components/ui/button/index.ts';
+    import type {ObjectImage} from '#lib/interfaces/object.ts';
+    import {MAX_OBJECT_IMAGES} from '#lib/utils/fieldLimits.ts';
 
     interface Props {
         id?: string;

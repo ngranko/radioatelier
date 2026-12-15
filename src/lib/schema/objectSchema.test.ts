@@ -1,7 +1,7 @@
-import {describeValidationFailure} from '$lib/utils/formErrors';
 import {superValidate} from 'sveltekit-superforms';
 import {zod4} from 'sveltekit-superforms/adapters';
 import {describe, expect, it} from 'vitest';
+import {describeValidationFailure} from '#lib/utils/formErrors.ts';
 import {schema} from './objectSchema';
 
 describe('object schema', () => {

@@ -1,5 +1,5 @@
-import type {SearchResultsPage} from '$lib/interfaces/object';
 import {afterEach, describe, expect, it, vi} from 'vitest';
+import type {SearchResultsPage} from '#lib/interfaces/object.ts';
 import {createHarness, createPage, request} from './searchResultsTestHelpers';
 
 afterEach(() => vi.restoreAllMocks());

@@ -1,6 +1,7 @@
-import {forgetSearchedArea} from '$lib/state/searchArea.svelte.ts';
-import {clearSearchPointList} from '$lib/state/searchPointList.svelte.ts';
-import {normalizeLatitude, normalizeLongitude} from '$lib/utils/coordinates.ts';
+import type {ReadonlyURL} from '$app/state';
+import {forgetSearchedArea} from '#lib/state/searchArea.svelte.ts';
+import {clearSearchPointList} from '#lib/state/searchPointList.svelte.ts';
+import {normalizeLatitude, normalizeLongitude} from '#lib/utils/coordinates.ts';
 
 export const searchState = $state({
     query: '',
@@ -27,7 +28,7 @@ export function buildSearchUrl(params: {query: string; lat: string; lng: string}
     return qs ? `/?${qs}` : '/';
 }
 
-export function applyUrlToSearchState(url: URL): boolean {
+export function applyUrlToSearchState(url: ReadonlyURL): boolean {
     const q = url.searchParams.get('q')?.trim() ?? '';
     const lat = normalizeLatitude(url.searchParams.get('lat'));
     const lng = normalizeLongitude(url.searchParams.get('lng'));
