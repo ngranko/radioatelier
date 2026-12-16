@@ -1,11 +1,39 @@
-# To get started with Dependabot version updates, you'll need to specify which
-# package ecosystems to update and where the package manifests are located.
-# Please see the documentation for all configuration options:
-# https://docs.github.com/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
-
 version: 2
 updates:
-    - package-ecosystem: 'bun' # See documentation for possible values
-      directory: '/' # Location of package manifests
+    - package-ecosystem: 'bun'
+      directory: '/'
       schedule:
           interval: 'weekly'
+      ignore:
+          # Node's types track the runtime major pinned in engines and the Dockerfile
+          - dependency-name: '@types/node'
+            update-types: ['version-update:semver-major']
+      # A dependency goes to the first group it matches, so the lockstep families come
+      # before the catch-all. Bumping one of their packages alone breaks the build, as
+      # @deck.gl/layers 9.4.2 against @deck.gl/core 9.4.0 did with the map shaders.
+      groups:
+          deck-gl:
+              patterns: ['@deck.gl/*', '@luma.gl/*', '@loaders.gl/*', '@math.gl/*']
+          tailwind:
+              patterns: ['tailwindcss', '@tailwindcss/*']
+          oxc:
+              patterns: ['oxlint', 'oxlint-tsgolint', 'oxfmt']
+          minor-and-patch:
+              patterns: ['*']
+              update-types: ['minor', 'patch']
+
+    - package-ecosystem: 'github-actions'
+      directory: '/'
+      schedule:
+          interval: 'weekly'
+      groups:
+          actions:
+              patterns: ['*']
+
+    - package-ecosystem: 'docker'
+      directory: '/docker/app'
+      schedule:
+          interval: 'weekly'
+      ignore:
+          - dependency-name: 'node'
+            update-types: ['version-update:semver-major']
