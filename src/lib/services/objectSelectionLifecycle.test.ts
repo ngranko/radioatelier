@@ -1,14 +1,14 @@
 import {goto} from '$app/navigation';
-import type {Id} from '$convex/_generated/dataModel';
+import type {ConvexClient} from 'convex/browser';
+import {beforeEach, describe, expect, it, vi} from 'vitest';
+import type {Id} from '#convex/_generated/dataModel.js';
 import {
     enterEditMode,
     objectDetailsOverlay,
     showObjectDetailsOverlay,
-} from '$lib/state/objectDetailsOverlay.svelte';
-import {replaceSearchPointList, searchPointList} from '$lib/state/searchPointList.svelte';
-import {setSharedMarkerObject, sharedMarker} from '$lib/state/sharedMarker.svelte';
-import type {ConvexClient} from 'convex/browser';
-import {beforeEach, describe, expect, it, vi} from 'vitest';
+} from '#lib/state/objectDetailsOverlay.svelte.ts';
+import {replaceSearchPointList, searchPointList} from '#lib/state/searchPointList.svelte.ts';
+import {setSharedMarkerObject, sharedMarker} from '#lib/state/sharedMarker.svelte.ts';
 import {closeDeletedObject, selectObject} from './objectSelection';
 import {createSearchItem, holdSelection, resetSelection} from './objectSelectionTestHelpers';
 
@@ -33,7 +33,7 @@ describe('Object selection lifetime', () => {
         expect(objectDetailsOverlay.isOpen).toBe(false);
         expect(sharedMarker.object).toBeUndefined();
         expect(Object.keys(searchPointList)).toEqual([]);
-        expect(goto).toHaveBeenCalledWith('/', {replaceState: true});
+        expect(goto).toHaveBeenCalledWith('/', {replace: true});
     });
 
     it('keeps details open when a failed query belongs to an Object that still exists', async () => {

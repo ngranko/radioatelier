@@ -3,7 +3,7 @@ import {
     type OutputImageType,
     type OutputPolicy,
     type ResizeImageOptions,
-} from '$lib/utils/image/resizer/types';
+} from '#lib/utils/image/resizer/types.ts';
 
 const SUPPORTED_TYPES: ReadonlySet<string> = new Set(['image/jpeg', 'image/png', 'image/webp']);
 

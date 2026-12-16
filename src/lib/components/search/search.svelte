@@ -1,25 +1,25 @@
 <script lang="ts">
-    import {replaceState} from '$app/navigation';
+    import {goto} from '$app/navigation';
     import {page} from '$app/state';
-    import SearchAreaButton from '$lib/components/search/searchAreaButton.svelte';
-    import SearchBar from '$lib/components/search/searchBar.svelte';
-    import SearchPreview from '$lib/components/search/searchPreview.svelte';
-    import SearchResults from '$lib/components/search/searchResults.svelte';
-    import {createSearchResults} from '$lib/services/search/searchResults.svelte';
+    import {useConvexClient} from 'convex-svelte';
+    import {onMount, untrack} from 'svelte';
+    import SearchAreaButton from '#lib/components/search/searchAreaButton.svelte';
+    import SearchBar from '#lib/components/search/searchBar.svelte';
+    import SearchPreview from '#lib/components/search/searchPreview.svelte';
+    import SearchResults from '#lib/components/search/searchResults.svelte';
+    import {createSearchResults} from '#lib/services/search/searchResults.svelte.ts';
     import {
         createSearchSources,
         searchResultsMap,
-    } from '$lib/services/search/searchResultsAdapters';
-    import {mapState} from '$lib/state/map.svelte';
-    import {objectDetailsOverlay} from '$lib/state/objectDetailsOverlay.svelte';
-    import {searchState, applyUrlToSearchState, buildSearchUrl} from '$lib/state/search.svelte';
+    } from '#lib/services/search/searchResultsAdapters.ts';
+    import {mapState} from '#lib/state/map.svelte.ts';
+    import {objectDetailsOverlay} from '#lib/state/objectDetailsOverlay.svelte.ts';
+    import {searchState, applyUrlToSearchState, buildSearchUrl} from '#lib/state/search.svelte.ts';
     import {
         followMapViewport,
         searchArea,
         shouldOfferAreaSearch,
-    } from '$lib/state/searchArea.svelte.ts';
-    import {useConvexClient} from 'convex-svelte';
-    import {onMount, untrack} from 'svelte';
+    } from '#lib/state/searchArea.svelte.ts';
 
     const client = useConvexClient();
     const areResultsShown = $derived(Boolean(searchState.query && searchState.isResultsShown));
@@ -103,10 +103,10 @@
                     lat: searchState.lat,
                     lng: searchState.lng,
                 });
-                replaceState(url, {});
+                goto(url, {shallow: true, replace: true});
             }
         } else if (!searchState.query && page.url.pathname === '/' && page.url.search) {
-            replaceState('/', {});
+            goto('/', {shallow: true, replace: true});
         }
     });
 </script>

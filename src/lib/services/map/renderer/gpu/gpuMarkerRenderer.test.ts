@@ -1,7 +1,7 @@
-import type {Marker} from '$lib/services/map/marker';
-import {markerLifecycle} from '$lib/services/map/markerLifecycle';
-import type {DeckOverlayHost} from '$lib/services/map/providers/google/deckOverlayHost';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
+import type {Marker} from '#lib/services/map/marker.ts';
+import {markerLifecycle} from '#lib/services/map/markerLifecycle.ts';
+import type {DeckOverlayHost} from '#lib/services/map/providers/google/deckOverlayHost.ts';
 import {GpuMarkerRenderer} from './gpuMarkerRenderer';
 import {SPRITE_POP_OUT_MS} from './spritePopExtension';
 

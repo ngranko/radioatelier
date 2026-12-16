@@ -1,22 +1,22 @@
 <script lang="ts">
     import {goto} from '$app/navigation';
-    import DialogHeading from '$lib/components/dialogHeading.svelte';
-    import {Root as DialogRoot, Content} from '$lib/components/ui/dialog';
-    import CloseConfirmation from '$lib/components/userMenu/import/closeConfirmation.svelte';
-    import Error from '$lib/components/userMenu/import/error.svelte';
-    import PreviewImport from '$lib/components/userMenu/import/preview.svelte';
-    import Progress from '$lib/components/userMenu/import/progress.svelte';
-    import Success from '$lib/components/userMenu/import/success.svelte';
-    import UploadFile from '$lib/components/userMenu/import/uploadFile.svelte';
+    import FileInputIcon from '@lucide/svelte/icons/file-input';
+    import DialogHeading from '#lib/components/dialogHeading.svelte';
+    import {Root as DialogRoot, Content} from '#lib/components/ui/dialog/index.ts';
+    import CloseConfirmation from '#lib/components/userMenu/import/closeConfirmation.svelte';
+    import Error from '#lib/components/userMenu/import/error.svelte';
+    import PreviewImport from '#lib/components/userMenu/import/preview.svelte';
+    import Progress from '#lib/components/userMenu/import/progress.svelte';
+    import Success from '#lib/components/userMenu/import/success.svelte';
+    import UploadFile from '#lib/components/userMenu/import/uploadFile.svelte';
     import {
         ImportStepSuccess,
         ImportStepError,
         ImportStepPreview,
         ImportStepProgress,
         ImportStepUpload,
-    } from '$lib/interfaces/import.ts';
-    import {importState, resetImportState} from '$lib/state/import.svelte.ts';
-    import FileInputIcon from '@lucide/svelte/icons/file-input';
+    } from '#lib/interfaces/import.ts';
+    import {importState, resetImportState} from '#lib/state/import.svelte.ts';
 
     interface Props {
         isOpen: boolean;

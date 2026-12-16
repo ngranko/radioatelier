@@ -1,5 +1,5 @@
-import type {LatLngLiteral} from '$lib/interfaces/map';
 import {toast} from 'svelte-sonner';
+import type {LatLngLiteral} from '#lib/interfaces/map.ts';
 
 interface RepositionRequest {
     position: LatLngLiteral;

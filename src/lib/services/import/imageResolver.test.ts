@@ -1,9 +1,9 @@
-import type {Id} from '$convex/_generated/dataModel';
 import type {ConvexClient} from 'convex/browser';
 import {afterEach, describe, expect, it, vi} from 'vitest';
+import type {Id} from '#convex/_generated/dataModel.js';
 import {resolveImportImage} from './imageResolver';
 
-vi.mock('$lib/utils/imageResizer', () => ({resizeImage: async (image: File) => image}));
+vi.mock('#lib/utils/imageResizer.ts', () => ({resizeImage: async (image: File) => image}));
 
 const imageId = 'image-1' as Id<'images'>;
 const uploadUrl = 'https://storage.test/upload';

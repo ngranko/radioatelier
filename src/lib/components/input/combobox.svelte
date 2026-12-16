@@ -1,18 +1,18 @@
 <script lang="ts">
-    import ComboboxTrigger from '$lib/components/input/combobox/comboboxTrigger.svelte';
+    import CheckIcon from '@lucide/svelte/icons/check';
+    import PlusIcon from '@lucide/svelte/icons/plus';
+    import XIcon from '@lucide/svelte/icons/x';
+    import {tick} from 'svelte';
+    import ComboboxTrigger from '#lib/components/input/combobox/comboboxTrigger.svelte';
     import {
         Command,
         CommandInput,
         CommandList,
         CommandItem,
         CommandEmpty,
-    } from '$lib/components/ui/command';
-    import {Popover, PopoverContent} from '$lib/components/ui/popover';
-    import type {Option} from '$lib/interfaces/option';
-    import CheckIcon from '@lucide/svelte/icons/check';
-    import PlusIcon from '@lucide/svelte/icons/plus';
-    import XIcon from '@lucide/svelte/icons/x';
-    import {tick} from 'svelte';
+    } from '#lib/components/ui/command/index.ts';
+    import {Popover, PopoverContent} from '#lib/components/ui/popover/index.ts';
+    import type {Option} from '#lib/interfaces/option.ts';
     type ComboboxValue = string | string[] | null | undefined;
 
     interface Props {

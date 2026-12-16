@@ -1,9 +1,9 @@
 <script lang="ts">
-    import {api} from '$convex/_generated/api';
-    import type {Id} from '$convex/_generated/dataModel';
-    import {Button} from '$lib/components/ui/button';
     import {useConvexClient} from 'convex-svelte';
     import {toast} from 'svelte-sonner';
+    import {api} from '#convex/_generated/api.js';
+    import type {Id} from '#convex/_generated/dataModel.js';
+    import {Button} from '#lib/components/ui/button/index.ts';
     import {dismissCapture, fillCaptureByHand} from './captureActions';
     import {describeCaptureFailure, formatSentTime} from './captureFailures';
     import FailedCaptureRow from './failedCaptureRow.svelte';

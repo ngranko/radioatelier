@@ -4,7 +4,7 @@ import {
     hasBytes,
     locateExifBlock,
     readFirstIfdOffset,
-} from '$lib/utils/image/exif';
+} from '#lib/utils/image/exif.ts';
 
 const GPS_IFD_POINTER_TAG = 0x8825;
 const GPS_LATITUDE_REF_TAG = 0x0001;

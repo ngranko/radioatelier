@@ -3,7 +3,7 @@ import {
     EXIF_ORIENTATION,
     type ResizeImageOptions,
     type ResizePlan,
-} from '$lib/utils/image/resizer/types';
+} from '#lib/utils/image/resizer/types.ts';
 
 type BuildResizePlanInput = {
     sourceWidth: number;

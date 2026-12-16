@@ -1,5 +1,5 @@
-import type {SearchItem, SearchPageSource, SearchResultsPage} from '$lib/interfaces/object';
 import {vi} from 'vitest';
+import type {SearchItem, SearchPageSource, SearchResultsPage} from '#lib/interfaces/object.ts';
 import {createSearchResults} from './searchResults.svelte';
 
 export const request = {query: 'mosaic', latitude: 55.75, longitude: 37.61};

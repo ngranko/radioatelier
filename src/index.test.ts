@@ -1,6 +1,6 @@
-import {readExifOrientation} from '$lib/utils/image/exif';
-import {createImageResizer} from '$lib/utils/imageResizer';
 import {describe, expect, it, vi} from 'vitest';
+import {readExifOrientation} from '#lib/utils/image/exif.ts';
+import {createImageResizer} from '#lib/utils/imageResizer.ts';
 
 describe('createImageResizer', () => {
     it('applies EXIF orientation to raw portrait uploads once', async () => {

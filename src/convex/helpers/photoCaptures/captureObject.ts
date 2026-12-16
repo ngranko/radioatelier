@@ -1,7 +1,6 @@
 import {internal} from '../../_generated/api';
 import type {Doc} from '../../_generated/dataModel';
 import type {MutationCtx} from '../../_generated/server';
-import {updateIsVisited} from '../objectHelpers';
 import {replaceObjectImages} from '../objectImages';
 import {createObjectRecords} from '../objectWriter';
 import type {PhotoAnalysis} from './analysisPrompt';
@@ -28,7 +27,6 @@ export async function createCapturedObject(
         country: capture.country,
     });
     await replaceObjectImages(ctx, objectId, ownerId, [capture.imageId]);
-    await updateIsVisited(ctx, objectId, ownerId, true);
 
     const owner = await ctx.db.get('users', ownerId);
     if (owner?.notionSyncEnabled) {

@@ -1,7 +1,7 @@
 <script lang="ts" module>
-    import {cn, type WithElementRef} from '$lib/utils.js';
     import type {HTMLAnchorAttributes, HTMLButtonAttributes} from 'svelte/elements';
     import {type VariantProps, tv} from 'tailwind-variants';
+    import {cn, type WithElementRef} from '#lib/utils.js';
 
     const coarseHitArea =
         'relative pointer-coarse:after:absolute pointer-coarse:after:top-1/2 pointer-coarse:after:left-1/2 pointer-coarse:after:size-full pointer-coarse:after:min-h-11 pointer-coarse:after:min-w-11 pointer-coarse:after:-translate-1/2';
@@ -53,7 +53,7 @@
 </script>
 
 <script lang="ts">
-    import Spinner from '$lib/components/spinner.svelte';
+    import Spinner from '#lib/components/spinner.svelte';
 
     let {
         class: className,

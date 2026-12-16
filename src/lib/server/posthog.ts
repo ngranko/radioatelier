@@ -1,4 +1,4 @@
-import {PUBLIC_POSTHOG_HOST, PUBLIC_POSTHOG_PROJECT_TOKEN} from '$env/static/public';
+import {PUBLIC_POSTHOG_HOST, PUBLIC_POSTHOG_PROJECT_TOKEN} from '$app/env/public';
 import {PostHog} from 'posthog-node';
 
 let posthogClient: PostHog | null = null;

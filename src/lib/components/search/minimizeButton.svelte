@@ -1,8 +1,8 @@
 <script lang="ts">
-    import {Button} from '$lib/components/ui/button';
-    import {searchState} from '$lib/state/search.svelte';
     import ChevronsDownIcon from '@lucide/svelte/icons/chevrons-down';
     import ChevronsUpIcon from '@lucide/svelte/icons/chevrons-up';
+    import {Button} from '#lib/components/ui/button/index.ts';
+    import {searchState} from '#lib/state/search.svelte.ts';
 
     function handleMinimizeClick() {
         searchState.isResultsMinimized = !searchState.isResultsMinimized;

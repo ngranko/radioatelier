@@ -1,9 +1,9 @@
 <script lang="ts">
     import {page} from '$app/state';
-    import LogoMark from '$lib/components/branding/logoMark.svelte';
-    import {Button} from '$lib/components/ui/button';
     import MapIcon from '@lucide/svelte/icons/map';
     import RotateCwIcon from '@lucide/svelte/icons/rotate-cw';
+    import LogoMark from '#lib/components/branding/logoMark.svelte';
+    import {Button} from '#lib/components/ui/button/index.ts';
     import Background from './login/background.svelte';
 
     const isNotFound = $derived(page.status === 404);

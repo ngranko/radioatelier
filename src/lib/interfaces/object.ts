@@ -1,7 +1,7 @@
-import type {Id} from '$convex/_generated/dataModel';
-import type {Category} from '$lib/interfaces/category';
-import type {PrivateTag} from '$lib/interfaces/privateTag';
-import type {Tag} from '$lib/interfaces/tag';
+import type {Id} from '#convex/_generated/dataModel.js';
+import type {Category} from '#lib/interfaces/category.ts';
+import type {PrivateTag} from '#lib/interfaces/privateTag.ts';
+import type {Tag} from '#lib/interfaces/tag.ts';
 
 interface TaxonomlessObject {
     name: string;

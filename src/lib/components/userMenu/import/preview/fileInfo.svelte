@@ -1,13 +1,13 @@
 <script lang="ts">
-    import {Button} from '$lib/components/ui/button';
-    import {Checkbox} from '$lib/components/ui/checkbox';
-    import {Label} from '$lib/components/ui/label';
-    import {Root as SelectRoot, Trigger, Content, Item} from '$lib/components/ui/select';
-    import {parseCsv} from '$lib/services/import/csv';
-    import {importState, resetImportState} from '$lib/state/import.svelte.ts';
     import FileSpreadsheetIcon from '@lucide/svelte/icons/file-spreadsheet';
     import TrashIcon from '@lucide/svelte/icons/trash-2';
     import {toast} from 'svelte-sonner';
+    import {Button} from '#lib/components/ui/button/index.ts';
+    import {Checkbox} from '#lib/components/ui/checkbox/index.ts';
+    import {Label} from '#lib/components/ui/label/index.ts';
+    import {Root as SelectRoot, Trigger, Content, Item} from '#lib/components/ui/select/index.ts';
+    import {parseCsv} from '#lib/services/import/csv.ts';
+    import {importState, resetImportState} from '#lib/state/import.svelte.ts';
 
     function getSeparator() {
         return importState.separator;

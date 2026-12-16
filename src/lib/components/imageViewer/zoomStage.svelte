@@ -1,5 +1,5 @@
 <script lang="ts">
-    import {ZoomGestures, type DragHandlers} from '$lib/components/imageViewer/zoomGestures';
+    import {ZoomGestures, type DragHandlers} from '#lib/components/imageViewer/zoomGestures.ts';
     import {
         FIT_VIEW,
         clampView,
@@ -9,10 +9,10 @@
         type Frame,
         type Point,
         type View,
-    } from '$lib/components/imageViewer/zoomPan';
-    import ZoomToolbar from '$lib/components/imageViewer/zoomToolbar.svelte';
-    import Spinner from '$lib/components/spinner.svelte';
-    import {cn} from '$lib/utils.ts';
+    } from '#lib/components/imageViewer/zoomPan.ts';
+    import ZoomToolbar from '#lib/components/imageViewer/zoomToolbar.svelte';
+    import Spinner from '#lib/components/spinner.svelte';
+    import {cn} from '#lib/utils.ts';
 
     interface Props {
         url: string;

@@ -1,29 +1,29 @@
 import {goto} from '$app/navigation';
 import {page} from '$app/state';
-import {api} from '$convex/_generated/api';
-import type {Id} from '$convex/_generated/dataModel';
-import type {MapPlaceable, SearchItem} from '$lib/interfaces/object';
-import {setCreateDraftPosition} from '$lib/state/createDraft.svelte';
-import {mapState} from '$lib/state/map.svelte';
-import {closeMarkerFilter} from '$lib/state/markerFilter.svelte';
+import type {ConvexClient} from 'convex/browser';
+import posthog from 'posthog-js';
+import {api} from '#convex/_generated/api.js';
+import type {Id} from '#convex/_generated/dataModel.js';
+import type {MapPlaceable, SearchItem} from '#lib/interfaces/object.ts';
+import {setCreateDraftPosition} from '#lib/state/createDraft.svelte.ts';
+import {mapState} from '#lib/state/map.svelte.ts';
+import {closeMarkerFilter} from '#lib/state/markerFilter.svelte.ts';
 import {
     closeDetailsOverlay,
     objectDetailsOverlay,
     showLoadingDetailsOverlay,
     showLoadingPointOverlay,
     showObjectDetailsOverlay,
-} from '$lib/state/objectDetailsOverlay.svelte';
-import {getActiveSearchUrl} from '$lib/state/search.svelte';
+} from '#lib/state/objectDetailsOverlay.svelte.ts';
+import {getActiveSearchUrl} from '#lib/state/search.svelte.ts';
 import {
     clearSelectedSearchPoint,
     removeSearchPoint,
     selectSearchPoint,
-} from '$lib/state/searchPointList.svelte';
-import {clearSharedMarker, sharedMarker} from '$lib/state/sharedMarker.svelte';
-import {requestDetailsSwitch} from '$lib/utils/detailsExit';
-import {buildPointUrl} from '$lib/utils/pointRoute';
-import type {ConvexClient} from 'convex/browser';
-import posthog from 'posthog-js';
+} from '#lib/state/searchPointList.svelte.ts';
+import {clearSharedMarker, sharedMarker} from '#lib/state/sharedMarker.svelte.ts';
+import {requestDetailsSwitch} from '#lib/utils/detailsExit.ts';
+import {buildPointUrl} from '#lib/utils/pointRoute.ts';
 import {setFocusedTarget} from './map/markerFocus';
 import {stopPointingAtAllMarkers} from './map/markerHover';
 
@@ -99,7 +99,7 @@ export async function closeDeletedObject(id: Id<'objects'>, client: Pick<ConvexC
         clearSharedMarker();
     }
     closeObjectSelection();
-    await goto(getActiveSearchUrl(), {replaceState: true});
+    await goto(getActiveSearchUrl(), {replace: true});
 }
 
 function isSelected(id: string) {

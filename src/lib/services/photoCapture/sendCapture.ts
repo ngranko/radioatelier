@@ -1,6 +1,6 @@
-import {api} from '$convex/_generated/api';
-import {uploadImage} from '$lib/services/imageUpload';
 import type {ConvexClient} from 'convex/browser';
+import {api} from '#convex/_generated/api.js';
+import {uploadImage} from '#lib/services/imageUpload.ts';
 import type {CaptureDraft} from './unsentCaptures';
 
 type CaptureClient = Pick<ConvexClient, 'mutation' | 'action'>;

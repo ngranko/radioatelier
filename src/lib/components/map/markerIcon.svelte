@@ -1,6 +1,6 @@
 <script lang="ts">
-    import type {MarkerIcon} from '$lib/interfaces/marker';
-    import {cn} from '$lib/utils';
+    import type {MarkerIcon} from '#lib/interfaces/marker.ts';
+    import {cn} from '#lib/utils.ts';
 
     interface Props {
         icon: MarkerIcon;

@@ -1,5 +1,5 @@
 <script lang="ts">
-    import {Skeleton} from '$lib/components/ui/skeleton';
+    import {Skeleton} from '#lib/components/ui/skeleton/index.ts';
 </script>
 
 <div class="flex flex-col gap-2.5 px-3.5 py-2.5">

@@ -3,7 +3,7 @@ import type {
     LatLngLiteral,
     MarkerHandle,
     MarkerHandleOptions,
-} from '$lib/interfaces/map';
+} from '#lib/interfaces/map.ts';
 
 export class GoogleMarkerHandle implements MarkerHandle {
     private marker: google.maps.marker.AdvancedMarkerElement;

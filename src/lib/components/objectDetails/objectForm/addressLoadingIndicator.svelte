@@ -1,6 +1,6 @@
 <script lang="ts">
-    import Spinner from '$lib/components/spinner.svelte';
-    import {cn} from '$lib/utils.ts';
+    import Spinner from '#lib/components/spinner.svelte';
+    import {cn} from '#lib/utils.ts';
 
     interface Props {
         class?: string;

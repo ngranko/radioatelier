@@ -1,6 +1,6 @@
 <script lang="ts">
-    import {Button} from '$lib/components/ui/button';
     import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
+    import {Button} from '#lib/components/ui/button/index.ts';
 
     let {onLoadMoreClick} = $props();
 </script>

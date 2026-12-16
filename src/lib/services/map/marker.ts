@@ -1,5 +1,5 @@
-import type {LatLngLiteral, MarkerHandle} from '$lib/interfaces/map';
-import type {MarkerOptions, MarkerStateUpdate, MarkerStyleUpdate} from '$lib/interfaces/marker';
+import type {LatLngLiteral, MarkerHandle} from '#lib/interfaces/map.ts';
+import type {MarkerOptions, MarkerStateUpdate, MarkerStyleUpdate} from '#lib/interfaces/marker.ts';
 
 export class Marker {
     private handle?: MarkerHandle;

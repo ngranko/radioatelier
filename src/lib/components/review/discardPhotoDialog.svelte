@@ -8,7 +8,7 @@
         Footer,
         Header,
         Title,
-    } from '$lib/components/ui/alert-dialog';
+    } from '#lib/components/ui/alert-dialog/index.ts';
 
     interface Props {
         open: boolean;

@@ -1,7 +1,7 @@
 <script lang="ts">
-    import MapHint from '$lib/components/map/mapHint.svelte';
-    import {resolveCapturePin} from '$lib/state/photoCapture.svelte';
     import MapPinIcon from '@lucide/svelte/icons/map-pin';
+    import MapHint from '#lib/components/map/mapHint.svelte';
+    import {resolveCapturePin} from '#lib/state/photoCapture.svelte.ts';
 </script>
 
 <MapHint

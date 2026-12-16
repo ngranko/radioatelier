@@ -1,8 +1,8 @@
-import type {MapProvider} from '$lib/interfaces/map';
-import type {MarkerIcon, MarkerOptions} from '$lib/interfaces/marker';
-import type {Marker} from '$lib/services/map/marker';
-import type {MarkerRenderer} from '$lib/services/map/renderer/markerRenderer';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
+import type {MapProvider} from '#lib/interfaces/map.ts';
+import type {MarkerIcon, MarkerOptions} from '#lib/interfaces/marker.ts';
+import type {Marker} from '#lib/services/map/marker.ts';
+import type {MarkerRenderer} from '#lib/services/map/renderer/markerRenderer.ts';
 import {MarkerManager} from './markerManager';
 
 const markerOptions: MarkerOptions = {

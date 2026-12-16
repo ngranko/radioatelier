@@ -1,6 +1,6 @@
 <script lang="ts">
-    import {cn} from '$lib/utils.js';
     import LoaderCircleIcon from '@lucide/svelte/icons/loader-circle';
+    import {cn} from '#lib/utils.js';
 
     interface Props {
         class?: string;

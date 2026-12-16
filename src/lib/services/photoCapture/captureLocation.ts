@@ -1,6 +1,6 @@
-import {requestCurrentPosition} from '$lib/services/map/geolocation';
-import {requestCapturePin} from '$lib/state/photoCapture.svelte';
-import {readExifCoordinates} from '$lib/utils/image/exifGps';
+import {requestCurrentPosition} from '#lib/services/map/geolocation.ts';
+import {requestCapturePin} from '#lib/state/photoCapture.svelte.ts';
+import {readExifCoordinates} from '#lib/utils/image/exifGps.ts';
 
 export type CaptureLocationSource = 'exif' | 'device' | 'pin';
 

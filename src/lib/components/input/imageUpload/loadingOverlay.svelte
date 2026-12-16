@@ -1,6 +1,6 @@
 <script lang="ts">
-    import Spinner from '$lib/components/spinner.svelte';
     import {fade, scale} from 'svelte/transition';
+    import Spinner from '#lib/components/spinner.svelte';
 </script>
 
 <div

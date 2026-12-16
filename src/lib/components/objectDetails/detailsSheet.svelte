@@ -1,13 +1,16 @@
 <script lang="ts">
-    import {expandOnSwipeUp} from '$lib/components/objectDetails/expandOnSwipeUp';
+    import type {Snippet} from 'svelte';
+    import {expandOnSwipeUp} from '#lib/components/objectDetails/expandOnSwipeUp.ts';
     import {
         clampSheetHeight,
         getSettledPosition,
         type DragSample,
-    } from '$lib/components/objectDetails/sheetSnap';
-    import {objectDetailsOverlay, setOverlayPosition} from '$lib/state/objectDetailsOverlay.svelte';
-    import {cn} from '$lib/utils.ts';
-    import type {Snippet} from 'svelte';
+    } from '#lib/components/objectDetails/sheetSnap.ts';
+    import {
+        objectDetailsOverlay,
+        setOverlayPosition,
+    } from '#lib/state/objectDetailsOverlay.svelte.ts';
+    import {cn} from '#lib/utils.ts';
 
     interface HeaderState {
         isDragging: boolean;

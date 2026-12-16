@@ -1,14 +1,14 @@
-import {api} from '$convex/_generated/api.js';
-import type {Id} from '$convex/_generated/dataModel';
-import type {LooseObject, ObjectImage, PointPreviewDetails} from '$lib/interfaces/object.ts';
-import {schema, toFormDefaults} from '$lib/schema/objectSchema.ts';
-import {getConvexClient} from '$lib/server/convexClient';
-import {getPostHogClient} from '$lib/server/posthog';
-import {normalizeLatitude, normalizeLongitude} from '$lib/utils/coordinates.ts';
 import {type Actions, error, fail, redirect} from '@sveltejs/kit';
 import type {ConvexHttpClient} from 'convex/browser';
 import {superValidate} from 'sveltekit-superforms';
 import {zod4} from 'sveltekit-superforms/adapters';
+import {api} from '#convex/_generated/api.js';
+import type {Id} from '#convex/_generated/dataModel.js';
+import type {LooseObject, ObjectImage, PointPreviewDetails} from '#lib/interfaces/object.ts';
+import {schema, toFormDefaults} from '#lib/schema/objectSchema.ts';
+import {getConvexClient} from '#lib/server/convexClient.ts';
+import {getPostHogClient} from '#lib/server/posthog.ts';
+import {normalizeLatitude, normalizeLongitude} from '#lib/utils/coordinates.ts';
 
 export const load = async ({url, locals, isDataRequest}) => {
     const {client} = await getConvexClient(locals);

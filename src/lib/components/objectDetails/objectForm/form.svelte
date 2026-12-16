@@ -1,38 +1,6 @@
 <script lang="ts">
     import {goto} from '$app/navigation';
     import {page} from '$app/state';
-    import type {Id} from '$convex/_generated/dataModel';
-    import ImageUpload from '$lib/components/input/imageUpload/index.svelte';
-    import {PEEK_SCROLL_LOCK} from '$lib/components/objectDetails/expandOnSwipeUp';
-    import {animateModeSwitch} from '$lib/components/objectDetails/modeTransition';
-    import AddressLoadingIndicator from '$lib/components/objectDetails/objectForm/addressLoadingIndicator.svelte';
-    import BackButton from '$lib/components/objectDetails/objectForm/backButton.svelte';
-    import DeleteButton from '$lib/components/objectDetails/objectForm/deleteButton.svelte';
-    import FlagToggle from '$lib/components/objectDetails/objectForm/flagToggle.svelte';
-    import TaxonomyField from '$lib/components/objectDetails/objectForm/taxonomyField.svelte';
-    import {Button} from '$lib/components/ui/button';
-    import {
-        FormField,
-        FormControl,
-        FormLabel,
-        FormFieldErrors,
-    } from '$lib/components/ui/form/index.js';
-    import {Input} from '$lib/components/ui/input';
-    import {Textarea} from '$lib/components/ui/textarea';
-    import type {LooseObject, ObjectImage} from '$lib/interfaces/object';
-    import {schema, toFormDefaults} from '$lib/schema/objectSchema.ts';
-    import {uploadImage} from '$lib/services/imageUpload';
-    import {
-        objectDetailsOverlay,
-        returnToPointPreview,
-        returnToViewMode,
-        showLoadingDetailsOverlay,
-    } from '$lib/state/objectDetailsOverlay.svelte';
-    import {getActiveSearchUrl} from '$lib/state/search.svelte';
-    import {removeSearchPoint, removeSearchPointsAt} from '$lib/state/searchPointList.svelte.ts';
-    import {cn} from '$lib/utils';
-    import {describeValidationFailure, getErrorArray} from '$lib/utils/formErrors.ts';
-    import {resizeImage} from '$lib/utils/imageResizer';
     import GhostIcon from '@lucide/svelte/icons/ghost';
     import LockOpenIcon from '@lucide/svelte/icons/lock-open';
     import PencilIcon from '@lucide/svelte/icons/pencil';
@@ -42,6 +10,38 @@
     import {toast} from 'svelte-sonner';
     import {superForm, defaults} from 'sveltekit-superforms';
     import {zod4Client} from 'sveltekit-superforms/adapters';
+    import type {Id} from '#convex/_generated/dataModel.js';
+    import ImageUpload from '#lib/components/input/imageUpload/index.svelte';
+    import {PEEK_SCROLL_LOCK} from '#lib/components/objectDetails/expandOnSwipeUp.ts';
+    import {animateModeSwitch} from '#lib/components/objectDetails/modeTransition.ts';
+    import AddressLoadingIndicator from '#lib/components/objectDetails/objectForm/addressLoadingIndicator.svelte';
+    import BackButton from '#lib/components/objectDetails/objectForm/backButton.svelte';
+    import DeleteButton from '#lib/components/objectDetails/objectForm/deleteButton.svelte';
+    import FlagToggle from '#lib/components/objectDetails/objectForm/flagToggle.svelte';
+    import TaxonomyField from '#lib/components/objectDetails/objectForm/taxonomyField.svelte';
+    import {Button} from '#lib/components/ui/button/index.ts';
+    import {
+        FormField,
+        FormControl,
+        FormLabel,
+        FormFieldErrors,
+    } from '#lib/components/ui/form/index.js';
+    import {Input} from '#lib/components/ui/input/index.ts';
+    import {Textarea} from '#lib/components/ui/textarea/index.ts';
+    import type {LooseObject, ObjectImage} from '#lib/interfaces/object.ts';
+    import {schema, toFormDefaults} from '#lib/schema/objectSchema.ts';
+    import {uploadImage} from '#lib/services/imageUpload.ts';
+    import {
+        objectDetailsOverlay,
+        returnToPointPreview,
+        returnToViewMode,
+        showLoadingDetailsOverlay,
+    } from '#lib/state/objectDetailsOverlay.svelte.ts';
+    import {getActiveSearchUrl} from '#lib/state/search.svelte.ts';
+    import {removeSearchPoint, removeSearchPointsAt} from '#lib/state/searchPointList.svelte.ts';
+    import {cn} from '#lib/utils.ts';
+    import {describeValidationFailure, getErrorArray} from '#lib/utils/formErrors.ts';
+    import {resizeImage} from '#lib/utils/imageResizer.ts';
 
     interface Props {
         initialValues: Partial<LooseObject>;

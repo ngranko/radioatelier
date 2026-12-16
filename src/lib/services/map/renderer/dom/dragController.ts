@@ -1,6 +1,6 @@
-import type {LatLngLiteral, MapProvider} from '$lib/interfaces/map';
-import type {Marker} from '$lib/services/map/marker';
-import {MarkerHold} from '$lib/services/map/renderer/markerHold';
+import type {LatLngLiteral, MapProvider} from '#lib/interfaces/map.ts';
+import type {Marker} from '#lib/services/map/marker.ts';
+import {MarkerHold} from '#lib/services/map/renderer/markerHold.ts';
 
 export class DragController {
     private skipClick = false;

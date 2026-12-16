@@ -1,11 +1,6 @@
 <script lang="ts">
     import '../styles/app.css';
-    import {PUBLIC_CONVEX_URL} from '$env/static/public';
-    import ConvexClerkAuth from '$lib/components/convexClerkAuth.svelte';
-    import DocumentHead from '$lib/components/documentHead.svelte';
-    import Spinner from '$lib/components/spinner.svelte';
-    import {Toaster} from '$lib/components/ui/sonner';
-    import {initTheme, themeState} from '$lib/state/theme.svelte';
+    import {PUBLIC_CONVEX_URL} from '$app/env/public';
     import CheckCircleIcon from '@lucide/svelte/icons/check-circle';
     import CircleXMarkIcon from '@lucide/svelte/icons/circle-x';
     import InfoIcon from '@lucide/svelte/icons/info';
@@ -14,6 +9,11 @@
     import type {Snippet} from 'svelte';
     import {onMount} from 'svelte';
     import {ClerkProvider} from 'svelte-clerk';
+    import ConvexClerkAuth from '#lib/components/convexClerkAuth.svelte';
+    import DocumentHead from '#lib/components/documentHead.svelte';
+    import Spinner from '#lib/components/spinner.svelte';
+    import {Toaster} from '#lib/components/ui/sonner/index.ts';
+    import {initTheme, themeState} from '#lib/state/theme.svelte.ts';
 
     setupConvex(PUBLIC_CONVEX_URL);
 

@@ -1,13 +1,13 @@
-import type {MapProvider} from '$lib/interfaces/map';
-import {mapState} from '$lib/state/map.svelte';
-import {
-    closeDetailsOverlay,
-    showLoadingDetailsOverlay,
-} from '$lib/state/objectDetailsOverlay.svelte';
-import {searchArea} from '$lib/state/searchArea.svelte';
 import type {ConvexClient} from 'convex/browser';
 import {getFunctionName} from 'convex/server';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
+import type {MapProvider} from '#lib/interfaces/map.ts';
+import {mapState} from '#lib/state/map.svelte.ts';
+import {
+    closeDetailsOverlay,
+    showLoadingDetailsOverlay,
+} from '#lib/state/objectDetailsOverlay.svelte.ts';
+import {searchArea} from '#lib/state/searchArea.svelte.ts';
 import {createSearchResults} from './searchResults.svelte';
 import {createSearchSources, searchResultsMap} from './searchResultsAdapters';
 import {createHarness, createPage, request} from './searchResultsTestHelpers';

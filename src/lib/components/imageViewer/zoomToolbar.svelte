@@ -1,7 +1,7 @@
 <script lang="ts">
-    import {Button} from '$lib/components/ui/button';
     import MinusIcon from '@lucide/svelte/icons/minus';
     import PlusIcon from '@lucide/svelte/icons/plus';
+    import {Button} from '#lib/components/ui/button/index.ts';
 
     interface Props {
         scale: number;

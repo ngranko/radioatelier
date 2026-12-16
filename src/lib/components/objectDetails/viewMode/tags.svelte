@@ -1,7 +1,7 @@
 <script lang="ts">
-    import TagChip from '$lib/components/tagChip.svelte';
-    import type {PrivateTag} from '$lib/interfaces/privateTag.ts';
-    import type {Tag} from '$lib/interfaces/tag.js';
+    import TagChip from '#lib/components/tagChip.svelte';
+    import type {PrivateTag} from '#lib/interfaces/privateTag.ts';
+    import type {Tag} from '#lib/interfaces/tag.js';
 
     interface Props {
         tags: Tag[];

@@ -1,14 +1,4 @@
 <script lang="ts">
-    import type {Id} from '$convex/_generated/dataModel';
-    import {Button} from '$lib/components/ui/button';
-    import {
-        Root as DialogRoot,
-        Content,
-        DialogTitle,
-        DialogTrigger,
-    } from '$lib/components/ui/dialog';
-    import {DialogClose} from '$lib/components/ui/dialog/index.js';
-    import {uploadImagePreview} from '$lib/services/imageUpload';
     import MinusIcon from '@lucide/svelte/icons/minus';
     import MoveIcon from '@lucide/svelte/icons/move';
     import PlusIcon from '@lucide/svelte/icons/plus';
@@ -16,6 +6,16 @@
     import {useConvexClient} from 'convex-svelte';
     import Cropper from 'svelte-easy-crop';
     import {toast} from 'svelte-sonner';
+    import type {Id} from '#convex/_generated/dataModel.js';
+    import {Button} from '#lib/components/ui/button/index.ts';
+    import {DialogClose} from '#lib/components/ui/dialog/index.js';
+    import {
+        Root as DialogRoot,
+        Content,
+        DialogTitle,
+        DialogTrigger,
+    } from '#lib/components/ui/dialog/index.ts';
+    import {uploadImagePreview} from '#lib/services/imageUpload.ts';
 
     type CropArea = {
         x: number;

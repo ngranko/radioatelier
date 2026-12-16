@@ -1,8 +1,8 @@
 <script lang="ts">
-    import {Button} from '$lib/components/ui/button';
     import CircleAlertIcon from '@lucide/svelte/icons/circle-alert';
     import XIcon from '@lucide/svelte/icons/x';
     import type {Snippet} from 'svelte';
+    import {Button} from '#lib/components/ui/button/index.ts';
     import DiscardPhotoDialog from './discardPhotoDialog.svelte';
     import ReviewThumbnail from './reviewThumbnail.svelte';
 

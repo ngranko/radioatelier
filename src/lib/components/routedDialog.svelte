@@ -1,8 +1,8 @@
 <script lang="ts">
     import {goto} from '$app/navigation';
-    import CloseConfirmDialog from '$lib/components/objectDetails/closeConfirmDialog.svelte';
-    import {Root as DialogRoot} from '$lib/components/ui/dialog';
     import type {Snippet} from 'svelte';
+    import CloseConfirmDialog from '#lib/components/objectDetails/closeConfirmDialog.svelte';
+    import {Root as DialogRoot} from '#lib/components/ui/dialog/index.ts';
 
     const DIALOG_ANIMATION_DURATION = 200;
 

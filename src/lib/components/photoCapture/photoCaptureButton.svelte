@@ -1,11 +1,11 @@
 <script lang="ts">
-    import Spinner from '$lib/components/spinner.svelte';
-    import {submitPhotoCapture} from '$lib/services/photoCapture/submitCapture';
-    import {photoCaptureState, resolveCapturePin} from '$lib/state/photoCapture.svelte';
     import CameraIcon from '@lucide/svelte/icons/camera';
     import PlusIcon from '@lucide/svelte/icons/plus';
     import {useConvexClient} from 'convex-svelte';
     import {onMount} from 'svelte';
+    import Spinner from '#lib/components/spinner.svelte';
+    import {submitPhotoCapture} from '#lib/services/photoCapture/submitCapture.ts';
+    import {photoCaptureState, resolveCapturePin} from '#lib/state/photoCapture.svelte.ts';
 
     const client = useConvexClient();
     let input: HTMLInputElement | undefined = $state();

@@ -1,8 +1,8 @@
 <script lang="ts">
-    import type {Id} from '$convex/_generated/dataModel';
-    import {markerIconMap} from '$lib/services/map/markerStyling';
-    import {categoriesState} from '$lib/state/categories.svelte';
-    import {cn} from '$lib/utils.ts';
+    import type {Id} from '#convex/_generated/dataModel.js';
+    import {markerIconMap} from '#lib/services/map/markerStyling.ts';
+    import {categoriesState} from '#lib/state/categories.svelte.ts';
+    import {cn} from '#lib/utils.ts';
 
     interface Props {
         name: string;

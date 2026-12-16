@@ -1,7 +1,7 @@
-import type {Marker} from '$lib/services/map/marker';
-import {markerSpriteFor, type MarkerSprite} from '$lib/services/map/renderer/gpu/markerSprites';
-import {SPRITE_POP_OUT_MS} from '$lib/services/map/renderer/gpu/spritePopExtension';
-import {readPopNow} from '$lib/services/map/renderer/gpu/spritePopTimes';
+import type {Marker} from '#lib/services/map/marker.ts';
+import {markerSpriteFor, type MarkerSprite} from '#lib/services/map/renderer/gpu/markerSprites.ts';
+import {SPRITE_POP_OUT_MS} from '#lib/services/map/renderer/gpu/spritePopExtension.ts';
+import {readPopNow} from '#lib/services/map/renderer/gpu/spritePopTimes.ts';
 
 export interface SpriteExit {
     position: [number, number];

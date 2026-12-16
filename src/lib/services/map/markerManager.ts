@@ -1,16 +1,16 @@
-import type {LatLngLiteral, MapProvider} from '$lib/interfaces/map';
+import type {LatLngLiteral, MapProvider} from '#lib/interfaces/map.ts';
 import type {
     MarkerId,
     MarkerOptions,
     MarkerStateUpdate,
     MarkerStyleUpdate,
-} from '$lib/interfaces/marker';
-import {Marker} from '$lib/services/map/marker';
-import {MarkerRepository} from '$lib/services/map/markerRepository';
-import type {MarkerRenderer} from '$lib/services/map/renderer/markerRenderer';
-import {UpdateScheduler} from '$lib/services/map/updateScheduler';
-import {selectVisibleMarkerIds} from '$lib/services/map/viewportSelection';
-import {VisibilityEngine} from '$lib/services/map/visibilityEngine';
+} from '#lib/interfaces/marker.ts';
+import {Marker} from '#lib/services/map/marker.ts';
+import {MarkerRepository} from '#lib/services/map/markerRepository.ts';
+import type {MarkerRenderer} from '#lib/services/map/renderer/markerRenderer.ts';
+import {UpdateScheduler} from '#lib/services/map/updateScheduler.ts';
+import {selectVisibleMarkerIds} from '#lib/services/map/viewportSelection.ts';
+import {VisibilityEngine} from '#lib/services/map/visibilityEngine.ts';
 
 export interface MarkerManagerOptions {
     frameBudgetMs: number;

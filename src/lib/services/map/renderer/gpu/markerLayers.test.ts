@@ -1,5 +1,5 @@
-import type {Marker} from '$lib/services/map/marker';
 import {describe, expect, it, vi} from 'vitest';
+import type {Marker} from '#lib/services/map/marker.ts';
 import {buildMarkerLayers} from './markerLayers';
 import type {MarkerPoint} from './markerPoints';
 

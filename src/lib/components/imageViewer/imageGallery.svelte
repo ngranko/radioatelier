@@ -1,10 +1,10 @@
 <script lang="ts">
-    import {SwipeTrack} from '$lib/components/imageViewer/swipeTrack.svelte';
-    import ZoomStage from '$lib/components/imageViewer/zoomStage.svelte';
     import ChevronLeftIcon from '@lucide/svelte/icons/chevron-left';
     import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
     import XIcon from '@lucide/svelte/icons/x';
     import {Dialog as DialogPrimitive} from 'bits-ui';
+    import {SwipeTrack} from '#lib/components/imageViewer/swipeTrack.svelte.ts';
+    import ZoomStage from '#lib/components/imageViewer/zoomStage.svelte';
 
     interface Props {
         urls: string[];

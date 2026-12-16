@@ -1,9 +1,9 @@
 <script lang="ts">
-    import {Button} from '$lib/components/ui/button';
-    import {getStreetView} from '$lib/services/map/streetView.svelte';
     import BinocularsIcon from '@lucide/svelte/icons/binoculars';
     import RouteIcon from '@lucide/svelte/icons/route';
     import {toast} from 'svelte-sonner';
+    import {Button} from '#lib/components/ui/button/index.ts';
+    import {getStreetView} from '#lib/services/map/streetView.svelte.ts';
 
     interface Props {
         lat: number;

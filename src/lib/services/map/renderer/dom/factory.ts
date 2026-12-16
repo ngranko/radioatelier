@@ -1,5 +1,5 @@
-import type {MapProvider} from '$lib/interfaces/map';
-import type {Marker} from '$lib/services/map/marker';
+import type {MapProvider} from '#lib/interfaces/map.ts';
+import type {Marker} from '#lib/services/map/marker.ts';
 
 export class Factory {
     public constructor(private provider: MapProvider) {}

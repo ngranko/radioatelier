@@ -1,13 +1,13 @@
 <script lang="ts">
-    import type {LooseObject, PointPreviewDetails, SearchItem} from '$lib/interfaces/object.ts';
-    import {setCreateDraftPosition} from '$lib/state/createDraft.svelte.js';
+    import {onDestroy} from 'svelte';
+    import type {LooseObject, PointPreviewDetails, SearchItem} from '#lib/interfaces/object.ts';
+    import {setCreateDraftPosition} from '#lib/state/createDraft.svelte.js';
     import {
         objectDetailsOverlay,
         showPointCreateOverlay,
         showPointPreviewOverlay,
-    } from '$lib/state/objectDetailsOverlay.svelte.js';
-    import {searchPointList} from '$lib/state/searchPointList.svelte.ts';
-    import {onDestroy} from 'svelte';
+    } from '#lib/state/objectDetailsOverlay.svelte.js';
+    import {searchPointList} from '#lib/state/searchPointList.svelte.ts';
 
     let {data} = $props();
 

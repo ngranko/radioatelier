@@ -1,4 +1,4 @@
-import type {PrivateTag} from '$lib/interfaces/privateTag';
+import type {PrivateTag} from '#lib/interfaces/privateTag.ts';
 
 interface PrivateTagsState {
     privateTags: PrivateTag[];

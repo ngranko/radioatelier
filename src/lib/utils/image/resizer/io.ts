@@ -1,4 +1,4 @@
-import type {DecodedImage, OutputPolicy} from '$lib/utils/image/resizer/types';
+import type {DecodedImage, OutputPolicy} from '#lib/utils/image/resizer/types.ts';
 
 export async function decodeImageFile(file: File): Promise<DecodedImage> {
     if (typeof createImageBitmap === 'function') {

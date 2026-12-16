@@ -1,11 +1,11 @@
 <script lang="ts">
-    import SearchItemCard from '$lib/components/search/searchItemCard.svelte';
-    import type {SearchItem} from '$lib/interfaces/object';
-    import type {Marker} from '$lib/services/map/marker';
-    import {pointAtMarker, stopPointingAtMarker} from '$lib/services/map/markerHover';
-    import {selectSearchResult} from '$lib/services/objectSelection';
-    import {mapState} from '$lib/state/map.svelte.ts';
     import {onDestroy} from 'svelte';
+    import SearchItemCard from '#lib/components/search/searchItemCard.svelte';
+    import type {SearchItem} from '#lib/interfaces/object.ts';
+    import type {Marker} from '#lib/services/map/marker.ts';
+    import {pointAtMarker, stopPointingAtMarker} from '#lib/services/map/markerHover.ts';
+    import {selectSearchResult} from '#lib/services/objectSelection.ts';
+    import {mapState} from '#lib/state/map.svelte.ts';
 
     interface Props {
         id: string;

@@ -1,6 +1,6 @@
 <script lang="ts">
-    import LogoMark from '$lib/components/branding/logoMark.svelte';
-    import {cn} from '$lib/utils.ts';
+    import LogoMark from '#lib/components/branding/logoMark.svelte';
+    import {cn} from '#lib/utils.ts';
 
     interface Props {
         class?: string;

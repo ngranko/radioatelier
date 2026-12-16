@@ -1,10 +1,10 @@
-import MarkerIcon from '$lib/components/map/markerIcon.svelte';
-import type {MarkerIcon as MarkerIconComponent} from '$lib/interfaces/marker';
-import {markerHaloColor} from '$lib/services/colorConverter';
-import type {Marker} from '$lib/services/map/marker';
-import {PENDING_REVIEW_COLOR} from '$lib/services/map/pendingReviewMark';
-import {cn} from '$lib/utils';
 import {mount} from 'svelte';
+import MarkerIcon from '#lib/components/map/markerIcon.svelte';
+import type {MarkerIcon as MarkerIconComponent} from '#lib/interfaces/marker.ts';
+import {markerHaloColor} from '#lib/services/colorConverter.ts';
+import type {Marker} from '#lib/services/map/marker.ts';
+import {PENDING_REVIEW_COLOR} from '#lib/services/map/pendingReviewMark.ts';
+import {cn} from '#lib/utils.ts';
 
 const VISITED_BRIGHT = '#39ff14';
 const ICON_CLASS = 'block size-3.5';

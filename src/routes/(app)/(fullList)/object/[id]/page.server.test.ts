@@ -3,10 +3,10 @@ import {beforeEach, describe, expect, it, vi} from 'vitest';
 import {actions} from './+page.server';
 
 const mocks = vi.hoisted(() => ({mutation: vi.fn(), capture: vi.fn(), token: 'token'}));
-vi.mock('$lib/server/convexClient', () => ({
+vi.mock('#lib/server/convexClient.ts', () => ({
     getConvexClient: async () => ({client: {mutation: mocks.mutation}, token: mocks.token}),
 }));
-vi.mock('$lib/server/posthog', () => ({getPostHogClient: () => ({capture: mocks.capture})}));
+vi.mock('#lib/server/posthog.ts', () => ({getPostHogClient: () => ({capture: mocks.capture})}));
 
 function createEvent() {
     const body = new FormData();

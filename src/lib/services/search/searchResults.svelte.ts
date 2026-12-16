@@ -3,7 +3,7 @@ import type {
     SearchItem,
     SearchPageSource,
     SearchResultsPage,
-} from '$lib/interfaces/object';
+} from '#lib/interfaces/object.ts';
 
 export type SearchSource = 'local' | 'google';
 export type SearchRequest = MapPlaceable & {query: string};

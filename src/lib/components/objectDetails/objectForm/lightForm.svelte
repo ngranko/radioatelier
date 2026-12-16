@@ -1,32 +1,35 @@
 <script lang="ts">
-    import CategoryBadge from '$lib/components/categoryBadge.svelte';
-    import ImageUpload from '$lib/components/input/imageUpload/index.svelte';
-    import {PEEK_SCROLL_LOCK} from '$lib/components/objectDetails/expandOnSwipeUp';
-    import {animateModeSwitch} from '$lib/components/objectDetails/modeTransition';
-    import BackButton from '$lib/components/objectDetails/objectForm/backButton.svelte';
-    import FlagToggle from '$lib/components/objectDetails/objectForm/flagToggle.svelte';
-    import PrivateTagsSelect from '$lib/components/objectDetails/objectForm/privateTagsSelect.svelte';
-    import Flags from '$lib/components/objectDetails/viewMode/flags.svelte';
-    import {Button} from '$lib/components/ui/button';
+    import UserCheckIcon from '@lucide/svelte/icons/user-check';
+    import {onMount, untrack} from 'svelte';
+    import {toast} from 'svelte-sonner';
+    import {superForm, defaults} from 'sveltekit-superforms';
+    import {zod4Client} from 'sveltekit-superforms/adapters';
+    import CategoryBadge from '#lib/components/categoryBadge.svelte';
+    import ImageUpload from '#lib/components/input/imageUpload/index.svelte';
+    import {PEEK_SCROLL_LOCK} from '#lib/components/objectDetails/expandOnSwipeUp.ts';
+    import {animateModeSwitch} from '#lib/components/objectDetails/modeTransition.ts';
+    import BackButton from '#lib/components/objectDetails/objectForm/backButton.svelte';
+    import FlagToggle from '#lib/components/objectDetails/objectForm/flagToggle.svelte';
+    import PrivateTagsSelect from '#lib/components/objectDetails/objectForm/privateTagsSelect.svelte';
+    import Flags from '#lib/components/objectDetails/viewMode/flags.svelte';
+    import {Button} from '#lib/components/ui/button/index.ts';
     import {
         FormControl,
         FormDescription,
         FormField,
         FormFieldErrors,
         FormLabel,
-    } from '$lib/components/ui/form';
-    import {Separator} from '$lib/components/ui/separator';
-    import type {LooseObject} from '$lib/interfaces/object';
-    import {objectPersonalSchema, toPersonalFormDefaults} from '$lib/schema/objectPersonalSchema';
-    import {returnToViewMode} from '$lib/state/objectDetailsOverlay.svelte';
-    import {cn} from '$lib/utils';
-    import {describeValidationFailure, getErrorArray} from '$lib/utils/formErrors';
-    import {hasAnyFlag} from '$lib/utils/objectFlags';
-    import UserCheckIcon from '@lucide/svelte/icons/user-check';
-    import {onMount, untrack} from 'svelte';
-    import {toast} from 'svelte-sonner';
-    import {superForm, defaults} from 'sveltekit-superforms';
-    import {zod4Client} from 'sveltekit-superforms/adapters';
+    } from '#lib/components/ui/form/index.ts';
+    import {Separator} from '#lib/components/ui/separator/index.ts';
+    import type {LooseObject} from '#lib/interfaces/object.ts';
+    import {
+        objectPersonalSchema,
+        toPersonalFormDefaults,
+    } from '#lib/schema/objectPersonalSchema.ts';
+    import {returnToViewMode} from '#lib/state/objectDetailsOverlay.svelte.ts';
+    import {cn} from '#lib/utils.ts';
+    import {describeValidationFailure, getErrorArray} from '#lib/utils/formErrors.ts';
+    import {hasAnyFlag} from '#lib/utils/objectFlags.ts';
 
     interface Props {
         initialValues: Partial<LooseObject>;

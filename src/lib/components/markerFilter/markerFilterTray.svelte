@@ -1,10 +1,10 @@
 <script lang="ts">
-    import type {Id} from '$convex/_generated/dataModel';
-    import CategoryBadge from '$lib/components/categoryBadge.svelte';
-    import TagChip from '$lib/components/tagChip.svelte';
-    import {Badge} from '$lib/components/ui/badge';
-    import {toggleFilterSelection, type TrayItem} from '$lib/state/markerFilter.svelte';
     import XIcon from '@lucide/svelte/icons/x';
+    import type {Id} from '#convex/_generated/dataModel.js';
+    import CategoryBadge from '#lib/components/categoryBadge.svelte';
+    import TagChip from '#lib/components/tagChip.svelte';
+    import {Badge} from '#lib/components/ui/badge/index.ts';
+    import {toggleFilterSelection, type TrayItem} from '#lib/state/markerFilter.svelte.ts';
 
     let {items}: {items: TrayItem[]} = $props();
 </script>

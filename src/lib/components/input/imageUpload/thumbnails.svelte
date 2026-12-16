@@ -1,8 +1,8 @@
 <script lang="ts">
-    import type {ObjectImage} from '$lib/interfaces/object';
-    import {cn} from '$lib/utils.ts';
     import StarIcon from '@lucide/svelte/icons/star';
     import {tick} from 'svelte';
+    import type {ObjectImage} from '#lib/interfaces/object.ts';
+    import {cn} from '#lib/utils.ts';
 
     interface Props {
         images: ObjectImage[];

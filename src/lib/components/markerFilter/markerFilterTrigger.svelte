@@ -1,12 +1,12 @@
 <script lang="ts">
-    import {Button} from '$lib/components/ui/button';
+    import SlidersHorizontalIcon from '@lucide/svelte/icons/sliders-horizontal';
+    import {Button} from '#lib/components/ui/button/index.ts';
     import {
         markerFilterState,
         selectedFilterCount,
         toggleMarkerFilter,
-    } from '$lib/state/markerFilter.svelte';
-    import {cn} from '$lib/utils.js';
-    import SlidersHorizontalIcon from '@lucide/svelte/icons/sliders-horizontal';
+    } from '#lib/state/markerFilter.svelte.ts';
+    import {cn} from '#lib/utils.js';
 
     const count = $derived(selectedFilterCount());
 </script>

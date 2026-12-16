@@ -1,11 +1,14 @@
 <script lang="ts">
-    import StreetViewOverlay from '$lib/components/map/streetViewOverlay.svelte';
-    import {GoogleMapsProvider} from '$lib/services/map/providers/google/provider';
-    import {mapState} from '$lib/state/map.svelte';
-    import {restorePreviousPosition} from '$lib/state/objectDetailsOverlay.svelte';
-    import {cn} from '$lib/utils';
-    import {LAST_ACTION_ESCAPE_PRIORITY, registerEscapeCloseHandler} from '$lib/utils/escapeClose';
     import {onDestroy} from 'svelte';
+    import StreetViewOverlay from '#lib/components/map/streetViewOverlay.svelte';
+    import {GoogleMapsProvider} from '#lib/services/map/providers/google/provider.ts';
+    import {mapState} from '#lib/state/map.svelte.ts';
+    import {restorePreviousPosition} from '#lib/state/objectDetailsOverlay.svelte.ts';
+    import {cn} from '#lib/utils.ts';
+    import {
+        LAST_ACTION_ESCAPE_PRIORITY,
+        registerEscapeCloseHandler,
+    } from '#lib/utils/escapeClose.ts';
 
     let streetViewContainer: HTMLDivElement | undefined = $state();
     let panorama: google.maps.StreetViewPanorama | null = $state(null);

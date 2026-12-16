@@ -1,7 +1,6 @@
-import {getPostHogClient} from '$lib/server/posthog';
-import type {Handle, HandleServerError} from '@sveltejs/kit';
-import {sequence} from '@sveltejs/kit/hooks';
+import {sequence, type CaughtError, type Handle, type HandleServerError} from '@sveltejs/kit/hooks';
 import {withClerkHandler} from 'svelte-clerk/server';
+import {getPostHogClient} from '#lib/server/posthog.ts';
 
 const posthogProxy: Handle = async ({event, resolve}) => {
     const {pathname} = event.url;
@@ -45,18 +44,26 @@ const posthogProxy: Handle = async ({event, resolve}) => {
 
 export const handle = sequence(posthogProxy, withClerkHandler());
 
-export const handleError: HandleServerError = async ({error, status, message}) => {
-    const posthog = getPostHogClient();
+export const handleError: HandleServerError = caught => {
+    // SvelteKit 3 also routes expected errors like a missing object here; those aren't failures.
+    if (caught.kind === 'app' && caught.error.status < 500) {
+        return;
+    }
 
-    posthog.capture({
+    getPostHogClient().capture({
         distinctId: 'server',
         event: 'server_error',
-        properties: {
-            error: error instanceof Error ? error.message : String(error),
-            status,
-            message,
-        },
+        properties: describeCaughtError(caught),
     });
-
-    return {message, status};
 };
+
+function describeCaughtError(caught: CaughtError) {
+    if (caught.kind === 'unknown') {
+        const {error} = caught;
+        const description = error instanceof Error ? error.message : String(error);
+        return {error: description, status: 500, message: 'Internal Error'};
+    }
+
+    const {message, status} = caught.error;
+    return {error: message, status, message};
+}

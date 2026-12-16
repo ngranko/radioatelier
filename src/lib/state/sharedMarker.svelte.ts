@@ -1,4 +1,4 @@
-import type {Object} from '$lib/interfaces/object.ts';
+import type {Object} from '#lib/interfaces/object.ts';
 
 interface SharedMarker {
     object?: Object;

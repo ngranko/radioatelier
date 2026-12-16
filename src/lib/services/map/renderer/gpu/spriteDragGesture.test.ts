@@ -1,6 +1,6 @@
-import type {Marker} from '$lib/services/map/marker';
-import type {DeckOverlayHost} from '$lib/services/map/providers/google/deckOverlayHost';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
+import type {Marker} from '#lib/services/map/marker.ts';
+import type {DeckOverlayHost} from '#lib/services/map/providers/google/deckOverlayHost.ts';
 import {cancelActiveMarkerHold, HOLD_MS} from '../markerHold';
 import {SpriteDragGesture} from './spriteDragGesture';
 

@@ -1,17 +1,17 @@
 <script lang="ts">
-    import {api} from '$convex/_generated/api';
-    import type {Id} from '$convex/_generated/dataModel';
-    import type {LatLngLiteral} from '$lib/interfaces/map';
-    import type {MarkerIcon, MarkerSource} from '$lib/interfaces/marker';
-    import {Marker as MarkerObject} from '$lib/services/map/marker';
-    import {registerFocusableMarker} from '$lib/services/map/markerFocus';
-    import {saveReposition} from '$lib/services/map/markerReposition';
-    import type {MarkerIconKey} from '$lib/services/map/markerStyling.data';
-    import {selectObject, selectSearchResult} from '$lib/services/objectSelection';
-    import {mapState} from '$lib/state/map.svelte';
-    import {searchPointList} from '$lib/state/searchPointList.svelte.ts';
     import {useConvexClient} from 'convex-svelte';
     import {onMount, onDestroy} from 'svelte';
+    import {api} from '#convex/_generated/api.js';
+    import type {Id} from '#convex/_generated/dataModel.js';
+    import type {LatLngLiteral} from '#lib/interfaces/map.ts';
+    import type {MarkerIcon, MarkerSource} from '#lib/interfaces/marker.ts';
+    import {Marker as MarkerObject} from '#lib/services/map/marker.ts';
+    import {registerFocusableMarker} from '#lib/services/map/markerFocus.ts';
+    import {saveReposition} from '#lib/services/map/markerReposition.ts';
+    import type {MarkerIconKey} from '#lib/services/map/markerStyling.data.ts';
+    import {selectObject, selectSearchResult} from '#lib/services/objectSelection.ts';
+    import {mapState} from '#lib/state/map.svelte.ts';
+    import {searchPointList} from '#lib/state/searchPointList.svelte.ts';
 
     interface Props {
         id?: Id<'objects'> | null;

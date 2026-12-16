@@ -7,13 +7,13 @@
 </script>
 
 <script lang="ts">
-    import type {Id} from '$convex/_generated/dataModel';
-    import CategoryBadge from '$lib/components/categoryBadge.svelte';
-    import Spinner from '$lib/components/spinner.svelte';
-    import type {Option} from '$lib/interfaces/option';
-    import {cn} from '$lib/utils.js';
     import CheckIcon from '@lucide/svelte/icons/check';
     import PlusIcon from '@lucide/svelte/icons/plus';
+    import type {Id} from '#convex/_generated/dataModel.js';
+    import CategoryBadge from '#lib/components/categoryBadge.svelte';
+    import Spinner from '#lib/components/spinner.svelte';
+    import type {Option} from '#lib/interfaces/option.ts';
+    import {cn} from '#lib/utils.js';
 
     interface Props {
         id: string;

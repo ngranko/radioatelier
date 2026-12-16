@@ -1,17 +1,17 @@
-import type {Marker} from '$lib/services/map/marker';
-import type {MarkerPoint} from '$lib/services/map/renderer/gpu/markerPoints';
-import {MARKER_SPRITE_SIZE, markerSpriteFor} from '$lib/services/map/renderer/gpu/markerSprites';
-import {handleSpritePickingClick} from '$lib/services/map/renderer/gpu/pickingClick';
-import {findLatestExitTime, type SpriteExit} from '$lib/services/map/renderer/gpu/spriteExits';
-import {SPRITE_FADE_MS, type SpriteFade} from '$lib/services/map/renderer/gpu/spriteFades';
+import type {Layer} from '@deck.gl/core';
+import {IconLayer} from '@deck.gl/layers';
+import type {Marker} from '#lib/services/map/marker.ts';
+import type {MarkerPoint} from '#lib/services/map/renderer/gpu/markerPoints.ts';
+import {MARKER_SPRITE_SIZE, markerSpriteFor} from '#lib/services/map/renderer/gpu/markerSprites.ts';
+import {handleSpritePickingClick} from '#lib/services/map/renderer/gpu/pickingClick.ts';
+import {findLatestExitTime, type SpriteExit} from '#lib/services/map/renderer/gpu/spriteExits.ts';
+import {SPRITE_FADE_MS, type SpriteFade} from '#lib/services/map/renderer/gpu/spriteFades.ts';
 import {
     SPRITE_POP_OUT_MS,
     SpritePopExtension,
     type SpritePopProps,
-} from '$lib/services/map/renderer/gpu/spritePopExtension';
-import {findLatestPop, readPopTime} from '$lib/services/map/renderer/gpu/spritePopTimes';
-import type {Layer} from '@deck.gl/core';
-import {IconLayer} from '@deck.gl/layers';
+} from '#lib/services/map/renderer/gpu/spritePopExtension.ts';
+import {findLatestPop, readPopTime} from '#lib/services/map/renderer/gpu/spritePopTimes.ts';
 
 // Browsers disagree on whether an SVG ImageBitmap or <img> reaches WebGL premultiplied, and when it
 // does the icon shader reads it as straight alpha, darkening every translucent part of a sprite

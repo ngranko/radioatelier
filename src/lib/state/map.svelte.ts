@@ -1,5 +1,5 @@
-import type {MapProvider} from '$lib/interfaces/map';
-import type {MarkerManager} from '$lib/services/map/markerManager';
+import type {MapProvider} from '#lib/interfaces/map.ts';
+import type {MarkerManager} from '#lib/services/map/markerManager.ts';
 
 interface MapState {
     provider: MapProvider | null;

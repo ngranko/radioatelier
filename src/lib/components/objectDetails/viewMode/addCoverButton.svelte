@@ -1,12 +1,12 @@
 <script lang="ts">
-    import type {Id} from '$convex/_generated/dataModel';
-    import EmptyPlaceholder from '$lib/components/input/imageUpload/emptyPlaceholder.svelte';
-    import {IMAGE_INPUT_ACCEPT} from '$lib/components/input/imageUpload/imageTypes';
-    import {animateModeSwitch} from '$lib/components/objectDetails/modeTransition';
-    import {buttonVariants} from '$lib/components/ui/button';
-    import {enterEditMode} from '$lib/state/objectDetailsOverlay.svelte';
-    import {cn} from '$lib/utils.ts';
     import UploadIcon from '@lucide/svelte/icons/upload';
+    import type {Id} from '#convex/_generated/dataModel.js';
+    import EmptyPlaceholder from '#lib/components/input/imageUpload/emptyPlaceholder.svelte';
+    import {IMAGE_INPUT_ACCEPT} from '#lib/components/input/imageUpload/imageTypes.ts';
+    import {animateModeSwitch} from '#lib/components/objectDetails/modeTransition.ts';
+    import {buttonVariants} from '#lib/components/ui/button/index.ts';
+    import {enterEditMode} from '#lib/state/objectDetailsOverlay.svelte.ts';
+    import {cn} from '#lib/utils.ts';
 
     interface Props {
         categoryId?: Id<'categories'> | null;

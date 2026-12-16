@@ -1,7 +1,7 @@
 <script lang="ts">
-    import {cn} from '$lib/utils.ts';
     import CheckIcon from '@lucide/svelte/icons/check';
     import type {Component} from 'svelte';
+    import {cn} from '#lib/utils.ts';
 
     interface Props {
         checked: boolean;
