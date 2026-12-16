@@ -1,22 +1,22 @@
 <script lang="ts">
-    import {Button, buttonVariants} from '$lib/components/ui/button';
-    import {DialogClose, DialogFooter} from '$lib/components/ui/dialog/index.js';
-    import Field from '$lib/components/userMenu/import/preview/field.svelte';
-    import FileInfo from '$lib/components/userMenu/import/preview/fileInfo.svelte';
-    import MissingFieldsNotification from '$lib/components/userMenu/import/preview/missingFieldsNotification.svelte';
-    import {fieldList} from '$lib/components/userMenu/import/preview/preview.ts';
-    import RowPreview from '$lib/components/userMenu/import/preview/rowPreview.svelte';
-    import {
-        type ImportMappingsForJob,
-        ImportStepError,
-        ImportStepProgress,
-    } from '$lib/interfaces/import';
-    import {normalizeRows} from '$lib/services/import/normalize';
-    import {importState, initializeImportProvider} from '$lib/state/import.svelte.ts';
     import {useConvexClient} from 'convex-svelte';
     import {defaults, superForm} from 'sveltekit-superforms';
     import {zod4, zod4Client} from 'sveltekit-superforms/adapters';
     import {z} from 'zod';
+    import {Button, buttonVariants} from '#lib/components/ui/button/index.ts';
+    import {DialogClose, DialogFooter} from '#lib/components/ui/dialog/index.js';
+    import Field from '#lib/components/userMenu/import/preview/field.svelte';
+    import FileInfo from '#lib/components/userMenu/import/preview/fileInfo.svelte';
+    import MissingFieldsNotification from '#lib/components/userMenu/import/preview/missingFieldsNotification.svelte';
+    import {fieldList} from '#lib/components/userMenu/import/preview/preview.ts';
+    import RowPreview from '#lib/components/userMenu/import/preview/rowPreview.svelte';
+    import {
+        type ImportMappingsForJob,
+        ImportStepError,
+        ImportStepProgress,
+    } from '#lib/interfaces/import.ts';
+    import {normalizeRows} from '#lib/services/import/normalize.ts';
+    import {importState, initializeImportProvider} from '#lib/state/import.svelte.ts';
 
     const client = useConvexClient();
 

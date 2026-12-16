@@ -1,5 +1,5 @@
 <script lang="ts">
-    import {importState} from '$lib/state/import.svelte.ts';
+    import {importState} from '#lib/state/import.svelte.ts';
 </script>
 
 <div class="space-y-2">

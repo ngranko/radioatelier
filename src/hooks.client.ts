@@ -1,6 +1,6 @@
-import {dev} from '$app/environment';
-import {PUBLIC_POSTHOG_HOST, PUBLIC_POSTHOG_PROJECT_TOKEN} from '$env/static/public';
-import type {HandleClientError} from '@sveltejs/kit';
+import {dev} from '$app/env';
+import {PUBLIC_POSTHOG_HOST, PUBLIC_POSTHOG_PROJECT_TOKEN} from '$app/env/public';
+import type {HandleClientError} from '@sveltejs/kit/hooks';
 import posthog from 'posthog-js';
 
 export async function init() {
@@ -17,7 +17,6 @@ export async function init() {
     });
 }
 
-export const handleError: HandleClientError = async ({error, status, message}) => {
+export const handleError: HandleClientError = ({error}) => {
     posthog.captureException(error);
-    return {message, status};
 };

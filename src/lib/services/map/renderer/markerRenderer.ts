@@ -1,4 +1,4 @@
-import type {Marker} from '$lib/services/map/marker';
+import type {Marker} from '#lib/services/map/marker.ts';
 
 export interface MarkerRenderer {
     ensureCreated(marker: Marker): void;

@@ -1,6 +1,6 @@
 <script lang="ts">
-    import {Skeleton} from '$lib/components/ui/skeleton';
-    import type {Permissions} from '$lib/interfaces/permissions';
+    import {Skeleton} from '#lib/components/ui/skeleton/index.ts';
+    import type {Permissions} from '#lib/interfaces/permissions.ts';
 
     interface Props {
         permissions: Permissions;

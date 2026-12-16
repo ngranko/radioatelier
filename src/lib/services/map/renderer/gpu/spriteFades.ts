@@ -1,6 +1,6 @@
-import type {Marker} from '$lib/services/map/marker';
-import type {MarkerPoint} from '$lib/services/map/renderer/gpu/markerPoints';
-import {markerSpriteFor, type MarkerSprite} from '$lib/services/map/renderer/gpu/markerSprites';
+import type {Marker} from '#lib/services/map/marker.ts';
+import type {MarkerPoint} from '#lib/services/map/renderer/gpu/markerPoints.ts';
+import {markerSpriteFor, type MarkerSprite} from '#lib/services/map/renderer/gpu/markerSprites.ts';
 
 export const SPRITE_FADE_MS = 160;
 

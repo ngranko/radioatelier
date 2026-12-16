@@ -1,18 +1,18 @@
 import {goto} from '$app/navigation';
 import {page} from '$app/state';
-import type {Id} from '$convex/_generated/dataModel';
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
+import type {Id} from '#convex/_generated/dataModel.js';
 import {
     enterEditMode,
     objectDetailsOverlay,
     setOverlayPosition,
     showObjectDetailsOverlay,
-} from '$lib/state/objectDetailsOverlay.svelte';
+} from '#lib/state/objectDetailsOverlay.svelte.ts';
 import {
     replaceSearchPointList,
     searchPointList,
     selectSearchPoint,
-} from '$lib/state/searchPointList.svelte';
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
+} from '#lib/state/searchPointList.svelte.ts';
 import {
     closeObjectSelection,
     focusObjectSelection,

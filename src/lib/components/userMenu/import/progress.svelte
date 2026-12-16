@@ -1,13 +1,13 @@
 <script lang="ts">
-    import {api} from '$convex/_generated/api';
-    import type {Doc, Id} from '$convex/_generated/dataModel';
-    import Spinner from '$lib/components/spinner.svelte';
-    import {buttonVariants} from '$lib/components/ui/button';
-    import {DialogClose, DialogFooter} from '$lib/components/ui/dialog';
-    import {Progress} from '$lib/components/ui/progress';
-    import type {ImportJobSnapshot} from '$lib/interfaces/import';
-    import {applyImportJobSnapshot, importState} from '$lib/state/import.svelte.ts';
     import {useQuery} from 'convex-svelte';
+    import {api} from '#convex/_generated/api.js';
+    import type {Doc, Id} from '#convex/_generated/dataModel.js';
+    import Spinner from '#lib/components/spinner.svelte';
+    import {buttonVariants} from '#lib/components/ui/button/index.ts';
+    import {DialogClose, DialogFooter} from '#lib/components/ui/dialog/index.ts';
+    import {Progress} from '#lib/components/ui/progress/index.ts';
+    import type {ImportJobSnapshot} from '#lib/interfaces/import.ts';
+    import {applyImportJobSnapshot, importState} from '#lib/state/import.svelte.ts';
 
     function toImportJobSnapshot(job: Doc<'importJobs'> | null): ImportJobSnapshot | null {
         if (!job) {

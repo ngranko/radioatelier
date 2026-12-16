@@ -1,6 +1,6 @@
 <script lang="ts">
-    import {dispatchEscapeClose} from '$lib/utils/escapeClose';
     import {onMount} from 'svelte';
+    import {dispatchEscapeClose} from '#lib/utils/escapeClose.ts';
 
     onMount(() => {
         function onKeydown(event: KeyboardEvent) {

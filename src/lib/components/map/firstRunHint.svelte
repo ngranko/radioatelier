@@ -1,7 +1,7 @@
 <script lang="ts">
-    import MapHint from '$lib/components/map/mapHint.svelte';
     import MapPinPlusIcon from '@lucide/svelte/icons/map-pin-plus';
     import {onMount} from 'svelte';
+    import MapHint from '#lib/components/map/mapHint.svelte';
 
     const STORAGE_KEY = 'firstRunHintDismissed';
 

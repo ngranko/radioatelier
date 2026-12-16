@@ -1,7 +1,7 @@
 <script lang="ts">
-    import {Checkbox} from '$lib/components/ui/checkbox';
-    import type {Category} from '$lib/interfaces/category';
     import EyeOffIcon from '@lucide/svelte/icons/eye-off';
+    import {Checkbox} from '#lib/components/ui/checkbox/index.ts';
+    import type {Category} from '#lib/interfaces/category.ts';
     import ColorPicker from './colorPicker.svelte';
     import IconPicker from './iconPicker.svelte';
     import MarkerPreview from './markerPreview.svelte';

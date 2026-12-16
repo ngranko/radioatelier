@@ -1,11 +1,11 @@
-import type {MapProvider} from '$lib/interfaces/map';
-import type {Marker} from '$lib/services/map/marker';
-import {DragController} from '$lib/services/map/renderer/dom/dragController';
-import {Factory} from '$lib/services/map/renderer/dom/factory';
-import {applyMarkerAppearance} from '$lib/services/map/renderer/dom/markerAppearance.svelte';
-import {PopAnimator} from '$lib/services/map/renderer/dom/popAnimation';
-import {RevealWatcher} from '$lib/services/map/renderer/dom/revealWatcher';
-import type {MarkerRenderer} from '$lib/services/map/renderer/markerRenderer';
+import type {MapProvider} from '#lib/interfaces/map.ts';
+import type {Marker} from '#lib/services/map/marker.ts';
+import {DragController} from '#lib/services/map/renderer/dom/dragController.ts';
+import {Factory} from '#lib/services/map/renderer/dom/factory.ts';
+import {applyMarkerAppearance} from '#lib/services/map/renderer/dom/markerAppearance.svelte.ts';
+import {PopAnimator} from '#lib/services/map/renderer/dom/popAnimation.ts';
+import {RevealWatcher} from '#lib/services/map/renderer/dom/revealWatcher.ts';
+import type {MarkerRenderer} from '#lib/services/map/renderer/markerRenderer.ts';
 
 export class DomMarkerRenderer implements MarkerRenderer {
     private factory: Factory;

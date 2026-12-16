@@ -1,12 +1,12 @@
 <script lang="ts">
-    import type {Id} from '$convex/_generated/dataModel';
-    import CategoryBadge from '$lib/components/categoryBadge.svelte';
-    import TagChip from '$lib/components/tagChip.svelte';
-    import {Button} from '$lib/components/ui/button';
-    import {approveObject} from '$lib/services/objectReview';
-    import {selectObject} from '$lib/services/objectSelection';
     import CheckIcon from '@lucide/svelte/icons/check';
     import {useConvexClient} from 'convex-svelte';
+    import type {Id} from '#convex/_generated/dataModel.js';
+    import CategoryBadge from '#lib/components/categoryBadge.svelte';
+    import TagChip from '#lib/components/tagChip.svelte';
+    import {Button} from '#lib/components/ui/button/index.ts';
+    import {approveObject} from '#lib/services/objectReview.ts';
+    import {selectObject} from '#lib/services/objectSelection.ts';
     import ReviewThumbnail from './reviewThumbnail.svelte';
 
     interface Props {

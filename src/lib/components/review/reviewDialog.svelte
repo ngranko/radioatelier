@@ -1,15 +1,15 @@
 <script lang="ts">
-    import {api} from '$convex/_generated/api';
-    import DialogHeading from '$lib/components/dialogHeading.svelte';
-    import LoadingDots from '$lib/components/loadingDots.svelte';
-    import RoutedDialog from '$lib/components/routedDialog.svelte';
-    import {buttonVariants} from '$lib/components/ui/button';
-    import {Content, Footer} from '$lib/components/ui/dialog';
-    import {DialogClose} from '$lib/components/ui/dialog/index.js';
-    import {photoCaptureState} from '$lib/state/photoCapture.svelte';
     import ListChecksIcon from '@lucide/svelte/icons/list-checks';
     import {useQuery} from 'convex-svelte';
     import type {Snippet} from 'svelte';
+    import {api} from '#convex/_generated/api.js';
+    import DialogHeading from '#lib/components/dialogHeading.svelte';
+    import LoadingDots from '#lib/components/loadingDots.svelte';
+    import RoutedDialog from '#lib/components/routedDialog.svelte';
+    import {buttonVariants} from '#lib/components/ui/button/index.ts';
+    import {DialogClose} from '#lib/components/ui/dialog/index.js';
+    import {Content, Footer} from '#lib/components/ui/dialog/index.ts';
+    import {photoCaptureState} from '#lib/state/photoCapture.svelte.ts';
     import CaptureRow from './captureRow.svelte';
     import DraftCaptureRow from './draftCaptureRow.svelte';
     import OpenRouterKeySection from './openRouterKeySection.svelte';

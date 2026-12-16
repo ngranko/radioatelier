@@ -1,7 +1,7 @@
-import {api} from '$convex/_generated/api';
-import {getConvexClient} from '$lib/server/convexClient';
-import {allowsAnonymousViewer, buildLoginUrl} from '$lib/utils/loginRoute';
 import {redirect} from '@sveltejs/kit';
+import {api} from '#convex/_generated/api.js';
+import {getConvexClient} from '#lib/server/convexClient.ts';
+import {allowsAnonymousViewer, buildLoginUrl} from '#lib/utils/loginRoute.ts';
 
 export const load = async ({locals, url}) => {
     const {client, token} = await getConvexClient(locals);

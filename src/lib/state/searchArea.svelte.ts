@@ -1,6 +1,6 @@
-import type {BoundsRect, LatLngLiteral} from '$lib/interfaces/map';
-import {mapState} from '$lib/state/map.svelte';
-import {metresBetween} from '$lib/utils/distance';
+import type {BoundsRect, LatLngLiteral} from '#lib/interfaces/map.ts';
+import {mapState} from '#lib/state/map.svelte.ts';
+import {metresBetween} from '#lib/utils/distance.ts';
 
 export interface SearchViewport {
     center: LatLngLiteral;

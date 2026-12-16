@@ -1,8 +1,8 @@
 <script lang="ts">
-    import type {Id} from '$convex/_generated/dataModel';
-    import {Button} from '$lib/components/ui/button';
     import XIcon from '@lucide/svelte/icons/x';
     import {useConvexClient} from 'convex-svelte';
+    import type {Id} from '#convex/_generated/dataModel.js';
+    import {Button} from '#lib/components/ui/button/index.ts';
     import {dismissCapture, fillCaptureByHand} from './captureActions';
     import {formatSentTime} from './captureFailures';
     import DiscardPhotoDialog from './discardPhotoDialog.svelte';

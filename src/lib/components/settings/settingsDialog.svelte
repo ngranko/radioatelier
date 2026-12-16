@@ -1,19 +1,19 @@
 <script lang="ts">
-    import {api} from '$convex/_generated/api';
-    import type {Id} from '$convex/_generated/dataModel';
-    import DialogHeading from '$lib/components/dialogHeading.svelte';
-    import RoutedDialog from '$lib/components/routedDialog.svelte';
-    import {Button, buttonVariants} from '$lib/components/ui/button';
-    import {Content, Footer} from '$lib/components/ui/dialog';
-    import {DialogClose} from '$lib/components/ui/dialog/index.js';
-    import {Input} from '$lib/components/ui/input';
-    import type {Category} from '$lib/interfaces/category';
-    import {MARKER_ICON_KEYS, markerColorMap} from '$lib/services/map/markerStyling';
-    import {categoriesState} from '$lib/state/categories.svelte';
     import PaletteIcon from '@lucide/svelte/icons/palette';
     import SearchIcon from '@lucide/svelte/icons/search';
     import {useConvexClient} from 'convex-svelte';
     import {toast} from 'svelte-sonner';
+    import {api} from '#convex/_generated/api.js';
+    import type {Id} from '#convex/_generated/dataModel.js';
+    import DialogHeading from '#lib/components/dialogHeading.svelte';
+    import RoutedDialog from '#lib/components/routedDialog.svelte';
+    import {Button, buttonVariants} from '#lib/components/ui/button/index.ts';
+    import {DialogClose} from '#lib/components/ui/dialog/index.js';
+    import {Content, Footer} from '#lib/components/ui/dialog/index.ts';
+    import {Input} from '#lib/components/ui/input/index.ts';
+    import type {Category} from '#lib/interfaces/category.ts';
+    import {MARKER_ICON_KEYS, markerColorMap} from '#lib/services/map/markerStyling.ts';
+    import {categoriesState} from '#lib/state/categories.svelte.ts';
     import CategoryStyleEditor from './categoryStyleEditor.svelte';
 
     interface Props {

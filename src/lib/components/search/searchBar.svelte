@@ -1,22 +1,22 @@
 <script lang="ts">
-    import MarkerFilterTrigger from '$lib/components/markerFilter/markerFilterTrigger.svelte';
-    import ClearButton from '$lib/components/search/clearButton.svelte';
-    import {
-        focusAdjacentResult,
-        focusSearchResults,
-        readArrowStep,
-    } from '$lib/components/search/resultFocus';
-    import {Input} from '$lib/components/ui/input';
-    import {mapState} from '$lib/state/map.svelte';
-    import {markerFilterState} from '$lib/state/markerFilter.svelte';
-    import {objectDetailsOverlay} from '$lib/state/objectDetailsOverlay.svelte';
-    import {clearSearch, searchState} from '$lib/state/search.svelte';
-    import {registerEscapeCloseHandler} from '$lib/utils/escapeClose';
     import SearchIcon from '@lucide/svelte/icons/search';
     import posthog from 'posthog-js';
     import {onMount} from 'svelte';
     import {cubicInOut} from 'svelte/easing';
     import {fade} from 'svelte/transition';
+    import MarkerFilterTrigger from '#lib/components/markerFilter/markerFilterTrigger.svelte';
+    import ClearButton from '#lib/components/search/clearButton.svelte';
+    import {
+        focusAdjacentResult,
+        focusSearchResults,
+        readArrowStep,
+    } from '#lib/components/search/resultFocus.ts';
+    import {Input} from '#lib/components/ui/input/index.ts';
+    import {mapState} from '#lib/state/map.svelte.ts';
+    import {markerFilterState} from '#lib/state/markerFilter.svelte.ts';
+    import {objectDetailsOverlay} from '#lib/state/objectDetailsOverlay.svelte.ts';
+    import {clearSearch, searchState} from '#lib/state/search.svelte.ts';
+    import {registerEscapeCloseHandler} from '#lib/utils/escapeClose.ts';
 
     let {disabled = false}: {disabled?: boolean} = $props();
 

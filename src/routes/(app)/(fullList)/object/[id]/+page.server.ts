@@ -1,12 +1,12 @@
-import {api} from '$convex/_generated/api';
-import type {Id} from '$convex/_generated/dataModel';
-import {objectPersonalSchema} from '$lib/schema/objectPersonalSchema';
-import {schema} from '$lib/schema/objectSchema.ts';
-import {getConvexClient} from '$lib/server/convexClient';
-import {getPostHogClient} from '$lib/server/posthog';
 import {type Actions, error, fail, redirect} from '@sveltejs/kit';
 import {superValidate} from 'sveltekit-superforms';
 import {zod4} from 'sveltekit-superforms/adapters';
+import {api} from '#convex/_generated/api.js';
+import type {Id} from '#convex/_generated/dataModel.js';
+import {objectPersonalSchema} from '#lib/schema/objectPersonalSchema.ts';
+import {schema} from '#lib/schema/objectSchema.ts';
+import {getConvexClient} from '#lib/server/convexClient.ts';
+import {getPostHogClient} from '#lib/server/posthog.ts';
 
 export const load = async ({params, locals, isDataRequest, url}) => {
     const {client} = await getConvexClient(locals);

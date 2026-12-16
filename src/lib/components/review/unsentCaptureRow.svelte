@@ -1,10 +1,10 @@
 <script lang="ts">
-    import {Button} from '$lib/components/ui/button';
-    import {sendCapture} from '$lib/services/photoCapture/sendCapture';
-    import type {UnsentCapture} from '$lib/services/photoCapture/unsentCaptures';
-    import {discardUnsentCapture} from '$lib/state/photoCapture.svelte';
     import {useConvexClient} from 'convex-svelte';
     import {toast} from 'svelte-sonner';
+    import {Button} from '#lib/components/ui/button/index.ts';
+    import {sendCapture} from '#lib/services/photoCapture/sendCapture.ts';
+    import type {UnsentCapture} from '#lib/services/photoCapture/unsentCaptures.ts';
+    import {discardUnsentCapture} from '#lib/state/photoCapture.svelte.ts';
     import FailedCaptureRow from './failedCaptureRow.svelte';
 
     let {capture}: {capture: UnsentCapture} = $props();

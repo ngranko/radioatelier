@@ -1,5 +1,8 @@
 <script lang="ts">
-    import Spinner from '$lib/components/spinner.svelte';
+    import posthog from 'posthog-js';
+    import {useClerkContext} from 'svelte-clerk';
+    import {toast} from 'svelte-sonner';
+    import Spinner from '#lib/components/spinner.svelte';
     import {
         Root as AlertDialogRoot,
         Content,
@@ -8,13 +11,10 @@
         Footer,
         Cancel,
         Action,
-    } from '$lib/components/ui/alert-dialog';
-    import {closeDetailsOverlay} from '$lib/state/objectDetailsOverlay.svelte';
-    import {clearSearchPointList} from '$lib/state/searchPointList.svelte.ts';
-    import {clearSharedMarker} from '$lib/state/sharedMarker.svelte.ts';
-    import posthog from 'posthog-js';
-    import {useClerkContext} from 'svelte-clerk';
-    import {toast} from 'svelte-sonner';
+    } from '#lib/components/ui/alert-dialog/index.ts';
+    import {closeDetailsOverlay} from '#lib/state/objectDetailsOverlay.svelte.ts';
+    import {clearSearchPointList} from '#lib/state/searchPointList.svelte.ts';
+    import {clearSharedMarker} from '#lib/state/sharedMarker.svelte.ts';
 
     interface Props {
         isOpen: boolean;

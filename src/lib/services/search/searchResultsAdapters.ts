@@ -1,9 +1,9 @@
-import {api} from '$convex/_generated/api';
-import {fitMarkerList} from '$lib/services/map/map.svelte';
-import {objectDetailsOverlay} from '$lib/state/objectDetailsOverlay.svelte';
-import {forgetSearchedArea, rememberSearchedArea} from '$lib/state/searchArea.svelte';
-import {clearSearchPointList, replaceSearchPointList} from '$lib/state/searchPointList.svelte';
 import type {ConvexClient} from 'convex/browser';
+import {api} from '#convex/_generated/api.js';
+import {fitMarkerList} from '#lib/services/map/map.svelte.ts';
+import {objectDetailsOverlay} from '#lib/state/objectDetailsOverlay.svelte.ts';
+import {forgetSearchedArea, rememberSearchedArea} from '#lib/state/searchArea.svelte.ts';
+import {clearSearchPointList, replaceSearchPointList} from '#lib/state/searchPointList.svelte.ts';
 import type {SearchRequest, SearchResultsMap, SearchSources} from './searchResults.svelte';
 
 export function createSearchSources(

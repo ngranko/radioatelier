@@ -1,7 +1,7 @@
 <script lang="ts">
-    import ImageGallery from '$lib/components/imageViewer/imageGallery.svelte';
-    import {DialogTitle, Portal, Root} from '$lib/components/ui/dialog';
     import {Dialog as DialogPrimitive} from 'bits-ui';
+    import ImageGallery from '#lib/components/imageViewer/imageGallery.svelte';
+    import {DialogTitle, Portal, Root} from '#lib/components/ui/dialog/index.ts';
 
     interface Props {
         isOpen: boolean;

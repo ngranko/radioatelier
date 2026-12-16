@@ -1,12 +1,12 @@
-import type {MapProvider} from '$lib/interfaces/map';
-import type {Marker} from '$lib/services/map/marker';
-import {onFocusedMarkerChange} from '$lib/services/map/markerFocus';
-import {markerLifecycle} from '$lib/services/map/markerLifecycle';
-import type {GoogleMapsProvider} from '$lib/services/map/providers/google/provider';
-import {DomMarkerRenderer} from '$lib/services/map/renderer/domMarkerRenderer';
-import {GpuMarkerRenderer} from '$lib/services/map/renderer/gpu/gpuMarkerRenderer';
-import {SpriteDragGesture} from '$lib/services/map/renderer/gpu/spriteDragGesture';
-import type {MarkerRenderer} from '$lib/services/map/renderer/markerRenderer';
+import type {MapProvider} from '#lib/interfaces/map.ts';
+import type {Marker} from '#lib/services/map/marker.ts';
+import {onFocusedMarkerChange} from '#lib/services/map/markerFocus.ts';
+import {markerLifecycle} from '#lib/services/map/markerLifecycle.ts';
+import type {GoogleMapsProvider} from '#lib/services/map/providers/google/provider.ts';
+import {DomMarkerRenderer} from '#lib/services/map/renderer/domMarkerRenderer.ts';
+import {GpuMarkerRenderer} from '#lib/services/map/renderer/gpu/gpuMarkerRenderer.ts';
+import {SpriteDragGesture} from '#lib/services/map/renderer/gpu/spriteDragGesture.ts';
+import type {MarkerRenderer} from '#lib/services/map/renderer/markerRenderer.ts';
 
 // Long enough for the focus highlight to scale back down (duration-100) before the sprite returns:
 // two identical markers on screen at once would composite their translucent halos into a dark ring.

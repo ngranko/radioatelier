@@ -1,5 +1,5 @@
-import type {Marker} from '$lib/services/map/marker';
-import type {MarkerPoint} from '$lib/services/map/renderer/gpu/markerPoints';
+import type {Marker} from '#lib/services/map/marker.ts';
+import type {MarkerPoint} from '#lib/services/map/renderer/gpu/markerPoints.ts';
 
 // Relative to first use so the numbers stay small: the shader carries them as 32-bit floats, and
 // performance.now() on a long-lived tab loses sub-millisecond precision at that width.

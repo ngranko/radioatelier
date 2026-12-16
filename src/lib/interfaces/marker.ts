@@ -1,6 +1,6 @@
-import type {Id} from '$convex/_generated/dataModel';
-import type {MarkerIconKey} from '$lib/services/map/markerStyling.data';
 import type {Component} from 'svelte';
+import type {Id} from '#convex/_generated/dataModel.js';
+import type {MarkerIconKey} from '#lib/services/map/markerStyling.data.ts';
 
 export type MarkerIcon = Component<{class?: string; width?: number; height?: number}>;
 

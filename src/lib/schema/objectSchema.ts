@@ -1,7 +1,7 @@
-import type {Id} from '$convex/_generated/dataModel';
-import type {LooseObject} from '$lib/interfaces/object';
-import {LIMITS, MAX_OBJECT_IMAGES} from '$lib/utils/fieldLimits';
 import {z} from 'zod';
+import type {Id} from '#convex/_generated/dataModel.js';
+import type {LooseObject} from '#lib/interfaces/object.ts';
+import {LIMITS, MAX_OBJECT_IMAGES} from '#lib/utils/fieldLimits.ts';
 import {objectPersonalSchema} from './objectPersonalSchema';
 
 const emptyOrMissingToNull = (v: unknown) => (!v ? null : v);

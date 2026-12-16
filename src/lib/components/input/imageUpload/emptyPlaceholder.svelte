@@ -1,9 +1,9 @@
 <script lang="ts">
-    import type {Id} from '$convex/_generated/dataModel';
-    import LogoMark from '$lib/components/branding/logoMark.svelte';
-    import {markerIconMap} from '$lib/services/map/markerStyling';
-    import {categoriesState} from '$lib/state/categories.svelte';
-    import {cn} from '$lib/utils.ts';
+    import type {Id} from '#convex/_generated/dataModel.js';
+    import LogoMark from '#lib/components/branding/logoMark.svelte';
+    import {markerIconMap} from '#lib/services/map/markerStyling.ts';
+    import {categoriesState} from '#lib/state/categories.svelte.ts';
+    import {cn} from '#lib/utils.ts';
 
     interface Props {
         categoryId?: Id<'categories'> | null;

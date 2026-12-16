@@ -1,7 +1,7 @@
-import type {Marker} from '$lib/services/map/marker';
-import type {DeckOverlayHost} from '$lib/services/map/providers/google/deckOverlayHost';
-import type {MarkerPoint} from '$lib/services/map/renderer/gpu/markerPoints';
-import {MarkerHold} from '$lib/services/map/renderer/markerHold';
+import type {Marker} from '#lib/services/map/marker.ts';
+import type {DeckOverlayHost} from '#lib/services/map/providers/google/deckOverlayHost.ts';
+import type {MarkerPoint} from '#lib/services/map/renderer/gpu/markerPoints.ts';
+import {MarkerHold} from '#lib/services/map/renderer/markerHold.ts';
 
 const PICK_RADIUS_PX = 4;
 

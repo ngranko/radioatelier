@@ -1,4 +1,4 @@
-import type {Tag} from '$lib/interfaces/tag';
+import type {Tag} from '#lib/interfaces/tag.ts';
 
 interface TagsState {
     tags: Tag[];

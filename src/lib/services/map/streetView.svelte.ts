@@ -1,6 +1,6 @@
-import {GoogleMapsProvider} from '$lib/services/map/providers/google/provider';
-import {mapState} from '$lib/state/map.svelte';
-import {minimizeOverlay} from '$lib/state/objectDetailsOverlay.svelte';
+import {GoogleMapsProvider} from '#lib/services/map/providers/google/provider.ts';
+import {mapState} from '#lib/state/map.svelte.ts';
+import {minimizeOverlay} from '#lib/state/objectDetailsOverlay.svelte.ts';
 
 let streetViewService: google.maps.StreetViewService | null = null;
 const lookupCache: Record<string, google.maps.StreetViewLocation | undefined> = {};

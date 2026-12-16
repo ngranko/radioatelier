@@ -1,9 +1,9 @@
 <script lang="ts">
-    import type {Id} from '$convex/_generated/dataModel';
-    import {Button} from '$lib/components/ui/button';
-    import {approveObject} from '$lib/services/objectReview';
     import CheckIcon from '@lucide/svelte/icons/check';
     import {useConvexClient} from 'convex-svelte';
+    import type {Id} from '#convex/_generated/dataModel.js';
+    import {Button} from '#lib/components/ui/button/index.ts';
+    import {approveObject} from '#lib/services/objectReview.ts';
 
     let {id}: {id: Id<'objects'>} = $props();
 

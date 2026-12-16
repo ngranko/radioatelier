@@ -1,6 +1,9 @@
 <script lang="ts">
-    import type {Id} from '$convex/_generated/dataModel';
-    import CategoryBadge from '$lib/components/categoryBadge.svelte';
+    import CheckIcon from '@lucide/svelte/icons/check';
+    import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
+    import type {Component} from 'svelte';
+    import type {Id} from '#convex/_generated/dataModel.js';
+    import CategoryBadge from '#lib/components/categoryBadge.svelte';
     import {
         markerFilterState,
         toggleFilterSection,
@@ -8,12 +11,9 @@
         isFilterSelected,
         type FilterKind,
         type FilterOption,
-    } from '$lib/state/markerFilter.svelte';
-    import {cn} from '$lib/utils.js';
-    import {highlight} from '$lib/utils/highlight';
-    import CheckIcon from '@lucide/svelte/icons/check';
-    import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
-    import type {Component} from 'svelte';
+    } from '#lib/state/markerFilter.svelte.ts';
+    import {cn} from '#lib/utils.js';
+    import {highlight} from '#lib/utils/highlight.ts';
 
     interface Props {
         kind: FilterKind;

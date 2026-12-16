@@ -1,7 +1,7 @@
-import {api} from '$convex/_generated/api';
-import type {Id} from '$convex/_generated/dataModel';
-import type {TaxonomyType} from '$lib/interfaces/taxonomy';
 import type {ConvexClient} from 'convex/browser';
+import {api} from '#convex/_generated/api.js';
+import type {Id} from '#convex/_generated/dataModel.js';
+import type {TaxonomyType} from '#lib/interfaces/taxonomy.ts';
 
 interface TaxonomyActions {
     rename(id: string, name: string): Promise<unknown>;

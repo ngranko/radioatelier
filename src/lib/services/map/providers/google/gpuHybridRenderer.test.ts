@@ -1,5 +1,5 @@
-import type {Marker} from '$lib/services/map/marker';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
+import type {Marker} from '#lib/services/map/marker.ts';
 import {GpuHybridRenderer} from './gpuHybridRenderer';
 
 describe('GpuHybridRenderer', () => {

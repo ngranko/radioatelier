@@ -1,6 +1,6 @@
-import type {MapPlaceable} from '$lib/interfaces/object';
-import {mapState} from '$lib/state/map.svelte';
-import {objectDetailsOverlay} from '$lib/state/objectDetailsOverlay.svelte';
+import type {MapPlaceable} from '#lib/interfaces/object.ts';
+import {mapState} from '#lib/state/map.svelte.ts';
+import {objectDetailsOverlay} from '#lib/state/objectDetailsOverlay.svelte.ts';
 import {DETAILS_OVERLAY_WIDTH, detailsFocusOffsets} from './detailsFocusOffset';
 
 const FOCUS_ZOOM = 15;

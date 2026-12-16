@@ -1,9 +1,4 @@
 import {
-    MARKER_ICON_CLASSES,
-    MARKER_ICON_KEYS,
-    type MarkerIconKey,
-} from '$lib/services/map/markerStyling.data';
-import {
     Activity,
     Anchor,
     Antenna,
@@ -35,6 +30,11 @@ import {
     Wrench,
     Zap,
 } from 'lucide-static';
+import {
+    MARKER_ICON_CLASSES,
+    MARKER_ICON_KEYS,
+    type MarkerIconKey,
+} from '#lib/services/map/markerStyling.data.ts';
 
 const ICON_SVGS: Record<MarkerIconKey, string> = {
     activity: Activity,

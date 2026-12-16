@@ -1,13 +1,13 @@
 import {page} from '$app/state';
-import type {MapProvider} from '$lib/interfaces/map';
-import type {SearchItem} from '$lib/interfaces/object';
-import {mapState} from '$lib/state/map.svelte';
-import {closeMarkerFilter} from '$lib/state/markerFilter.svelte';
-import {closeDetailsOverlay} from '$lib/state/objectDetailsOverlay.svelte';
-import {clearSearch} from '$lib/state/search.svelte';
-import {clearSharedMarker} from '$lib/state/sharedMarker.svelte';
-import {registerDetailsExitGuard} from '$lib/utils/detailsExit';
 import {vi} from 'vitest';
+import type {MapProvider} from '#lib/interfaces/map.ts';
+import type {SearchItem} from '#lib/interfaces/object.ts';
+import {mapState} from '#lib/state/map.svelte.ts';
+import {closeMarkerFilter} from '#lib/state/markerFilter.svelte.ts';
+import {closeDetailsOverlay} from '#lib/state/objectDetailsOverlay.svelte.ts';
+import {clearSearch} from '#lib/state/search.svelte.ts';
+import {clearSharedMarker} from '#lib/state/sharedMarker.svelte.ts';
+import {registerDetailsExitGuard} from '#lib/utils/detailsExit.ts';
 import {setFocusedTarget} from './map/markerFocus';
 
 let releaseGuard: (() => void) | undefined;

@@ -1,9 +1,9 @@
 <script lang="ts">
-    import {respectReducedMotion} from '$lib/utils/motion';
     import XIcon from '@lucide/svelte/icons/x';
     import type {Component} from 'svelte';
     import {cubicInOut} from 'svelte/easing';
     import {fly} from 'svelte/transition';
+    import {respectReducedMotion} from '#lib/utils/motion.ts';
 
     interface Props {
         icon: Component<{class?: string}>;

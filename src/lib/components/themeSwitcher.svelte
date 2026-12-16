@@ -1,5 +1,5 @@
 <script lang="ts" module>
-    import type {ThemePreference} from '$lib/state/theme.svelte';
+    import type {ThemePreference} from '#lib/state/theme.svelte.ts';
 
     export const themeLabels: Record<ThemePreference, string> = {
         light: 'Светлая',
@@ -9,11 +9,11 @@
 </script>
 
 <script lang="ts">
-    import {themeState, setTheme} from '$lib/state/theme.svelte';
     import MoonIcon from '@lucide/svelte/icons/moon';
     import SunIcon from '@lucide/svelte/icons/sun';
     import SunMoonIcon from '@lucide/svelte/icons/sun-moon';
     import type {Component} from 'svelte';
+    import {themeState, setTheme} from '#lib/state/theme.svelte.ts';
 
     const options: {value: ThemePreference; icon: Component<{class?: string}>}[] = [
         {value: 'light', icon: SunIcon},

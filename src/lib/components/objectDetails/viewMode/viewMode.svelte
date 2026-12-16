@@ -1,14 +1,14 @@
 <script lang="ts">
-    import CategoryBadge from '$lib/components/categoryBadge.svelte';
-    import ImageUpload from '$lib/components/input/imageUpload/index.svelte';
-    import {PEEK_SCROLL_LOCK} from '$lib/components/objectDetails/expandOnSwipeUp';
-    import Flags from '$lib/components/objectDetails/viewMode/flags.svelte';
-    import type {LooseObject} from '$lib/interfaces/object.ts';
-    import type {Permissions} from '$lib/interfaces/permissions';
-    import {cn} from '$lib/utils';
-    import {hasAnyFlag} from '$lib/utils/objectFlags';
-    import {extractHostname} from '$lib/utils/url';
     import ExternalLinkIcon from '@lucide/svelte/icons/external-link';
+    import CategoryBadge from '#lib/components/categoryBadge.svelte';
+    import ImageUpload from '#lib/components/input/imageUpload/index.svelte';
+    import {PEEK_SCROLL_LOCK} from '#lib/components/objectDetails/expandOnSwipeUp.ts';
+    import Flags from '#lib/components/objectDetails/viewMode/flags.svelte';
+    import type {LooseObject} from '#lib/interfaces/object.ts';
+    import type {Permissions} from '#lib/interfaces/permissions.ts';
+    import {cn} from '#lib/utils.ts';
+    import {hasAnyFlag} from '#lib/utils/objectFlags.ts';
+    import {extractHostname} from '#lib/utils/url.ts';
     import Actions from './actions.svelte';
     import AddCoverButton from './addCoverButton.svelte';
     import Address from './address.svelte';

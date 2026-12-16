@@ -1,19 +1,19 @@
 <script lang="ts">
-    import {api} from '$convex/_generated/api';
-    import DialogHeading from '$lib/components/dialogHeading.svelte';
-    import LoadingDots from '$lib/components/loadingDots.svelte';
-    import CloseConfirmDialog from '$lib/components/objectDetails/closeConfirmDialog.svelte';
-    import RoutedDialog from '$lib/components/routedDialog.svelte';
-    import TaxonomyRow from '$lib/components/taxonomies/taxonomyRow.svelte';
-    import {buttonVariants} from '$lib/components/ui/button';
-    import {Content, Footer} from '$lib/components/ui/dialog';
-    import {DialogClose} from '$lib/components/ui/dialog/index.js';
-    import {Input} from '$lib/components/ui/input';
-    import {List, Root as Tabs, TabsContent, Trigger} from '$lib/components/ui/tabs';
-    import type {TaxonomyEntry, TaxonomyRowMode, TaxonomyType} from '$lib/interfaces/taxonomy';
     import SearchIcon from '@lucide/svelte/icons/search';
     import TagsIcon from '@lucide/svelte/icons/tags';
     import {useQuery} from 'convex-svelte';
+    import {api} from '#convex/_generated/api.js';
+    import DialogHeading from '#lib/components/dialogHeading.svelte';
+    import LoadingDots from '#lib/components/loadingDots.svelte';
+    import CloseConfirmDialog from '#lib/components/objectDetails/closeConfirmDialog.svelte';
+    import RoutedDialog from '#lib/components/routedDialog.svelte';
+    import TaxonomyRow from '#lib/components/taxonomies/taxonomyRow.svelte';
+    import {buttonVariants} from '#lib/components/ui/button/index.ts';
+    import {DialogClose} from '#lib/components/ui/dialog/index.js';
+    import {Content, Footer} from '#lib/components/ui/dialog/index.ts';
+    import {Input} from '#lib/components/ui/input/index.ts';
+    import {List, Root as Tabs, TabsContent, Trigger} from '#lib/components/ui/tabs/index.ts';
+    import type {TaxonomyEntry, TaxonomyRowMode, TaxonomyType} from '#lib/interfaces/taxonomy.ts';
 
     interface Props {
         isOpen: boolean;

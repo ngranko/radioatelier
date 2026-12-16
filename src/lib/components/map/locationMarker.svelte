@@ -1,10 +1,10 @@
 <script lang="ts">
-    import MarkerIcon from '$lib/components/map/markerIcon.svelte';
-    import type {MarkerHandle} from '$lib/interfaces/map';
-    import {mapState} from '$lib/state/map.svelte';
     import DotIcon from '@lucide/svelte/icons/dot';
     import {onMount, onDestroy} from 'svelte';
     import {mount, unmount} from 'svelte';
+    import MarkerIcon from '#lib/components/map/markerIcon.svelte';
+    import type {MarkerHandle} from '#lib/interfaces/map.ts';
+    import {mapState} from '#lib/state/map.svelte.ts';
 
     interface Props {
         orientationEnabled: boolean;

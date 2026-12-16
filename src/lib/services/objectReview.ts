@@ -1,8 +1,8 @@
-import {api} from '$convex/_generated/api';
-import type {Id} from '$convex/_generated/dataModel';
 import type {ConvexClient} from 'convex/browser';
 import posthog from 'posthog-js';
 import {toast} from 'svelte-sonner';
+import {api} from '#convex/_generated/api.js';
+import type {Id} from '#convex/_generated/dataModel.js';
 
 export type ApprovalSource = 'details' | 'review_list';
 

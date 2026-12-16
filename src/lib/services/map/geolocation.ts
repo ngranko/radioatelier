@@ -1,5 +1,5 @@
-import config from '$lib/config';
-import type {GetLocationResponseData, Location} from '$lib/interfaces/location';
+import config from '#lib/config/index.ts';
+import type {GetLocationResponseData, Location} from '#lib/interfaces/location.ts';
 
 export async function getInitialCenter(): Promise<Location> {
     if (localStorage.getItem('lastCenter')) {

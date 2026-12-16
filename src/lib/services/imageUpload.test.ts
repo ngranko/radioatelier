@@ -1,7 +1,7 @@
-import {api} from '$convex/_generated/api';
-import type {Id} from '$convex/_generated/dataModel';
 import {getFunctionName} from 'convex/server';
 import {afterEach, describe, expect, it, vi} from 'vitest';
+import {api} from '#convex/_generated/api.js';
+import type {Id} from '#convex/_generated/dataModel.js';
 import {uploadImage, uploadImagePreview} from './imageUpload';
 
 type UploadClient = Parameters<typeof uploadImage>[0];

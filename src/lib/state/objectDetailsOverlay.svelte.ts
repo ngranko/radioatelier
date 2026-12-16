@@ -1,6 +1,11 @@
-import type {LooseObject, MapPlaceable, Object, PointPreviewDetails} from '$lib/interfaces/object';
-import {usesSidePanelOffset} from '$lib/services/map/detailsFocusOffset';
 import {untrack} from 'svelte';
+import type {
+    LooseObject,
+    MapPlaceable,
+    Object,
+    PointPreviewDetails,
+} from '#lib/interfaces/object.ts';
+import {usesSidePanelOffset} from '#lib/services/map/detailsFocusOffset.ts';
 
 export type ObjectDetailsOverlayMode = 'objectView' | 'objectEdit' | 'pointPreview' | 'pointCreate';
 

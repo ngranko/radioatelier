@@ -1,5 +1,5 @@
-import type {LatLngLiteral} from '$lib/interfaces/map';
-import {RevealWatcher} from '$lib/services/map/renderer/dom/revealWatcher';
+import type {LatLngLiteral} from '#lib/interfaces/map.ts';
+import {RevealWatcher} from '#lib/services/map/renderer/dom/revealWatcher.ts';
 import {focusDetailsTarget} from './map.svelte.ts';
 import type {Marker} from './marker';
 

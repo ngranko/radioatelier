@@ -1,6 +1,6 @@
-import {api} from '$convex/_generated/api';
-import type {Id} from '$convex/_generated/dataModel';
 import type {ConvexClient} from 'convex/browser';
+import {api} from '#convex/_generated/api.js';
+import type {Id} from '#convex/_generated/dataModel.js';
 
 type UploadClient = Pick<ConvexClient, 'mutation'>;
 

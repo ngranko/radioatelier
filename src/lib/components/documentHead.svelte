@@ -1,6 +1,6 @@
 <script lang="ts">
     import {page} from '$app/state';
-    import {objectDetailsOverlay} from '$lib/state/objectDetailsOverlay.svelte';
+    import {objectDetailsOverlay} from '#lib/state/objectDetailsOverlay.svelte.ts';
 
     const SITE_TITLE = 'Радиоателье. Архив';
 

@@ -9,9 +9,9 @@
         Footer,
         Cancel,
         Action,
-    } from '$lib/components/ui/alert-dialog';
-    import {buttonVariants} from '$lib/components/ui/button';
-    import {cn} from '$lib/utils.ts';
+    } from '#lib/components/ui/alert-dialog/index.ts';
+    import {buttonVariants} from '#lib/components/ui/button/index.ts';
+    import {cn} from '#lib/utils.ts';
 
     interface Props {
         disabled?: boolean;

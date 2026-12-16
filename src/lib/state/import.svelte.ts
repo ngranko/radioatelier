@@ -1,5 +1,5 @@
-import type {Id} from '$convex/_generated/dataModel';
-import type {ImportJobSnapshot, ImportProviderPayload} from '$lib/interfaces/import.ts';
+import type {Id} from '#convex/_generated/dataModel.js';
+import type {ImportJobSnapshot, ImportProviderPayload} from '#lib/interfaces/import.ts';
 import {
     ImportStepError,
     ImportStepPreview,
@@ -7,8 +7,8 @@ import {
     ImportStepSuccess,
     ImportStepUpload,
     type LineFeedback,
-} from '$lib/interfaces/import.ts';
-import {ImportProvider, type ConvexClientLike} from '$lib/services/importProvider.ts';
+} from '#lib/interfaces/import.ts';
+import {ImportProvider, type ConvexClientLike} from '#lib/services/importProvider.ts';
 
 interface ImportState {
     id: string;

@@ -1,5 +1,5 @@
-import {heightForPosition} from '$lib/components/objectDetails/sheetSnap';
-import type {ObjectDetailsOverlayPosition} from '$lib/state/objectDetailsOverlay.svelte';
+import {heightForPosition} from '#lib/components/objectDetails/sheetSnap.ts';
+import type {ObjectDetailsOverlayPosition} from '#lib/state/objectDetailsOverlay.svelte.ts';
 
 export const DETAILS_OVERLAY_WIDTH = 424;
 const MIN_UNCOVERED_MAP_WIDTH = 400;

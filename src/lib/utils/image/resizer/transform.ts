@@ -1,4 +1,4 @@
-import {EXIF_ORIENTATION} from '$lib/utils/image/resizer/types';
+import {EXIF_ORIENTATION} from '#lib/utils/image/resizer/types.ts';
 
 type Transform = [number, number, number, number, number, number];
 

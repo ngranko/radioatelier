@@ -1,4 +1,4 @@
-import {markerLifecycle} from '$lib/services/map/markerLifecycle';
+import {markerLifecycle} from '#lib/services/map/markerLifecycle.ts';
 
 export class UpdateScheduler {
     private updateInProgress = false;

@@ -1,11 +1,11 @@
 <script lang="ts">
-    import Spinner from '$lib/components/spinner.svelte';
-    import {Button} from '$lib/components/ui/button';
-    import type {SearchResultsListState} from '$lib/services/search/searchResults.svelte';
-    import {searchPointList} from '$lib/state/searchPointList.svelte.ts';
     import CircleAlertIcon from '@lucide/svelte/icons/circle-alert';
     import RotateCwIcon from '@lucide/svelte/icons/rotate-cw';
     import ZoomOutIcon from '@lucide/svelte/icons/zoom-out';
+    import Spinner from '#lib/components/spinner.svelte';
+    import {Button} from '#lib/components/ui/button/index.ts';
+    import type {SearchResultsListState} from '#lib/services/search/searchResults.svelte.ts';
+    import {searchPointList} from '#lib/state/searchPointList.svelte.ts';
     import SearchItemSkeleton from './searchItemSkeleton.svelte';
     import SearchNotice from './searchNotice.svelte';
     import SearchResultsItem from './searchResultsItem.svelte';

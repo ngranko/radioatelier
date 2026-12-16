@@ -1,14 +1,14 @@
 <script lang="ts">
+    import type {Command as CommandPrimitive, Dialog as DialogPrimitive} from 'bits-ui';
+    import type {Snippet} from 'svelte';
     import {
         Root as DialogRoot,
         Header,
         Title,
         Description,
         Content,
-    } from '$lib/components/ui/dialog/index.js';
-    import type {WithoutChildrenOrChild} from '$lib/utils.js';
-    import type {Command as CommandPrimitive, Dialog as DialogPrimitive} from 'bits-ui';
-    import type {Snippet} from 'svelte';
+    } from '#lib/components/ui/dialog/index.js';
+    import type {WithoutChildrenOrChild} from '#lib/utils.js';
     import Command from './command.svelte';
 
     let {

@@ -1,9 +1,9 @@
 <script lang="ts">
-    import type {FlagValues} from '$lib/utils/objectFlags';
     import GhostIcon from '@lucide/svelte/icons/ghost';
     import LockOpenIcon from '@lucide/svelte/icons/lock-open';
     import UserCheckIcon from '@lucide/svelte/icons/user-check';
     import type {Component} from 'svelte';
+    import type {FlagValues} from '#lib/utils/objectFlags.ts';
 
     let {isPublic, isVisited, isRemoved}: FlagValues = $props();
 </script>

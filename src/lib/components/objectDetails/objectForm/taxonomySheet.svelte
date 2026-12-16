@@ -1,16 +1,16 @@
 <script lang="ts">
-    import TaxonomyOptionList, {
-        CREATE_ROW_ID,
-        optionElementId,
-    } from '$lib/components/objectDetails/objectForm/taxonomyOptionList.svelte';
-    import {Button} from '$lib/components/ui/button';
-    import {Input} from '$lib/components/ui/input';
-    import * as Tabs from '$lib/components/ui/tabs';
-    import type {Option} from '$lib/interfaces/option';
     import CheckIcon from '@lucide/svelte/icons/check';
     import {Dialog} from 'bits-ui';
     import {tick} from 'svelte';
     import {toast} from 'svelte-sonner';
+    import TaxonomyOptionList, {
+        CREATE_ROW_ID,
+        optionElementId,
+    } from '#lib/components/objectDetails/objectForm/taxonomyOptionList.svelte';
+    import {Button} from '#lib/components/ui/button/index.ts';
+    import {Input} from '#lib/components/ui/input/index.ts';
+    import * as Tabs from '#lib/components/ui/tabs/index.ts';
+    import type {Option} from '#lib/interfaces/option.ts';
 
     type Section = 'category' | 'tags' | 'privateTags';
 

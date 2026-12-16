@@ -1,19 +1,5 @@
 <script lang="ts">
     import {goto} from '$app/navigation';
-    import {api} from '$convex/_generated/api';
-    import {Root as AvatarRoot, Fallback} from '$lib/components/ui/avatar';
-    import {Button} from '$lib/components/ui/button';
-    import {
-        Root as DropdownMenuRoot,
-        Trigger as DropdownMenuTrigger,
-        Content as DropdownMenuContent,
-        Group,
-        Separator as DropdownMenuSeparator,
-        Item as DropdownMenuItem,
-    } from '$lib/components/ui/dropdown-menu';
-    import LogoutDialog from '$lib/components/userMenu/logoutDialog.svelte';
-    import ThemeMenuRow from '$lib/components/userMenu/themeMenuRow.svelte';
-    import {photoCaptureState} from '$lib/state/photoCapture.svelte';
     import FileInputIcon from '@lucide/svelte/icons/file-input';
     import KeyRoundIcon from '@lucide/svelte/icons/key-round';
     import ListChecksIcon from '@lucide/svelte/icons/list-checks';
@@ -22,6 +8,20 @@
     import TagsIcon from '@lucide/svelte/icons/tags';
     import UserRoundIcon from '@lucide/svelte/icons/user-round';
     import {useQuery} from 'convex-svelte';
+    import {api} from '#convex/_generated/api.js';
+    import {Root as AvatarRoot, Fallback} from '#lib/components/ui/avatar/index.ts';
+    import {Button} from '#lib/components/ui/button/index.ts';
+    import {
+        Root as DropdownMenuRoot,
+        Trigger as DropdownMenuTrigger,
+        Content as DropdownMenuContent,
+        Group,
+        Separator as DropdownMenuSeparator,
+        Item as DropdownMenuItem,
+    } from '#lib/components/ui/dropdown-menu/index.ts';
+    import LogoutDialog from '#lib/components/userMenu/logoutDialog.svelte';
+    import ThemeMenuRow from '#lib/components/userMenu/themeMenuRow.svelte';
+    import {photoCaptureState} from '#lib/state/photoCapture.svelte.ts';
 
     let isLogoutDialogOpen = $state(false);
 

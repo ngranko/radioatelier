@@ -1,8 +1,8 @@
 <script lang="ts">
-    import {Button, buttonVariants} from '$lib/components/ui/button';
-    import {DialogClose, DialogFooter} from '$lib/components/ui/dialog';
-    import {importState, resetImportState} from '$lib/state/import.svelte.ts';
     import CircleXMarkIcon from '@lucide/svelte/icons/circle-x';
+    import {Button, buttonVariants} from '#lib/components/ui/button/index.ts';
+    import {DialogClose, DialogFooter} from '#lib/components/ui/dialog/index.ts';
+    import {importState, resetImportState} from '#lib/state/import.svelte.ts';
 
     function handleReset() {
         resetImportState();

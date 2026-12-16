@@ -1,10 +1,10 @@
 <script lang="ts">
-    import {Button, buttonVariants} from '$lib/components/ui/button';
-    import {DialogClose, DialogFooter} from '$lib/components/ui/dialog';
-    import {importState, resetImportState} from '$lib/state/import.svelte.ts';
     import CheckCircleIcon from '@lucide/svelte/icons/check-circle';
     import CircleXMarkIcon from '@lucide/svelte/icons/circle-x';
     import TriangleAlertIcon from '@lucide/svelte/icons/triangle-alert';
+    import {Button, buttonVariants} from '#lib/components/ui/button/index.ts';
+    import {DialogClose, DialogFooter} from '#lib/components/ui/dialog/index.ts';
+    import {importState, resetImportState} from '#lib/state/import.svelte.ts';
 
     const warningCount = $derived(
         importState.lineFeedback.filter(item => item.severity === 'warning').length,

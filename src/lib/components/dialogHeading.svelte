@@ -1,7 +1,7 @@
 <script lang="ts">
-    import {Title} from '$lib/components/ui/dialog';
-    import {cn} from '$lib/utils.js';
     import type {Component} from 'svelte';
+    import {Title} from '#lib/components/ui/dialog/index.ts';
+    import {cn} from '#lib/utils.js';
 
     interface Props {
         icon: Component<{class?: string}>;

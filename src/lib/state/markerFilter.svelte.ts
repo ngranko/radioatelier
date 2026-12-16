@@ -1,6 +1,6 @@
-import type {Id} from '$convex/_generated/dataModel';
 import posthog from 'posthog-js';
 import {SvelteSet} from 'svelte/reactivity';
+import type {Id} from '#convex/_generated/dataModel.js';
 
 export const MARKER_FILTER_FLAG = 'marker-filter-panel';
 

@@ -1,8 +1,8 @@
-import {cssColorToRgb} from '$lib/services/colorConverter';
-import type {Marker} from '$lib/services/map/marker';
-import type {MarkerIconKey} from '$lib/services/map/markerStyling.data';
-import {PENDING_REVIEW_COLOR} from '$lib/services/map/pendingReviewMark';
-import {GLYPH_VIEWBOX_SIZE, MARKER_GLYPHS} from '$lib/services/map/renderer/gpu/markerIcons';
+import {cssColorToRgb} from '#lib/services/colorConverter.ts';
+import type {Marker} from '#lib/services/map/marker.ts';
+import type {MarkerIconKey} from '#lib/services/map/markerStyling.data.ts';
+import {PENDING_REVIEW_COLOR} from '#lib/services/map/pendingReviewMark.ts';
+import {GLYPH_VIEWBOX_SIZE, MARKER_GLYPHS} from '#lib/services/map/renderer/gpu/markerIcons.ts';
 
 // Every measure below mirrors the DOM marker in renderer/dom/markerAppearance: a 24px disk (w-6 h-6)
 // wearing box-shadow rings, so a promoted DOM marker is indistinguishable from its sprite.

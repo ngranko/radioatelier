@@ -1,12 +1,12 @@
 <script lang="ts">
-    import {categoriesState} from '$lib/state/categories.svelte';
+    import {categoriesState} from '#lib/state/categories.svelte.ts';
     import {
         pruneFilterSelection,
         selectedFilterCount,
         type FilterOption,
-    } from '$lib/state/markerFilter.svelte';
-    import {privateTagsState} from '$lib/state/privateTags.svelte';
-    import {tagsState} from '$lib/state/tags.svelte';
+    } from '#lib/state/markerFilter.svelte.ts';
+    import {privateTagsState} from '#lib/state/privateTags.svelte.ts';
+    import {tagsState} from '#lib/state/tags.svelte.ts';
     import MarkerFilterPanel from './markerFilterPanel.svelte';
 
     const categories = $derived<FilterOption[]>(

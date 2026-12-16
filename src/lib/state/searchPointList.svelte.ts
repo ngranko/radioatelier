@@ -1,7 +1,7 @@
-import type KeyVal from '$lib/interfaces/keyVal';
-import type {Location} from '$lib/interfaces/location';
-import type {SearchPointListItem} from '$lib/interfaces/object';
 import {untrack} from 'svelte';
+import type KeyVal from '#lib/interfaces/keyVal.ts';
+import type {Location} from '#lib/interfaces/location.ts';
+import type {SearchPointListItem} from '#lib/interfaces/object.ts';
 
 export const searchPointList = $state<KeyVal<SearchPointListItem>>({});
 

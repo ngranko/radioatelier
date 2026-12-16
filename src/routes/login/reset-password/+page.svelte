@@ -1,10 +1,10 @@
 <script lang="ts">
     import {goto} from '$app/navigation';
     import {page} from '$app/state';
-    import {Button} from '$lib/components/ui/button';
-    import {normalizeRef} from '$lib/utils';
     import LockIcon from '@lucide/svelte/icons/lock';
     import {useClerkContext} from 'svelte-clerk';
+    import {Button} from '#lib/components/ui/button/index.ts';
+    import {normalizeRef} from '#lib/utils.ts';
     import Logo from '../logo.svelte';
 
     const ctx = useClerkContext();

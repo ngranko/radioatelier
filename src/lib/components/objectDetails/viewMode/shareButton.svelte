@@ -1,8 +1,8 @@
 <script lang="ts">
-    import {Button} from '$lib/components/ui/button';
-    import {shareLink} from '$lib/utils/share';
     import Share2Icon from '@lucide/svelte/icons/share-2';
     import {toast} from 'svelte-sonner';
+    import {Button} from '#lib/components/ui/button/index.ts';
+    import {shareLink} from '#lib/utils/share.ts';
 
     interface Props {
         id: string;

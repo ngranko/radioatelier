@@ -1,16 +1,16 @@
 <script lang="ts">
-    import {api} from '$convex/_generated/api';
-    import type {Id} from '$convex/_generated/dataModel';
-    import CategoryBadge from '$lib/components/categoryBadge.svelte';
-    import TaxonomySheet from '$lib/components/objectDetails/objectForm/taxonomySheet.svelte';
-    import TagChip from '$lib/components/tagChip.svelte';
-    import {categoriesState} from '$lib/state/categories.svelte';
-    import {privateTagsState} from '$lib/state/privateTags.svelte';
-    import {tagsState} from '$lib/state/tags.svelte';
-    import {cn} from '$lib/utils.js';
     import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
     import {useConvexClient} from 'convex-svelte';
     import {tick} from 'svelte';
+    import {api} from '#convex/_generated/api.js';
+    import type {Id} from '#convex/_generated/dataModel.js';
+    import CategoryBadge from '#lib/components/categoryBadge.svelte';
+    import TaxonomySheet from '#lib/components/objectDetails/objectForm/taxonomySheet.svelte';
+    import TagChip from '#lib/components/tagChip.svelte';
+    import {categoriesState} from '#lib/state/categories.svelte.ts';
+    import {privateTagsState} from '#lib/state/privateTags.svelte.ts';
+    import {tagsState} from '#lib/state/tags.svelte.ts';
+    import {cn} from '#lib/utils.js';
 
     type Section = 'category' | 'tags' | 'privateTags';
 

@@ -1,27 +1,27 @@
 <script lang="ts">
-    import StreetView from '$lib/components/map/streetView.svelte';
-    import type {Location} from '$lib/interfaces/location';
-    import type {MapProvider} from '$lib/interfaces/map';
+    import {onMount, onDestroy} from 'svelte';
+    import StreetView from '#lib/components/map/streetView.svelte';
+    import type {Location} from '#lib/interfaces/location.ts';
+    import type {MapProvider} from '#lib/interfaces/map.ts';
     import {
         getInitialCenter,
         startWatchingPosition,
         stopWatchingPosition,
-    } from '$lib/services/map/geolocation';
+    } from '#lib/services/map/geolocation.ts';
     import {
         MAP_CLICK_DEBOUNCE_MS,
         MapClickTimeout,
         takePairedRendererClick,
-    } from '$lib/services/map/mapClick';
-    import {notifyFocusableMarkerShown} from '$lib/services/map/markerFocus';
-    import {MarkerManager} from '$lib/services/map/markerManager';
-    import {PointerDragZoomController} from '$lib/services/map/pointerDragZoom';
-    import {GpuHybridRenderer} from '$lib/services/map/providers/google/gpuHybridRenderer';
-    import {GoogleMapsProvider} from '$lib/services/map/providers/google/provider';
-    import {cancelActiveMarkerHold} from '$lib/services/map/renderer/markerHold';
-    import {focusObjectSelection} from '$lib/services/objectSelection';
-    import {mapState} from '$lib/state/map.svelte';
-    import {objectDetailsOverlay} from '$lib/state/objectDetailsOverlay.svelte';
-    import {onMount, onDestroy} from 'svelte';
+    } from '#lib/services/map/mapClick.ts';
+    import {notifyFocusableMarkerShown} from '#lib/services/map/markerFocus.ts';
+    import {MarkerManager} from '#lib/services/map/markerManager.ts';
+    import {PointerDragZoomController} from '#lib/services/map/pointerDragZoom.ts';
+    import {GpuHybridRenderer} from '#lib/services/map/providers/google/gpuHybridRenderer.ts';
+    import {GoogleMapsProvider} from '#lib/services/map/providers/google/provider.ts';
+    import {cancelActiveMarkerHold} from '#lib/services/map/renderer/markerHold.ts';
+    import {focusObjectSelection} from '#lib/services/objectSelection.ts';
+    import {mapState} from '#lib/state/map.svelte.ts';
+    import {objectDetailsOverlay} from '#lib/state/objectDetailsOverlay.svelte.ts';
 
     interface Props {
         onClick?(location: Location): void;

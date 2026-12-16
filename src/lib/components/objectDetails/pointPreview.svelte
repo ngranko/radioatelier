@@ -1,14 +1,14 @@
 <script lang="ts">
-    import {PEEK_SCROLL_LOCK} from '$lib/components/objectDetails/expandOnSwipeUp';
-    import Address from '$lib/components/objectDetails/viewMode/address.svelte';
-    import {Button} from '$lib/components/ui/button';
-    import type {PointPreviewDetails} from '$lib/interfaces/object.ts';
+    import PlusIcon from '@lucide/svelte/icons/plus';
+    import {PEEK_SCROLL_LOCK} from '#lib/components/objectDetails/expandOnSwipeUp.ts';
+    import Address from '#lib/components/objectDetails/viewMode/address.svelte';
+    import {Button} from '#lib/components/ui/button/index.ts';
+    import type {PointPreviewDetails} from '#lib/interfaces/object.ts';
     import {
         objectDetailsOverlay,
         showPointCreateOverlay,
-    } from '$lib/state/objectDetailsOverlay.svelte.js';
-    import {cn} from '$lib/utils';
-    import PlusIcon from '@lucide/svelte/icons/plus';
+    } from '#lib/state/objectDetailsOverlay.svelte.js';
+    import {cn} from '#lib/utils.ts';
     import NavigationActions from './viewMode/navigationActions.svelte';
 
     interface Props {
@@ -17,7 +17,9 @@
 
     let {details}: Props = $props();
 
-    const isAddressTitle = $derived(!details.name && details.type === 'map' && Boolean(details.address));
+    const isAddressTitle = $derived(
+        !details.name && details.type === 'map' && Boolean(details.address),
+    );
     const title = $derived(
         details.name || (isAddressTitle ? details.address : '') || 'Новая точка',
     );

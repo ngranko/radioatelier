@@ -1,8 +1,11 @@
 <script lang="ts">
-    import CloseConfirmDialog from '$lib/components/objectDetails/closeConfirmDialog.svelte';
-    import {Button} from '$lib/components/ui/button';
-    import {LAST_ACTION_ESCAPE_PRIORITY, registerEscapeCloseHandler} from '$lib/utils/escapeClose';
     import {onMount} from 'svelte';
+    import CloseConfirmDialog from '#lib/components/objectDetails/closeConfirmDialog.svelte';
+    import {Button} from '#lib/components/ui/button/index.ts';
+    import {
+        LAST_ACTION_ESCAPE_PRIORITY,
+        registerEscapeCloseHandler,
+    } from '#lib/utils/escapeClose.ts';
 
     interface Props {
         isConfirmationRequired?: boolean;

@@ -1,10 +1,10 @@
 <script lang="ts">
-    import {animateModeSwitch} from '$lib/components/objectDetails/modeTransition';
-    import {Button} from '$lib/components/ui/button';
-    import type {Permissions} from '$lib/interfaces/permissions';
-    import {enterEditMode, objectDetailsOverlay} from '$lib/state/objectDetailsOverlay.svelte';
     import PenIcon from '@lucide/svelte/icons/pen';
     import UserPenIcon from '@lucide/svelte/icons/user-pen';
+    import {animateModeSwitch} from '#lib/components/objectDetails/modeTransition.ts';
+    import {Button} from '#lib/components/ui/button/index.ts';
+    import type {Permissions} from '#lib/interfaces/permissions.ts';
+    import {enterEditMode, objectDetailsOverlay} from '#lib/state/objectDetailsOverlay.svelte.ts';
     import NavigationActions from './navigationActions.svelte';
     import ShareButton from './shareButton.svelte';
 

@@ -1,9 +1,9 @@
 <script lang="ts">
-    import type {Id} from '$convex/_generated/dataModel';
-    import Form from '$lib/components/objectDetails/objectForm/form.svelte';
-    import LightForm from '$lib/components/objectDetails/objectForm/lightForm.svelte';
-    import type {Object} from '$lib/interfaces/object';
-    import type {Permissions} from '$lib/interfaces/permissions';
+    import type {Id} from '#convex/_generated/dataModel.js';
+    import Form from '#lib/components/objectDetails/objectForm/form.svelte';
+    import LightForm from '#lib/components/objectDetails/objectForm/lightForm.svelte';
+    import type {Object} from '#lib/interfaces/object.ts';
+    import type {Permissions} from '#lib/interfaces/permissions.ts';
 
     interface Props {
         initialValues: Object;

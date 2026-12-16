@@ -1,15 +1,15 @@
 <script lang="ts">
-    import {api} from '$convex/_generated/api';
-    import {Button} from '$lib/components/ui/button';
-    import type {SearchPreviewResponsePayload} from '$lib/interfaces/object';
-    import {objectDetailsOverlay} from '$lib/state/objectDetailsOverlay.svelte';
-    import {searchState} from '$lib/state/search.svelte';
     import CircleAlertIcon from '@lucide/svelte/icons/circle-alert';
     import RotateCwIcon from '@lucide/svelte/icons/rotate-cw';
     import ZoomOutIcon from '@lucide/svelte/icons/zoom-out';
     import {useConvexClient} from 'convex-svelte';
     import {cubicInOut} from 'svelte/easing';
     import {fade} from 'svelte/transition';
+    import {api} from '#convex/_generated/api.js';
+    import {Button} from '#lib/components/ui/button/index.ts';
+    import type {SearchPreviewResponsePayload} from '#lib/interfaces/object.ts';
+    import {objectDetailsOverlay} from '#lib/state/objectDetailsOverlay.svelte.ts';
+    import {searchState} from '#lib/state/search.svelte.ts';
     import LoadMoreButton from './loadMoreButton.svelte';
     import {focusSearchResults} from './resultFocus';
     import SearchItemSkeleton from './searchItemSkeleton.svelte';

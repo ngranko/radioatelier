@@ -1,4 +1,4 @@
-import type {LatLngLiteral} from '$lib/interfaces/map';
+import type {LatLngLiteral} from '#lib/interfaces/map.ts';
 
 const EARTH_RADIUS_M = 6371008.8;
 
