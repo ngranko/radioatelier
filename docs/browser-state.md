@@ -52,4 +52,4 @@ Separately, the map starts one `navigator.geolocation.watchPosition` subscriptio
 
 `src/lib/utils/motion.ts` makes shared side-panel transitions instantaneous under reduced-motion preferences. Gesture haptics use a 12 ms vibration only when `navigator.vibrate` exists. These helpers do not imply that every animation uses reduced-motion handling.
 
-The app shell also suppresses page-level pinch and double-tap zoom; map gestures are implemented separately. See [Map architecture](map-architecture.md#focus-and-gestures) and [Object details overlay](object-details-overlay.md).
+The app shell also suppresses page-level pinch zoom, and `touch-action: manipulation` in `app.css` turns off double-tap zoom without cancelling quick taps in a row; map gestures are implemented separately. See [Map architecture](map-architecture.md#focus-and-gestures) and [Object details overlay](object-details-overlay.md).
