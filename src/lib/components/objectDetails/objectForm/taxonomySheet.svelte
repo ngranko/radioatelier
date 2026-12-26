@@ -133,16 +133,18 @@
     function apply(id: string) {
         select(id);
         query = '';
-        // the toggled option is re-sorted into or out of the pinned block, so the cursor
-        // follows the option itself rather than the row it used to sit on
-        void tick().then(() =>
-            moveCursorTo(
-                Math.max(
-                    matches.findIndex(option => option.id === id),
-                    0,
+        // a picked option is re-sorted into the pinned block and the cursor follows it there; a
+        // dropped one leaves the block, and following it would scroll away from the other picks
+        if (selectedIds.includes(id)) {
+            void tick().then(() =>
+                moveCursorTo(
+                    Math.max(
+                        matches.findIndex(option => option.id === id),
+                        0,
+                    ),
                 ),
-            ),
-        );
+            );
+        }
         // after the selection the field is emptied and focused again, ready for the next query.
         returnFocusToQuery();
     }
