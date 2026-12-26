@@ -61,7 +61,7 @@ A GPU marker temporarily gains a DOM copy when focused or held for dragging. The
 
 Repositioning requires an owner-draggable marker. `MarkerHold` arms after 350 ms within an 8 px tolerance and cancels on release, larger movement, a second pointer, wheel input, or lost window/tab focus. Map gestures also cancel active holds. `saveReposition` persists the move, restores the previous position on failure, and offers a 10-second undo action after success.
 
-Map clicks wait 300 ms before opening a point preview. GPU picking pairs renderer clicks with Google Maps clicks so selecting a sprite does not also create a point. Double-tap drag-zoom suppresses point creation as well.
+Map clicks wait 300 ms before opening a point preview. GPU picking pairs renderer clicks with Google Maps clicks so selecting a sprite does not also create a point. Double-tap drag-zoom suppresses point creation as well. `DoubleTapDetector` pairs two taps only within that same 300 ms and 40 px of each other, so a tap the map has already acted on, a pan, a hold or a pinch never starts a zoom.
 
 ## Animation ownership
 
