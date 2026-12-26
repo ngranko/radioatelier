@@ -31,14 +31,14 @@
     import type {LooseObject, ObjectImage} from '#lib/interfaces/object.ts';
     import {schema, toFormDefaults} from '#lib/schema/objectSchema.ts';
     import {uploadImage} from '#lib/services/imageUpload.ts';
+    import {dismissDeletedObject} from '#lib/services/objectSelection.ts';
     import {
         objectDetailsOverlay,
         returnToPointPreview,
         returnToViewMode,
         showLoadingDetailsOverlay,
     } from '#lib/state/objectDetailsOverlay.svelte.ts';
-    import {getActiveSearchUrl} from '#lib/state/search.svelte.ts';
-    import {removeSearchPoint, removeSearchPointsAt} from '#lib/state/searchPointList.svelte.ts';
+    import {removeSearchPointsAt} from '#lib/state/searchPointList.svelte.ts';
     import {cn} from '#lib/utils.ts';
     import {describeValidationFailure, getErrorArray} from '#lib/utils/formErrors.ts';
     import {resizeImage} from '#lib/utils/imageResizer.ts';
@@ -115,7 +115,7 @@
                 submitToastId = undefined;
 
                 if (lastAction === 'delete' && result.data?.id) {
-                    handleDeleteSuccess(result.data.id);
+                    void dismissDeletedObject(result.data.id);
                 }
 
                 if (lastAction === 'save' && result.data?.id) {
@@ -269,12 +269,6 @@
         }
 
         removeSearchPointsAt({lat: point.latitude, lng: point.longitude});
-    }
-
-    function handleDeleteSuccess(id: string) {
-        removeSearchPoint(id);
-
-        goto(getActiveSearchUrl());
     }
 </script>
 

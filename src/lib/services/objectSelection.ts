@@ -90,13 +90,19 @@ export function focusObjectSelection() {
 export async function closeDeletedObject(id: Id<'objects'>, client: Pick<ConvexClient, 'query'>) {
     // A failed details query can also mean broken relations; verify deletion before closing.
     const object = await client.query(api.objects.resolveShareId, {id});
-    // Checked after the lookup because the viewer may select something else while it is in flight.
-    if (object || !isSelected(id)) {
-        return;
+    if (!object) {
+        await dismissDeletedObject(id);
     }
+}
+
+export async function dismissDeletedObject(id: Id<'objects'>) {
     removeSearchPoint(id);
     if (sharedMarker.object?.id === id) {
         clearSharedMarker();
+    }
+    // The viewer may have selected something else while the deletion was in flight.
+    if (!isSelected(id)) {
+        return;
     }
     closeObjectSelection();
     await goto(getActiveSearchUrl(), {replace: true});
