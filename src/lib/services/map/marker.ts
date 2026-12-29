@@ -8,6 +8,7 @@ export class Marker {
     public unsubPointerMove?: () => void;
     public unsubPointerUp?: () => void;
     public isDragged = false;
+    public isFilteredOut = false;
     private isVisited = false;
     private isRemoved = false;
     private isPendingReview = false;

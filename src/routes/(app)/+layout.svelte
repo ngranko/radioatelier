@@ -16,7 +16,6 @@
     import Marker from '#lib/components/map/marker.svelte';
     import OrientationButton from '#lib/components/map/orientationButton.svelte';
     import PositionButton from '#lib/components/map/positionButton.svelte';
-    import MarkerFilter from '#lib/components/markerFilter/markerFilter.svelte';
     import CapturePinHint from '#lib/components/photoCapture/capturePinHint.svelte';
     import PhotoCaptureButton from '#lib/components/photoCapture/photoCaptureButton.svelte';
     import PhotoCaptureFeedback from '#lib/components/photoCapture/photoCaptureFeedback.svelte';
@@ -27,11 +26,7 @@
     import {setCategories} from '#lib/state/categories.svelte.ts';
     import {createDraftState} from '#lib/state/createDraft.svelte.ts';
     import {mapState} from '#lib/state/map.svelte.ts';
-    import {
-        closeMarkerFilter,
-        markerFilterState,
-        watchMarkerFilterFlag,
-    } from '#lib/state/markerFilter.svelte.ts';
+    import {closeMarkerFilter, watchMarkerFilterFlag} from '#lib/state/markerFilter.svelte.ts';
     import {
         objectDetailsOverlay,
         setOverlayAddressLoading,
@@ -132,10 +127,6 @@
     {/if}
     <UserMenu />
 </div>
-
-{#if markerFilterState.isEnabled && mapState.isReady && clerkCtx.auth.userId && !objectDetailsOverlay.isOpen}
-    <MarkerFilter />
-{/if}
 
 <Map onClick={handleMapClick} />
 

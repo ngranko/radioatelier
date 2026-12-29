@@ -7,13 +7,16 @@
     import type {Id} from '#convex/_generated/dataModel.js';
     import FirstRunHint from '#lib/components/map/firstRunHint.svelte';
     import Marker from '#lib/components/map/marker.svelte';
+    import MarkerFilter from '#lib/components/markerFilter/markerFilter.svelte';
     import ObjectDetails from '#lib/components/objectDetails/objectDetails.svelte';
     import type {MarkerListItem} from '#lib/interfaces/marker.ts';
     import type {Object as ObjectType} from '#lib/interfaces/object.ts';
     import {markerIconMap, type MarkerIconKey} from '#lib/services/map/markerStyling.js';
+    import {collectFilteredOutIds} from '#lib/services/markerFilter.ts';
     import {categoriesState} from '#lib/state/categories.svelte.js';
     import {createDraftState} from '#lib/state/createDraft.svelte.ts';
     import {mapState} from '#lib/state/map.svelte.ts';
+    import {markerFilterState} from '#lib/state/markerFilter.svelte.ts';
     import {
         objectDetailsOverlay,
         closeDetailsOverlay,
@@ -47,6 +50,11 @@
     const visitedObjectIds = useQuery(
         api.markers.listVisitedIds,
         () => (authUserId ? {authUserId} : 'skip'),
+        () => ({keepPreviousData: true}),
+    );
+    const objectPrivateTags = useQuery(
+        api.markers.listPrivateTags,
+        () => (authUserId && markerFilterState.isEnabled ? {authUserId} : 'skip'),
         () => ({keepPreviousData: true}),
     );
 
@@ -119,6 +127,15 @@
         return catalogMarkers;
     });
 
+    const privateTagIdsByObject = $derived(
+        new Map(objectPrivateTags.data?.map(row => [row.objectId, row.privateTagIds])),
+    );
+    const filteredOutIds = $derived(
+        markerFilterState.isEnabled
+            ? collectFilteredOutIds(markerPoints, markerFilterState.selected, privateTagIdsByObject)
+            : new Set<Id<'objects'>>(),
+    );
+
     const showOverlay = $derived(
         objectDetailsOverlay.isOpen || (page.data.isServerRequest && disableOverlayIntro),
     );
@@ -182,6 +199,7 @@
             latitude: renderedObject.latitude,
             longitude: renderedObject.longitude,
             categoryId: renderedObject.category.id,
+            tagIds: renderedObject.tags.map(tag => tag.id),
             isRemoved: renderedObject.isRemoved,
             isPublic: renderedObject.isPublic,
             isOwner: renderedObject.isOwner,
@@ -204,6 +222,10 @@
 </script>
 
 {@render children?.()}
+
+{#if markerFilterState.isEnabled && mapState.isReady && ctx.auth.userId && !objectDetailsOverlay.isOpen}
+    <MarkerFilter total={markerPoints.length} shown={markerPoints.length - filteredOutIds.size} />
+{/if}
 
 {#if showFirstRunHint}
     <FirstRunHint />
@@ -236,6 +258,8 @@
                 isVisited={point.isVisited}
                 isRemoved={point.isRemoved}
                 isPendingReview={point.isPendingReview}
+                isFilteredOut={filteredOutIds.has(point.id) &&
+                    point.id !== objectDetailsOverlay.detailsId}
                 isDraggable={point.isOwner}
                 icon={markerIcon.component}
                 iconKey={category.markerIcon as MarkerIconKey}

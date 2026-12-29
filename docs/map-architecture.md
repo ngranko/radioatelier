@@ -26,14 +26,15 @@ Convex marker catalog + visited IDs
 
 ## Catalog and personal state
 
-The full-list layout subscribes to two authenticated Convex queries:
+The full-list layout subscribes to three authenticated Convex queries:
 
 - `markers.list` reads the user's private markers and all public markers from the compact `markers` table.
 - `markers.listVisitedIds` reads the user's visited object IDs from `userVisitedChunks`.
+- `markers.listPrivateTags` reads which of the user's private tags each object carries, only while the [marker filter](#marker-filter) is enabled.
 
 The layout merges visited IDs into the catalog. Keeping them separate prevents a visit toggle from invalidating the entire marker payload. Category colors and icons come from the merged [category settings](category-settings.md). `markers.list` also reports `isPendingReview`, true only for the owner: DOM markers and GPU sprites draw it as an amber dot on the ring. See [Photo captures](photo-captures.md#pending-review).
 
-Both queries pass the Clerk user ID, which the backend checks against the session. `keepPreviousData` retains results during reconnects; client identity and `isStale` guards decide when those results can render. The layout waits for usable visited data before rendering the merged list. Neither query seeds an empty initial result, so first-load state remains distinguishable from an empty catalog.
+All three pass the Clerk user ID, which the backend checks against the session. `keepPreviousData` retains results during reconnects; client identity and `isStale` guards decide when those results can render. The layout waits for usable visited data before rendering the merged list. No query seeds an empty initial result, so first-load state remains distinguishable from an empty catalog.
 
 An active object can supply a temporary list entry while its catalog row catches up, if the viewer owns it or is signed in and it is public. Anonymous viewers and non-owner private-link recipients use a separate `share` marker. Share IDs use a `share-` prefix to avoid collisions.
 
@@ -44,6 +45,16 @@ This is a full accessible-catalog subscription, not a viewport query. [Collectio
 `GpuHybridRenderer` draws archive markers as composite Deck.gl sprites at every zoom level and service markers as DOM markers. `MarkerManager.syncRendererWithViewport` resyncs the sprite data on map idle.
 
 Service markers are `search`, `share`, and `draft`. `list` and `map` use the archive renderer. Every source except `share` participates in viewport selection.
+
+## Marker filter
+
+The panel in `src/lib/components/markerFilter/` selects categories, tags, and private tags. `collectFilteredOutIds` in `src/lib/services/markerFilter.ts` accepts any selected option within a kind and requires a match in every kind that has a selection. The panel's totals cover the whole accessible catalog, not the viewport.
+
+Filtering applies to archive markers only; search, share, and draft markers stay. The object open in the details overlay also stays until the overlay closes.
+
+Filtered markers remain registered and mounted. `MarkerManager.setFilteredOut` flags them and the GPU renderer skips flagged sprites. Unmounting them instead would break search pins, which borrow an archive marker's ID and restore that marker when they leave.
+
+The selection lives in memory and resets on reload. A [feature flag](analytics.md#marker-filter-feature-flag) gates the filter.
 
 ## Viewport updates
 

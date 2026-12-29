@@ -169,7 +169,7 @@ export class GpuMarkerRenderer implements MarkerRenderer {
 
     private *renderedMarkers(): Iterable<Marker> {
         for (const marker of this.markers) {
-            if (marker !== this.excludedMarker) {
+            if (marker !== this.excludedMarker && !marker.isFilteredOut) {
                 yield marker;
             }
         }

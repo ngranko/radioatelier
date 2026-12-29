@@ -68,6 +68,23 @@ describe('MarkerManager', () => {
         expect([...syncAll.mock.calls[0][0]]).toEqual([marker]);
     });
 
+    it('filters the archive marker rather than the search pin that borrowed its id', () => {
+        const {renderer, syncAll} = makeRenderer();
+        const manager = new MarkerManager(makeProvider(), renderer);
+        const position = {lat: 1, lng: 2};
+        const archived = manager.addMarker('marker', position, markerOptions) as Marker;
+        const pin = manager.addMarker('marker', position, {...markerOptions, source: 'search'});
+
+        manager.setFilteredOut(archived, true);
+        expect(pin?.isFilteredOut).toBe(false);
+
+        manager.removeMarker('marker', pin as Marker);
+        manager.syncRendererWithViewport();
+
+        expect([...syncAll.mock.calls[0][0]]).toEqual([archived]);
+        expect(archived.isFilteredOut).toBe(true);
+    });
+
     it('repaints a marker whose category style changed and skips an unchanged one', () => {
         const {renderer, applyState} = makeRenderer();
         const manager = new MarkerManager(makeProvider(), renderer);
