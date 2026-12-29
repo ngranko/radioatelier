@@ -102,6 +102,38 @@ describe('GpuMarkerRenderer', () => {
         renderer.destroy();
     });
 
+    it('leaves a filtered-out marker undrawn until the filter lets it back', () => {
+        const {frames, setLayers, overlay} = overlayHarness();
+        const renderer = new GpuMarkerRenderer(overlay, vi.fn());
+        const filtered = marker();
+        filtered.isFilteredOut = true;
+        renderer.syncAll([filtered, marker()]);
+        flush(frames);
+        expect(layerLength(setLayers, 'gpu-marker')).toBe(1);
+
+        filtered.isFilteredOut = false;
+        renderer.applyState(filtered);
+        flush(frames);
+
+        expect(layerLength(setLayers, 'gpu-marker')).toBe(2);
+        renderer.destroy();
+    });
+
+    it('removes a filtered-out marker without flashing its exit animation', () => {
+        const {frames, setLayers, overlay} = overlayHarness();
+        const renderer = new GpuMarkerRenderer(overlay, vi.fn());
+        const filtered = marker();
+        filtered.isFilteredOut = true;
+        renderer.ensureCreated(filtered);
+        flush(frames);
+
+        renderer.remove(filtered);
+        flush(frames);
+
+        expect(layerLength(setLayers, 'gpu-marker-exit')).toBe(0);
+        renderer.destroy();
+    });
+
     it('leaves the exit to the DOM twin when the marker was promoted', () => {
         const {frames, setLayers, overlay} = overlayHarness();
         const renderer = new GpuMarkerRenderer(overlay, vi.fn());

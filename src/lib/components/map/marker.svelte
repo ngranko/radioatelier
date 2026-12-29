@@ -21,6 +21,7 @@
         isRemoved?: boolean;
         isVisited?: boolean;
         isPendingReview?: boolean;
+        isFilteredOut?: boolean;
         icon: MarkerIcon;
         iconKey?: MarkerIconKey;
         iconClassName?: string;
@@ -38,6 +39,7 @@
         isRemoved = false,
         isVisited = false,
         isPendingReview = false,
+        isFilteredOut = false,
         icon,
         iconKey,
         iconClassName = '',
@@ -79,6 +81,12 @@
             return;
         }
         mapState.markerManager.updateMarkerStyle(markerId, {icon, iconKey, iconClassName, color});
+    });
+
+    $effect(() => {
+        if (marker) {
+            mapState.markerManager?.setFilteredOut(marker, isFilteredOut);
+        }
     });
 
     $effect(() => {

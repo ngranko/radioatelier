@@ -26,7 +26,6 @@
         categories: FilterOption[];
         tags: FilterOption[];
         privateTags: FilterOption[];
-        // live counts — wire to the real marker totals later
         total: number;
         shown: number;
     }

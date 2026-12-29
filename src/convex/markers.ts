@@ -1,14 +1,11 @@
 import {v} from 'convex/values';
-import {query} from './_generated/server';
+import {query, type QueryCtx} from './_generated/server';
 import {getCurrentUserOrThrow} from './users';
 
 export const list = query({
     args: {authUserId: v.string()},
     handler: async (ctx, {authUserId}) => {
-        const user = await getCurrentUserOrThrow(ctx);
-        if (user.externalId !== authUserId) {
-            throw new Error('Marker query user does not match the authenticated user');
-        }
+        const user = await requireMatchingUser(ctx, authUserId);
 
         const userMarkers = await ctx.db
             .query('markers')
@@ -28,6 +25,7 @@ export const list = query({
             longitude: item.longitude,
             isRemoved: item.isRemoved,
             categoryId: item.categoryId,
+            tagIds: item.tagIds,
             isPublic: item.isPublic,
             isOwner: item.createdById === user._id,
             isPendingReview: item.createdById === user._id && item.isPendingReview,
@@ -38,10 +36,7 @@ export const list = query({
 export const listVisitedIds = query({
     args: {authUserId: v.string()},
     handler: async (ctx, {authUserId}) => {
-        const user = await getCurrentUserOrThrow(ctx);
-        if (user.externalId !== authUserId) {
-            throw new Error('Marker query user does not match the authenticated user');
-        }
+        const user = await requireMatchingUser(ctx, authUserId);
 
         const visitedData = await ctx.db
             .query('userVisitedChunks')
@@ -51,3 +46,27 @@ export const listVisitedIds = query({
         return visitedData.flatMap(item => item.visitedObjectIds);
     },
 });
+
+export const listPrivateTags = query({
+    args: {authUserId: v.string()},
+    handler: async (ctx, {authUserId}) => {
+        const user = await requireMatchingUser(ctx, authUserId);
+
+        const rows = await ctx.db
+            .query('objectPrivateTags')
+            .withIndex('byUserId', q => q.eq('userId', user._id))
+            .collect();
+
+        return rows
+            .filter(row => row.privateTagIds.length > 0)
+            .map(row => ({objectId: row.objectId, privateTagIds: row.privateTagIds}));
+    },
+});
+
+async function requireMatchingUser(ctx: QueryCtx, authUserId: string) {
+    const user = await getCurrentUserOrThrow(ctx);
+    if (user.externalId !== authUserId) {
+        throw new Error('Marker query user does not match the authenticated user');
+    }
+    return user;
+}

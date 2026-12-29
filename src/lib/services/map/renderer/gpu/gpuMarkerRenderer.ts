@@ -51,7 +51,7 @@ export class GpuMarkerRenderer implements MarkerRenderer {
         if (this.excludedMarker === marker) {
             // The DOM twin owns this one's exit; a sprite copy would animate on top of it.
             this.excludedMarker = undefined;
-        } else {
+        } else if (!marker.isFilteredOut) {
             this.exitTracker.keep(marker);
         }
         this.scheduleRender();
@@ -169,7 +169,7 @@ export class GpuMarkerRenderer implements MarkerRenderer {
 
     private *renderedMarkers(): Iterable<Marker> {
         for (const marker of this.markers) {
-            if (marker !== this.excludedMarker) {
+            if (marker !== this.excludedMarker && !marker.isFilteredOut) {
                 yield marker;
             }
         }

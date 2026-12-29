@@ -36,6 +36,7 @@ export interface MarkerListItem {
     latitude: number;
     longitude: number;
     categoryId: Id<'categories'>;
+    tagIds: Id<'tags'>[];
     isRemoved: boolean;
     isPublic: boolean;
     isOwner: boolean;

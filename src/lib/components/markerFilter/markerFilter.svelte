@@ -1,13 +1,16 @@
 <script lang="ts">
     import {categoriesState} from '#lib/state/categories.svelte.ts';
-    import {
-        pruneFilterSelection,
-        selectedFilterCount,
-        type FilterOption,
-    } from '#lib/state/markerFilter.svelte.ts';
+    import {pruneFilterSelection, type FilterOption} from '#lib/state/markerFilter.svelte.ts';
     import {privateTagsState} from '#lib/state/privateTags.svelte.ts';
     import {tagsState} from '#lib/state/tags.svelte.ts';
     import MarkerFilterPanel from './markerFilterPanel.svelte';
+
+    interface Props {
+        total: number;
+        shown: number;
+    }
+
+    let {total, shown}: Props = $props();
 
     const categories = $derived<FilterOption[]>(
         Object.values(categoriesState.categories)
@@ -27,14 +30,6 @@
         pruneFilterSelection('tags', tags);
         pruneFilterSelection('privateTags', privateTags);
     });
-
-    // TODO(wire): replace with real visible-marker totals once filtering is implemented.
-    const STUB_TOTAL = 137;
-    const shown = $derived(
-        selectedFilterCount() > 0
-            ? Math.max(1, STUB_TOTAL - selectedFilterCount() * 9)
-            : STUB_TOTAL,
-    );
 </script>
 
-<MarkerFilterPanel {categories} {tags} {privateTags} total={STUB_TOTAL} {shown} />
+<MarkerFilterPanel {categories} {tags} {privateTags} {total} {shown} />

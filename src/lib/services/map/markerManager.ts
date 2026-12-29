@@ -112,6 +112,16 @@ export class MarkerManager {
         this.renderer.applyState(marker);
     }
 
+    /** Takes the marker itself: while a search pin borrows the id, an id lookup would find the pin. */
+    public setFilteredOut(marker: Marker, isFilteredOut: boolean) {
+        if (marker.isFilteredOut === isFilteredOut) {
+            return;
+        }
+
+        marker.isFilteredOut = isFilteredOut;
+        this.renderer.applyState(marker);
+    }
+
     /** Sprites read their coordinates at render time, so a moved marker needs a re-render too. */
     public moveMarker(id: MarkerId, position: LatLngLiteral) {
         const marker = this.repo.get(id);
