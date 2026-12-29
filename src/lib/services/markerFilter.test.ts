@@ -39,4 +39,14 @@ describe('collectFilteredOutIds', () => {
     it('matches private tags through the per-viewer map', () => {
         expect(collect({privateTags: ['favourite']})).toEqual(['sign', 'plainSign']);
     });
+
+    it('ignores private tags until their assignments load', () => {
+        const selected = {
+            categories: new Set(['signs']),
+            tags: new Set(),
+            privateTags: new Set(['favourite']),
+        } as unknown as MarkerFilterSelection;
+
+        expect([...collectFilteredOutIds(points, selected, undefined)]).toEqual(['mosaic']);
+    });
 });

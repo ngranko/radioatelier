@@ -128,7 +128,8 @@
     });
 
     const privateTagIdsByObject = $derived(
-        new Map(objectPrivateTags.data?.map(row => [row.objectId, row.privateTagIds])),
+        objectPrivateTags.data &&
+            new Map(objectPrivateTags.data.map(row => [row.objectId, row.privateTagIds])),
     );
     const filteredOutIds = $derived(
         markerFilterState.isEnabled

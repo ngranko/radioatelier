@@ -9,16 +9,18 @@ export interface MarkerFilterSelection {
     privateTags: ReadonlySet<Id<'privateTags'>>;
 }
 
+/** Private tags load separately; until they do, matching on them would hide the whole catalog. */
 export function collectFilteredOutIds(
     points: FilterablePoint[],
     selection: MarkerFilterSelection,
-    privateTagIdsByObject: ReadonlyMap<Id<'objects'>, Id<'privateTags'>[]>,
+    privateTagIdsByObject: ReadonlyMap<Id<'objects'>, Id<'privateTags'>[]> | undefined,
 ): Set<Id<'objects'>> {
     const filteredOut = points.filter(
         ({id, categoryId, tagIds}) =>
             !matchesAny(selection.categories, [categoryId]) ||
             !matchesAny(selection.tags, tagIds) ||
-            !matchesAny(selection.privateTags, privateTagIdsByObject.get(id) ?? []),
+            (privateTagIdsByObject !== undefined &&
+                !matchesAny(selection.privateTags, privateTagIdsByObject.get(id) ?? [])),
     );
     return new Set(filteredOut.map(point => point.id));
 }
