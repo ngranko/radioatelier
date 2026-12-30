@@ -42,18 +42,28 @@
             clearSharedMarker();
 
             posthog.capture('user_signed_out');
-            await ctx.clerk.signOut(async () => {
-                await goto('/login');
-                // The map keeps saving locations until it unmounts, so clearing them
-                // before the navigation finishes would let it write them back.
-                localStorage.removeItem('lastCenter');
-                localStorage.removeItem('lastPosition');
-            });
+            await ctx.clerk.signOut(openLoginPage);
         } catch (err) {
             console.error('Failed to logout', err);
             toast.error('Не удалось выйти из аккаунта');
             isLoggingOut = false;
         }
+    }
+
+    // The map keeps saving locations until it unmounts, so clearing them before
+    // the navigation finishes would let it write them back.
+    async function openLoginPage() {
+        // When the login route can't be loaded, SvelteKit reloads the page instead
+        // and goto never settles, so the unload is the last chance to clear them.
+        window.addEventListener('pagehide', clearSavedLocation, {once: true});
+        await goto('/login');
+        window.removeEventListener('pagehide', clearSavedLocation);
+        clearSavedLocation();
+    }
+
+    function clearSavedLocation() {
+        localStorage.removeItem('lastCenter');
+        localStorage.removeItem('lastPosition');
     }
 
     function getIsOpen() {
