@@ -134,7 +134,8 @@
         select(id);
         query = '';
         // a picked option is re-sorted into the pinned block and the cursor follows it there; a
-        // dropped one leaves the block, and following it would scroll away from the other picks
+        // dropped one leaves the block, and following it would scroll away from the other picks. its
+        // old row now holds another option, so Enter must not act on it until the cursor is steered
         if (selectedIds.includes(id)) {
             void tick().then(() =>
                 moveCursorTo(
@@ -144,6 +145,8 @@
                     ),
                 ),
             );
+        } else {
+            isCursorSteered = false;
         }
         // after the selection the field is emptied and focused again, ready for the next query.
         returnFocusToQuery();
