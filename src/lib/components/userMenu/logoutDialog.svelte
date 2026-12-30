@@ -1,4 +1,5 @@
 <script lang="ts">
+    import {goto} from '$app/navigation';
     import posthog from 'posthog-js';
     import {useClerkContext} from 'svelte-clerk';
     import {toast} from 'svelte-sonner';
@@ -39,11 +40,15 @@
             closeDetailsOverlay();
             clearSearchPointList();
             clearSharedMarker();
-            localStorage.removeItem('lastCenter');
-            localStorage.removeItem('lastPosition');
 
             posthog.capture('user_signed_out');
-            await ctx.clerk.signOut({redirectUrl: '/login'});
+            await ctx.clerk.signOut(async () => {
+                await goto('/login');
+                // The map keeps saving locations until it unmounts, so clearing them
+                // before the navigation finishes would let it write them back.
+                localStorage.removeItem('lastCenter');
+                localStorage.removeItem('lastPosition');
+            });
         } catch (err) {
             console.error('Failed to logout', err);
             toast.error('Не удалось выйти из аккаунта');
