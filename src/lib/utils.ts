@@ -34,8 +34,12 @@ export function normalizeRef(value: string | null, baseUrl: string): string {
         return '/';
     }
     try {
-        const {pathname} = new URL(value, baseUrl);
-        return pathname.startsWith('/') ? pathname : '/';
+        const base = new URL(baseUrl);
+        const {origin, pathname, search} = new URL(value, base);
+        if (origin !== base.origin || !pathname.startsWith('/') || pathname.startsWith('//')) {
+            return '/';
+        }
+        return pathname + search;
     } catch {
         return '/';
     }

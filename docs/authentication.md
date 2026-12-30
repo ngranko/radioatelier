@@ -19,7 +19,7 @@ The server only judges the request in front of it, so the browser repeats both c
 - The app layout sends a signed-out viewer to login. This covers pages restored from the back-forward cache and sessions ended in another tab.
 - The login page, once Clerk loads with an active session, refreshes the session token and returns to `ref`. A client-side navigation from a backgrounded tab can carry an expired session cookie: Clerk only performs its refresh handshake for document requests, so the server treats the data request as signed out.
 
-`normalizeRef` in `src/lib/utils.ts` reduces login return URLs to a safe same-origin path. Password and SSO flows carry `ref` through authentication.
+`normalizeRef` in `src/lib/utils.ts` preserves the same-origin path and query so saved searches survive login. Password and SSO flows carry `ref` through authentication.
 
 ## Sign-in and account recovery
 
@@ -75,5 +75,7 @@ Anonymous shared-link viewers cannot place map points. Closing their overlay pre
 `POST /clerk-users-webhook` verifies Svix signatures using `CLERK_WEBHOOK_SECRET`. It handles `user.created`, `user.updated`, and `user.deleted`; deletion marks the app user as deleted.
 
 `users.upsertFromClerk` copies email, role, `notionSyncEnabled`, and `notionUserId` from the event. Backend operations that require a current app user need this record as well as a valid Clerk session.
+
+The agent deployment shares a development Clerk instance and uses its own endpoint and signing secret. When `AGENT_SEED_USERS` is set, the handler acknowledges signed events for other user IDs without writing them to Convex. Keep the list configured while that endpoint is active. Deployments without the variable accept all users from their configured Clerk instance.
 
 See [Environment](environment.md#authentication) for configuration and [Analytics](analytics.md) for event identity.

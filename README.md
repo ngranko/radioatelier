@@ -11,19 +11,27 @@ Use Node.js 26 or newer and Bun 1.4 or newer, as required by [package.json](pack
 3. Configure the Convex development deployment separately. Follow [Environment](docs/environment.md) for Clerk, Google, and Typesense setup. Notion is optional unless sync is enabled for a user.
 4. Run `bun run dev`. This starts Convex and Vite together. Vite listens on port 5173 and requires that port to be available.
 
+For isolated development, run `bun run agent:sandbox`. To test the published `main` branch in a disposable Railway VM, run `bun run agent:railway`. See [Agent workspaces](docs/agent-security.md) for setup, billing and unattended GitHub issues.
+
 ## Commands
 
-| Command              | Purpose                                                                |
-| -------------------- | ---------------------------------------------------------------------- |
-| `bun run dev`        | Run Convex and Vite in development                                     |
-| `bun run check`      | Generate SvelteKit types and run `svelte-check`                        |
-| `bun run test`       | Run Vitest once                                                        |
-| `bun run test:watch` | Run Vitest in watch mode                                               |
-| `bun run lint`       | Apply Oxlint fixes, ESLint fixes to Svelte files, and Oxfmt formatting |
-| `bun run format`     | Format the repository with Oxfmt                                       |
-| `bun run deploy`     | Deploy Convex with the configured frontend build command               |
-| `bun run start`      | Serve the generated Node application                                   |
-| `bun run preview`    | Preview existing Vite build output                                     |
+| Command                | Purpose                                                                         |
+| ---------------------- | ------------------------------------------------------------------------------- |
+| `bun run dev`          | Run Convex and Vite in development                                              |
+| `bun run agent:dev`    | Start the [agent frontend](docs/testing.md#agent-development) on localhost:5174 |
+| `bun run agent:deploy` | Type-check and push the backend to the dedicated agent deployment               |
+| `bun run agent:check`  | Verify agent settings, Convex access, fixtures and Typesense health             |
+| `bun run agent:reset`  | Restore only the six [agent fixtures](docs/testing.md#agent-data)               |
+| `bun run agent:seed`   | Add missing [agent fixtures](docs/testing.md#agent-data)                        |
+| `bun run check`        | Generate SvelteKit types and run `svelte-check`                                 |
+| `bun run test`         | Run Vitest once                                                                 |
+| `bun run test:e2e`     | Run [Playwright browser tests](docs/testing.md#browser-tests)                   |
+| `bun run test:watch`   | Run Vitest in watch mode                                                        |
+| `bun run lint`         | Apply Oxlint fixes, ESLint fixes to Svelte files, and Oxfmt formatting          |
+| `bun run format`       | Format the repository with Oxfmt                                                |
+| `bun run deploy`       | Deploy Convex with the configured frontend build command                        |
+| `bun run start`        | Serve the generated Node application                                            |
+| `bun run preview`      | Preview existing Vite build output                                              |
 
 ## Find your way around
 

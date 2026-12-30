@@ -10,11 +10,13 @@ const commitSha = process.env.GIT_COMMIT_SHA?.trim().slice(0, 7) || 'local';
 
 export default defineConfig({
     define: {
+        __AGENT__: Boolean(process.env.RADIOATELIER_AGENT_DIR),
         __APP_SERVICE_VERSION__: JSON.stringify(`${packageJson.version}+${commitSha}`),
     },
     plugins: [
         tailwindcss(),
         sveltekit({
+            env: {dir: process.env.RADIOATELIER_AGENT_DIR ?? '.'},
             preprocess: vitePreprocess(),
             adapter: adapter(),
             // Required for PostHog session replay to work correctly with SSR

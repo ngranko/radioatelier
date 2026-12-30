@@ -10,6 +10,13 @@
     },
     "scripts": {
         "dev": "concurrently 'convex dev' 'vite dev'",
+        "agent:railway": "node --env-file-if-exists=.env.local .github/agent/check.mjs",
+        "agent:sandbox": "bash scripts/agent/sandbox.sh",
+        "agent:dev": "node scripts/agent/dev.ts",
+        "agent:deploy": "bun scripts/agent/deploy.ts",
+        "agent:check": "bun scripts/agent/check.ts",
+        "agent:reset": "bun scripts/agent/seed.ts --reset",
+        "agent:seed": "bun scripts/agent/seed.ts",
         "build": "vite build",
         "start": "node build/index.js",
         "preview": "vite preview",
@@ -18,6 +25,7 @@
         "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
         "lint": "oxlint --fix . && eslint --fix 'src/**/*.svelte' && oxfmt .",
         "test": "vitest run",
+        "test:e2e": "playwright test",
         "test:watch": "vitest",
         "format": "oxfmt ."
     },
@@ -47,6 +55,8 @@
         "zod": "^4.6.5"
     },
     "devDependencies": {
+        "@clerk/testing": "2.2.36",
+        "@playwright/test": "1.66.1",
         "@sveltejs/adapter-node": "^6.0.0",
         "@sveltejs/kit": "^3.0.0",
         "@sveltejs/vite-plugin-svelte": "^7.2.0",

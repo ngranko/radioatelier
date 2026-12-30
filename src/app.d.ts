@@ -5,6 +5,7 @@
 declare global {
     /** `package.json` version + short commit SHA, baked in at Vite build time. */
     const __APP_SERVICE_VERSION__: string;
+    const __AGENT__: boolean;
 
     namespace App {
         // interface Error {}

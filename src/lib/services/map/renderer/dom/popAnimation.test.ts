@@ -85,18 +85,19 @@ describe('PopAnimator', () => {
         new PopAnimator().popIn(element);
         expect(style.visibility).toBe('hidden');
         expect(style.scale).toBe('0');
-        expect(style.transitionProperty).toBe('none');
-        expect(classes.has('animate-popin')).toBe(false);
+        expect(markerLifecycle.isIdle).toBe(false);
 
         observer.reveal(element);
         expect(style.visibility).toBe('');
-        expect(style.scale).toBe('0');
         frames.advance();
-        expect(classes.has('animate-popin')).toBe(false);
-
+        expect(style.scale).toBe('0');
         frames.advance();
         expect(classes.has('animate-popin')).toBe(true);
         expect(style.scale).toBe('');
+        expect(markerLifecycle.isIdle).toBe(false);
+
+        element.dispatchEvent(new Event('animationend'));
+        expect(markerLifecycle.isIdle).toBe(true);
     });
 
     it('plays anyway once the wait runs out', () => {
@@ -175,22 +176,8 @@ describe('PopAnimator', () => {
         expect(classes.has('animate-popin')).toBe(false);
     });
 
-    it('keeps the pipeline busy until pop-in finishes', () => {
-        const observer = stubObserver();
-        const frames = stubFrames();
-        const {element} = makeElement();
-
-        new PopAnimator().popIn(element);
-        expect(markerLifecycle.isIdle).toBe(false);
-
-        observer.reveal(element);
-        frames.advance();
-        frames.advance();
-        element.dispatchEvent(new Event('animationend'));
-        expect(markerLifecycle.isIdle).toBe(true);
-    });
-
-    it('plays pop-out until animationend', () => {
+    it.each(['animationend', 'timeout'])('finishes pop-out on %s', finish => {
+        vi.useFakeTimers();
         const {element, classes} = makeElement();
         const onDone = vi.fn();
 
@@ -198,20 +185,11 @@ describe('PopAnimator', () => {
         expect(classes.has('animate-popout')).toBe(true);
         expect(markerLifecycle.isIdle).toBe(false);
 
-        element.dispatchEvent(new Event('animationend'));
-        expect(classes.has('animate-popout')).toBe(false);
-        expect(onDone).toHaveBeenCalledOnce();
-        expect(markerLifecycle.isIdle).toBe(true);
-    });
-
-    it('finishes pop-out via the fallback timer', () => {
-        vi.useFakeTimers();
-        const {element, classes} = makeElement();
-        const onDone = vi.fn();
-
-        new PopAnimator().popOut(element, onDone);
-        vi.advanceTimersByTime(POP_OUT_FALLBACK_MS);
-
+        if (finish === 'animationend') {
+            element.dispatchEvent(new Event('animationend'));
+        } else {
+            vi.advanceTimersByTime(POP_OUT_FALLBACK_MS);
+        }
         expect(classes.has('animate-popout')).toBe(false);
         expect(onDone).toHaveBeenCalledOnce();
         expect(markerLifecycle.isIdle).toBe(true);

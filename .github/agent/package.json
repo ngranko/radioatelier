@@ -1,0 +1,9 @@
+{
+    "name": "radioatelier-issue-agent",
+    "private": true,
+    "type": "module",
+    "dependencies": {
+        "@ai-hero/sandcastle": "0.20.0",
+        "railway": "3.26.0"
+    }
+}

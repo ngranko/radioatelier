@@ -8,8 +8,11 @@
  * @module
  */
 
+import type * as agentSeed from "../agentSeed.js";
 import type * as categories from "../categories.js";
 import type * as crons from "../crons.js";
+import type * as helpers_agentSamples from "../helpers/agentSamples.js";
+import type * as helpers_clerkWebhook from "../helpers/clerkWebhook.js";
 import type * as helpers_geocode from "../helpers/geocode.js";
 import type * as helpers_googleQuota from "../helpers/googleQuota.js";
 import type * as helpers_imageStorage from "../helpers/imageStorage.js";
@@ -87,8 +90,11 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  agentSeed: typeof agentSeed;
   categories: typeof categories;
   crons: typeof crons;
+  "helpers/agentSamples": typeof helpers_agentSamples;
+  "helpers/clerkWebhook": typeof helpers_clerkWebhook;
   "helpers/geocode": typeof helpers_geocode;
   "helpers/googleQuota": typeof helpers_googleQuota;
   "helpers/imageStorage": typeof helpers_imageStorage;

@@ -29,6 +29,7 @@ export async function createObjectRecords(
     ctx: MutationCtx,
     ownerId: Id<'users'>,
     rawData: ObjectRecordData,
+    {indexForSearch = true} = {},
 ) {
     const data = dropUnsafeSource(rawData);
     const category = await requireCategory(ctx, data.categoryId);
@@ -58,6 +59,9 @@ export async function createObjectRecords(
         isPublic: object.isPublic,
         isPendingReview: object.isPendingReview,
     });
+    if (!indexForSearch) {
+        return {objectId, mapPointId};
+    }
     await ctx.scheduler.runAfter(0, internal.typesense.createInTypesense, {
         object: buildObjectSearchRecord({
             id: objectId,
@@ -83,6 +87,7 @@ export async function patchObjectRecords(
     ctx: MutationCtx,
     target: ObjectTarget,
     patch: ObjectRecordPatch,
+    {indexForSearch = true} = {},
 ) {
     const patches = splitObjectRecordPatch(dropUnsafeSource(patch));
     const objectPatch = filterChangedPatch(target.object, patches.objectPatch);
@@ -101,7 +106,9 @@ export async function patchObjectRecords(
     if (hasKeys(markerPatch)) {
         await ctx.db.patch('markers', target.marker._id, markerPatch);
     }
-    await scheduleSearchUpdate(ctx, target, objectPatch, mapPointPatch);
+    if (indexForSearch) {
+        await scheduleSearchUpdate(ctx, target, objectPatch, mapPointPatch);
+    }
 }
 
 // The search record mirrors post-write state, so it merges the applied

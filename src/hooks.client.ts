@@ -4,6 +4,9 @@ import type {HandleClientError} from '@sveltejs/kit/hooks';
 import posthog from 'posthog-js';
 
 export async function init() {
+    if (__AGENT__) {
+        return;
+    }
     posthog.init(PUBLIC_POSTHOG_PROJECT_TOKEN, {
         api_host: '/ingest',
         ui_host: PUBLIC_POSTHOG_HOST,
@@ -18,5 +21,7 @@ export async function init() {
 }
 
 export const handleError: HandleClientError = ({error}) => {
-    posthog.captureException(error);
+    if (!__AGENT__) {
+        posthog.captureException(error);
+    }
 };

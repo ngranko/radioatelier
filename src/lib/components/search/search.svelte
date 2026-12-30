@@ -1,7 +1,7 @@
 <script lang="ts">
     import {goto} from '$app/navigation';
     import {page} from '$app/state';
-    import {useConvexClient} from 'convex-svelte';
+    import {useAuth, useConvexClient} from 'convex-svelte';
     import {onMount, untrack} from 'svelte';
     import SearchAreaButton from '#lib/components/search/searchAreaButton.svelte';
     import SearchBar from '#lib/components/search/searchBar.svelte';
@@ -22,9 +22,10 @@
     } from '#lib/state/searchArea.svelte.ts';
 
     const client = useConvexClient();
+    const auth = useAuth();
     const areResultsShown = $derived(Boolean(searchState.query && searchState.isResultsShown));
     const results = $derived(
-        areResultsShown
+        areResultsShown && auth.isAuthenticated
             ? createSearchResults(request => createSearchSources(client, request), searchResultsMap)
             : null,
     );
@@ -119,10 +120,11 @@
 >
     <div class="relative z-2" data-search-scope>
         <SearchBar
-            disabled={objectDetailsOverlay.isOpen ||
+            disabled={!auth.isAuthenticated ||
+                objectDetailsOverlay.isOpen ||
                 (!mapState.isReady && (!searchState.lat || !searchState.lng))}
         />
-        {#if searchState.query && !searchState.isResultsShown}
+        {#if auth.isAuthenticated && searchState.query && !searchState.isResultsShown}
             {#key searchState.query}
                 <SearchPreview />
             {/key}

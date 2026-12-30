@@ -4,6 +4,9 @@ import {PostHog} from 'posthog-node';
 let posthogClient: PostHog | null = null;
 
 export function getPostHogClient() {
+    if (__AGENT__) {
+        return {capture: () => {}};
+    }
     if (!posthogClient) {
         posthogClient = new PostHog(PUBLIC_POSTHOG_PROJECT_TOKEN, {
             host: PUBLIC_POSTHOG_HOST,

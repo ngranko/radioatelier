@@ -1,0 +1,63 @@
+name: Issue agent
+
+on:
+    issues:
+        types: [labeled]
+
+permissions: {}
+
+jobs:
+    fix:
+        if: >-
+            github.repository == 'ngranko/radioatelier' &&
+            github.event.label.name == 'agent:ready' &&
+            github.event.issue.state == 'open' &&
+            github.event.sender.type == 'User' &&
+            github.run_attempt == 1 &&
+            contains(format(',{0},', vars.ISSUE_AGENT_APPROVERS), format(',{0},', github.actor_id)) &&
+            (vars.ISSUE_AGENT_PROVIDER == 'codex' || vars.ISSUE_AGENT_PROVIDER == 'claude')
+        concurrency:
+            group: issue-agent-${{ github.event.issue.number }}
+            cancel-in-progress: false
+        runs-on: ubuntu-latest
+        environment:
+            name: issue-agent
+            deployment: false
+        timeout-minutes: 50
+        permissions:
+            contents: write
+            pull-requests: write
+            issues: read
+        steps:
+            - name: Checkout code
+              uses: actions/checkout@v6.1.0
+              with:
+                  persist-credentials: false
+
+            - name: Set up Node.js
+              uses: actions/setup-node@v6.5.0
+              with:
+                  node-version: '26'
+                  package-manager-cache: false
+
+            - name: Set up Bun
+              uses: oven-sh/setup-bun@v2.2.0
+              with:
+                  bun-version: '1.4.2'
+
+            - name: Install agent dependencies
+              run: bun install --cwd .github/agent --frozen-lockfile --ignore-scripts
+
+            - name: Run the approved issue in a Railway sandbox
+              env:
+                  RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+                  RAILWAY_ENVIRONMENT_ID: ${{ secrets.RAILWAY_ENVIRONMENT_ID }}
+                  GH_TOKEN: ${{ github.token }}
+                  APPROVERS: ${{ vars.ISSUE_AGENT_APPROVERS }}
+                  PROVIDER: ${{ vars.ISSUE_AGENT_PROVIDER }}
+                  CODEX_API_KEY: ${{ vars.ISSUE_AGENT_PROVIDER == 'codex' && secrets.ISSUE_AGENT_CODEX_KEY || '' }}
+                  CLAUDE_CODE_OAUTH_TOKEN: ${{ vars.ISSUE_AGENT_PROVIDER == 'claude' && secrets.CLAUDE_CODE_OAUTH_TOKEN || '' }}
+                  ISSUE_AGENT_CONVEX_ENV: ${{ secrets.ISSUE_AGENT_CONVEX_ENV }}
+                  ISSUE_AGENT_CLERK_ENV: ${{ secrets.ISSUE_AGENT_CLERK_ENV }}
+                  ISSUE_AGENT_MAPS_ENV: ${{ secrets.ISSUE_AGENT_MAPS_ENV }}
+              run: node .github/agent/run.mjs

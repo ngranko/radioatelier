@@ -1,5 +1,5 @@
-import {beforeEach, describe, expect, it, vi} from 'vitest';
-import {internal} from '../_generated/api';
+import {getFunctionName, type FunctionReference} from 'convex/server';
+import {describe, expect, it, vi} from 'vitest';
 import type {Id} from '../_generated/dataModel';
 import type {MutationCtx} from '../_generated/server';
 import {
@@ -11,7 +11,7 @@ import {
 } from './objectWriter';
 
 vi.mock('./objectHelpers', () => ({
-    getNextInternalId: vi.fn().mockResolvedValue('RA-7'),
+    getNextInternalId: async () => 'RA-7',
 }));
 
 const ownerId = 'user-1' as Id<'users'>;
@@ -19,17 +19,18 @@ const categoryId = 'category-1' as Id<'categories'>;
 const otherCategoryId = 'category-2' as Id<'categories'>;
 
 function createMockCtx() {
+    const ids = {mapPoints: 'map-point-1', objects: 'object-1', markers: 'marker-1'};
     const db = {
-        insert: vi
-            .fn()
-            .mockResolvedValueOnce('map-point-1')
-            .mockResolvedValueOnce('object-1')
-            .mockResolvedValueOnce('marker-1'),
+        insert: vi.fn(async (table: keyof typeof ids) => ids[table]),
         get: vi.fn().mockResolvedValue({_id: categoryId, name: 'mosaics'}),
         patch: vi.fn(),
     };
-    const scheduler = {runAfter: vi.fn()};
-    return {ctx: {db, scheduler} as unknown as MutationCtx, db, scheduler};
+    const index = vi.fn();
+    const scheduler = {
+        runAfter: (_delay: number, fn: FunctionReference<'action', 'internal'>, args: unknown) =>
+            index(getFunctionName(fn), args),
+    };
+    return {ctx: {db, scheduler} as unknown as MutationCtx, db, index};
 }
 
 const createData: ObjectRecordData = {
@@ -51,35 +52,17 @@ const createData: ObjectRecordData = {
 };
 
 function createTarget(): ObjectTarget {
+    const {latitude, longitude, address, city, country, ...object} = createData;
+    const mapPoint = {_id: 'map-point-1', latitude, longitude, address, city, country};
     return {
-        object: {
-            _id: 'object-1',
-            mapPointId: 'map-point-1',
-            name: 'Mosaic',
-            description: null,
-            installedPeriod: null,
-            removalPeriod: null,
-            source: null,
-            categoryId,
-            tagIds: [],
-            isPublic: true,
-            isRemoved: false,
-            createdById: ownerId,
-        },
-        mapPoint: {
-            _id: 'map-point-1',
-            latitude: 55.75,
-            longitude: 37.61,
-            address: 'Tverskaya 1',
-            city: 'Moscow',
-            country: 'Russia',
-        },
+        object: {...object, _id: 'object-1', mapPointId: mapPoint._id, createdById: ownerId},
+        mapPoint,
         category: {_id: categoryId, name: 'mosaics'},
         tags: [],
         marker: {
             _id: 'marker-1',
-            latitude: 55.75,
-            longitude: 37.61,
+            latitude,
+            longitude,
             categoryId,
             tagIds: [],
             isPublic: true,
@@ -89,17 +72,13 @@ function createTarget(): ObjectTarget {
 }
 
 describe('createObjectRecords', () => {
-    beforeEach(() => {
-        vi.clearAllMocks();
-    });
-
     it('schedules search indexing derived from the written records', async () => {
-        const {ctx, scheduler} = createMockCtx();
+        const {ctx, index} = createMockCtx();
 
         const {objectId} = await createObjectRecords(ctx, ownerId, createData);
 
         expect(objectId).toBe('object-1');
-        expect(scheduler.runAfter).toHaveBeenCalledWith(0, internal.typesense.createInTypesense, {
+        expect(index).toHaveBeenCalledExactlyOnceWith('typesense:createInTypesense', {
             object: {
                 id: 'object-1',
                 name: 'Mosaic',
@@ -114,25 +93,35 @@ describe('createObjectRecords', () => {
         });
     });
 
+    it('can seed a complete object without a Typesense deployment', async () => {
+        const {ctx, db, index} = createMockCtx();
+        await createObjectRecords(ctx, ownerId, createData, {indexForSearch: false});
+        expect(db.insert).toHaveBeenCalledWith(
+            'objects',
+            expect.objectContaining({mapPointId: 'map-point-1'}),
+        );
+        expect(db.insert).toHaveBeenCalledWith(
+            'markers',
+            expect.objectContaining({objectId: 'object-1'}),
+        );
+        expect(index).not.toHaveBeenCalled();
+    });
+
     it('rejects unknown categories before writing anything', async () => {
-        const {ctx, db, scheduler} = createMockCtx();
+        const {ctx, db, index} = createMockCtx();
         db.get.mockResolvedValue(null);
 
         await expect(createObjectRecords(ctx, ownerId, createData)).rejects.toMatchObject({
             data: {code: 'notFound'},
         });
         expect(db.insert).not.toHaveBeenCalled();
-        expect(scheduler.runAfter).not.toHaveBeenCalled();
+        expect(index).not.toHaveBeenCalled();
     });
 });
 
 describe('patchObjectRecords', () => {
-    beforeEach(() => {
-        vi.clearAllMocks();
-    });
-
     it('skips writes and search indexing when nothing changed', async () => {
-        const {ctx, db, scheduler} = createMockCtx();
+        const {ctx, db, index} = createMockCtx();
 
         await patchObjectRecords(ctx, createTarget(), {
             name: 'Mosaic',
@@ -140,35 +129,31 @@ describe('patchObjectRecords', () => {
         });
 
         expect(db.patch).not.toHaveBeenCalled();
-        expect(scheduler.runAfter).not.toHaveBeenCalled();
+        expect(index).not.toHaveBeenCalled();
+    });
+
+    it('restores a sample without scheduling search when indexing is disabled', async () => {
+        const {ctx, db, index} = createMockCtx();
+        await patchObjectRecords(ctx, createTarget(), {name: 'Restored'}, {indexForSearch: false});
+        expect(db.patch).toHaveBeenCalledWith('objects', 'object-1', {name: 'Restored'});
+        expect(index).not.toHaveBeenCalled();
     });
 
     it('indexes the post-write state across object and map point changes', async () => {
-        const {ctx, db, scheduler} = createMockCtx();
+        const {ctx, db, index} = createMockCtx();
         db.get.mockResolvedValue({_id: otherCategoryId, name: 'signs'});
 
-        await patchObjectRecords(ctx, createTarget(), {
-            name: 'Plaque',
-            categoryId: otherCategoryId,
-            latitude: 59.94,
-            longitude: 30.31,
-        });
+        const position = {latitude: 59.94, longitude: 30.31};
+        const edits = {name: 'Plaque', categoryId: otherCategoryId};
+        await patchObjectRecords(ctx, createTarget(), {...edits, ...position});
 
-        expect(db.patch).toHaveBeenCalledWith('objects', 'object-1', {
-            name: 'Plaque',
-            categoryId: otherCategoryId,
-        });
-        expect(db.patch).toHaveBeenCalledWith('mapPoints', 'map-point-1', {
-            latitude: 59.94,
-            longitude: 30.31,
-        });
+        expect(db.patch).toHaveBeenCalledWith('objects', 'object-1', edits);
+        expect(db.patch).toHaveBeenCalledWith('mapPoints', 'map-point-1', position);
         expect(db.patch).toHaveBeenCalledWith('markers', 'marker-1', {
-            latitude: 59.94,
-            longitude: 30.31,
+            ...position,
             categoryId: otherCategoryId,
         });
-        expect(db.get).toHaveBeenCalledWith('categories', otherCategoryId);
-        expect(scheduler.runAfter).toHaveBeenCalledWith(0, internal.typesense.updateInTypesense, {
+        expect(index).toHaveBeenCalledExactlyOnceWith('typesense:updateInTypesense', {
             object: {
                 id: 'object-1',
                 name: 'Plaque',
@@ -202,7 +187,7 @@ describe('assigning taxonomies during deletion', () => {
     it.each(['categories', 'tags'] as const)(
         'blocks reassigning objects to deleting %s',
         async table => {
-            const {ctx, db, scheduler} = createMockCtx();
+            const {ctx, db, index} = createMockCtx();
             db.get.mockResolvedValue({_id: otherCategoryId, name: 'old', isDeleting: true});
             const patch =
                 table === 'categories'
@@ -212,7 +197,7 @@ describe('assigning taxonomies during deletion', () => {
                 data: {code: 'deletionInProgress'},
             });
             expect(db.patch).not.toHaveBeenCalled();
-            expect(scheduler.runAfter).not.toHaveBeenCalled();
+            expect(index).not.toHaveBeenCalled();
         },
     );
 

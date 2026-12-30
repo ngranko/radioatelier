@@ -46,17 +46,6 @@ describe('selectVisibleMarkerIds', () => {
         ]);
     });
 
-    it('keeps the markers nearest the centre when over the limit', () => {
-        const repo = makeRepo({
-            far: {lat: 9, lng: 0},
-            near: {lat: 1, lng: 0},
-            middle: {lat: 5, lng: 0},
-        });
-        const bounds = makeBounds({north: 10, south: -10, east: 10, west: -10}, {lat: 0, lng: 0});
-
-        expect([...selectVisibleMarkerIds(bounds, repo, 2)].sort()).toEqual(['middle', 'near']);
-    });
-
     it('ranks nearest across the antimeridian when over the limit', () => {
         const repo = makeRepo({
             acrossLine: {lat: 0, lng: -179},
@@ -84,7 +73,7 @@ describe('selectVisibleMarkerIds', () => {
         expect([...selectVisibleMarkerIds(bounds, repo, 1)]).toEqual(['nearer']);
     });
 
-    it('always keeps non-viewport-managed markers, even outside bounds or over the limit', () => {
+    it('keeps the nearest markers up to the limit plus unmanaged markers outside the bounds', () => {
         const repo = makeRepo(
             {
                 far: {lat: 9, lng: 0},

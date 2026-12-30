@@ -46,24 +46,13 @@ describe('splitObjectRecordPatch', () => {
         });
     });
 
-    it('omits absent fields so untouched values stay untouched', () => {
-        const {objectPatch, mapPointPatch, markerPatch} = splitObjectRecordPatch({
-            name: 'Plaque',
+    it('keeps descriptive edits on the object alone', () => {
+        const edits = {name: 'Sign', description: 'painted', source: 'https://example.com'};
+        expect(splitObjectRecordPatch(edits)).toStrictEqual({
+            objectPatch: edits,
+            mapPointPatch: {},
+            markerPatch: {},
         });
-
-        expect(objectPatch).toEqual({name: 'Plaque'});
-        expect(mapPointPatch).toEqual({});
-        expect(markerPatch).toEqual({});
-    });
-
-    it('does not leak sync-invisible fields to the marker', () => {
-        const {markerPatch} = splitObjectRecordPatch({
-            name: 'Sign',
-            description: 'painted',
-            source: 'https://example.com',
-        });
-
-        expect(markerPatch).toEqual({});
     });
 });
 

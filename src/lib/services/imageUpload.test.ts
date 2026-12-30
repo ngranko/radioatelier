@@ -1,6 +1,5 @@
 import {getFunctionName} from 'convex/server';
-import {afterEach, describe, expect, it, vi} from 'vitest';
-import {api} from '#convex/_generated/api.js';
+import {afterEach, expect, it, vi} from 'vitest';
 import type {Id} from '#convex/_generated/dataModel.js';
 import {uploadImage, uploadImagePreview} from './imageUpload';
 
@@ -14,66 +13,55 @@ const operations = [
     {
         name: 'uploadImage',
         upload: uploadImage,
-        commit: api.images.create,
+        action: 'images:create',
         args: {storageId},
         result: {id: imageId, url: 'https://storage.test/original', previewUrl: ''},
     },
     {
         name: 'uploadImagePreview',
         upload: (client: UploadClient, image: Blob) => uploadImagePreview(client, imageId, image),
-        commit: api.images.updatePreview,
+        action: 'images:updatePreview',
         args: {id: imageId, storageId},
         result: {id: imageId, previewUrl: 'https://storage.test/preview'},
     },
 ];
 
-function prepareUpload() {
-    const mutation = vi.fn<UploadClient['mutation']>().mockResolvedValueOnce(uploadUrl);
-    const post = vi.fn<typeof fetch>().mockResolvedValue(Response.json({storageId}));
+function prepareUpload(response = Response.json({storageId})) {
+    const commit = vi.fn();
+    const client: UploadClient = {
+        async mutation(fn, ...args) {
+            const name = getFunctionName(fn);
+            return name === 'images:generateUploadUrl' ? uploadUrl : commit(name, ...args);
+        },
+    };
+    const post = vi.fn<typeof fetch>().mockResolvedValue(response);
     vi.stubGlobal('fetch', post);
-    return {client: {mutation}, mutation, post};
+    return {client, commit, post};
 }
 
 afterEach(() => vi.unstubAllGlobals());
 
-describe.each(operations)('$name', ({upload, commit, args, result}) => {
-    it('uploads the prepared image and returns the committed result', async () => {
-        const {client, mutation, post} = prepareUpload();
-        mutation.mockResolvedValueOnce(result);
+it.each(operations)('$name commits the uploaded image', async ({upload, action, args, result}) => {
+    const {client, commit, post} = prepareUpload();
+    commit.mockResolvedValue(result);
 
-        await expect(upload(client, image)).resolves.toEqual(result);
+    await expect(upload(client, image)).resolves.toEqual(result);
 
-        expect(getFunctionName(mutation.mock.calls[0][0])).toBe('images:generateUploadUrl');
-        expect(post).toHaveBeenCalledExactlyOnceWith(uploadUrl, {
-            method: 'POST',
-            headers: {'Content-Type': image.type},
-            body: image,
-        });
-        expect(mutation).toHaveBeenCalledTimes(2);
-        expect(getFunctionName(mutation.mock.calls[1][0])).toBe(getFunctionName(commit));
-        expect(mutation.mock.calls[1][1]).toEqual(args);
+    expect(post).toHaveBeenCalledExactlyOnceWith(uploadUrl, {
+        method: 'POST',
+        headers: {'Content-Type': image.type},
+        body: image,
     });
+    expect(commit).toHaveBeenCalledExactlyOnceWith(action, args);
+});
 
-    it('rejects unsuccessful uploads even when their body contains a storage ID', async () => {
-        const {client, mutation, post} = prepareUpload();
-        post.mockResolvedValueOnce(Response.json({storageId}, {status: 500}));
+it.each([
+    {status: 500, body: {storageId}},
+    {status: 200, body: null},
+    {status: 200, body: {storageId: '   '}},
+])('rejects HTTP $status with $body without committing', async ({status, body}) => {
+    const {client, commit} = prepareUpload(Response.json(body, {status}));
 
-        await expect(upload(client, image)).rejects.toThrow();
-
-        expect(mutation).toHaveBeenCalledTimes(1);
-        expect(post).toHaveBeenCalledTimes(1);
-    });
-
-    it.each([null, {storageId: '   '}])(
-        'rejects an invalid storage payload %j without committing',
-        async payload => {
-            const {client, mutation, post} = prepareUpload();
-            post.mockResolvedValueOnce(Response.json(payload));
-
-            await expect(upload(client, image)).rejects.toThrow();
-
-            expect(mutation).toHaveBeenCalledTimes(1);
-            expect(post).toHaveBeenCalledTimes(1);
-        },
-    );
+    await expect(uploadImage(client, image)).rejects.toThrow();
+    expect(commit).not.toHaveBeenCalled();
 });

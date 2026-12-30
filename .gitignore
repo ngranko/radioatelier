@@ -7,6 +7,7 @@ node_modules
 /package
 .env
 .env.*
+*.env
 !.env.example
 !.env.*.example
 !.env.test
@@ -16,9 +17,10 @@ docker-compose.*.yml
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 
-/assets/keys/*
-!.gitkeep
-
 scripts/mysql-to-convex/output/*
 
 .claude/settings.local.json
+/.sandcastle/
+
+/test-results/
+/playwright-report/

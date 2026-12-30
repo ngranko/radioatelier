@@ -1,8 +1,7 @@
 <script lang="ts">
-    import {browser} from '$app/env';
-    import {useConvexClient} from 'convex-svelte';
+    import {setupAuth, type FetchAccessToken} from 'convex-svelte';
     import posthog from 'posthog-js';
-    import type {Snippet} from 'svelte';
+    import {untrack, type Snippet} from 'svelte';
     import {useClerkContext} from 'svelte-clerk';
 
     interface Props {
@@ -11,49 +10,39 @@
 
     let {children}: Props = $props();
 
-    const convexClient = useConvexClient();
     const clerkCtx = useClerkContext();
-    let appliedAuthUserId = $state<string | null | undefined>(undefined);
+    const userId = $derived(clerkCtx.isLoaded ? (clerkCtx.auth.userId ?? null) : undefined);
+
+    const fetchAccessToken: FetchAccessToken = async ({forceRefreshToken}) => {
+        // Token refreshes can update Clerk resources without changing the signed-in user.
+        const session = untrack(() => clerkCtx.session);
+        if (!session) {
+            return null;
+        }
+        try {
+            return await session.getToken({template: 'convex', skipCache: forceRefreshToken});
+        } catch (err) {
+            console.error('Failed to fetch Clerk token for Convex', err);
+            return null;
+        }
+    };
+
+    setupAuth(() => ({
+        isLoading: userId === undefined,
+        isAuthenticated: Boolean(userId),
+        fetchAccessToken,
+    }));
 
     $effect(() => {
-        if (!clerkCtx.isLoaded) {
+        if (__AGENT__) {
             return;
         }
-
-        const nextAuthUserId = clerkCtx.auth.userId ?? null;
-        if (nextAuthUserId === appliedAuthUserId) {
-            return;
-        }
-
-        if (nextAuthUserId) {
-            if (browser) {
-                posthog.identify(nextAuthUserId, {
-                    email: clerkCtx.user?.primaryEmailAddress?.emailAddress ?? '',
-                });
-            }
-            convexClient.setAuth(async ({forceRefreshToken}) => {
-                try {
-                    if (!clerkCtx.session) {
-                        console.warn('Convex token fetch skipped: Clerk session is unavailable');
-                        return null;
-                    }
-                    const token = await clerkCtx.session.getToken({
-                        template: 'convex',
-                        skipCache: forceRefreshToken,
-                    });
-                    return token ?? null;
-                } catch (err) {
-                    console.error('Failed to fetch Clerk token for Convex', err);
-                    return null;
-                }
+        if (userId) {
+            posthog.identify(userId, {
+                email: untrack(() => clerkCtx.user?.primaryEmailAddress?.emailAddress ?? ''),
             });
-            appliedAuthUserId = nextAuthUserId;
-        } else {
-            if (browser) {
-                posthog.reset();
-            }
-            convexClient.client.clearAuth();
-            appliedAuthUserId = null;
+        } else if (userId === null) {
+            posthog.reset();
         }
     });
 </script>
