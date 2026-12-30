@@ -31,6 +31,16 @@ export class DoubleTapDetector {
         return false;
     }
 
+    /** Drops a press that has turned into a pan, even if it later returns to where it started. */
+    public registerMove(event: PointerEvent): void {
+        if (
+            this.press?.pointerId === event.pointerId &&
+            measureDistance(this.press, event) > MAX_TAP_TRAVEL_PX
+        ) {
+            this.press = undefined;
+        }
+    }
+
     public registerRelease(event: PointerEvent): void {
         const press = this.press;
         this.reset();

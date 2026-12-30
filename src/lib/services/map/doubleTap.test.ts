@@ -39,6 +39,16 @@ describe('DoubleTapDetector', () => {
         expect(detector.registerPress(createPointer(nextPressAt, nextPress))).toBe(false);
     });
 
+    it('does not pair a press with a pan that came back to where it started', () => {
+        const detector = new DoubleTapDetector();
+
+        detector.registerPress(createPointer(0));
+        detector.registerMove(createPointer(40, {clientX: 160}));
+        detector.registerRelease(createPointer(80));
+
+        expect(detector.registerPress(createPointer(200))).toBe(false);
+    });
+
     it('does not pair a press with a finger lifted from a pinch', () => {
         const detector = new DoubleTapDetector();
 

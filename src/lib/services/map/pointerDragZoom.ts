@@ -41,6 +41,7 @@ export class PointerDragZoomController {
         };
 
         const onPointerMove = (event: PointerEvent) => {
+            doubleTap.registerMove(event);
             if (!this.isActive || event.pointerId !== this.activePointerId) {
                 return;
             }
