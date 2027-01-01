@@ -1,3 +1,5 @@
+import {DoubleTapDetector} from '#lib/services/map/doubleTap.ts';
+
 export type PointerDragZoomOptions = {
     getZoom(): number;
     setZoom(zoom: number): void;
@@ -22,40 +24,24 @@ export class PointerDragZoomController {
     }
 
     public attachDoubleTapDragZoom(element: HTMLElement) {
-        let lastTapTime = 0;
-        let tapCount = 0;
-        let activeTouchCount = 0;
+        const doubleTap = new DoubleTapDetector();
 
         const onPointerDown = (event: PointerEvent) => {
-            if (event.pointerType === 'touch') {
-                activeTouchCount++;
-                const isMultiTouch = activeTouchCount > 1;
-                if (isMultiTouch || !event.isPrimary) {
-                    tapCount = 0;
-                    lastTapTime = 0;
-                    return;
-                }
+            if (!doubleTap.registerPress(event)) {
+                return;
             }
-
-            const now = Date.now();
-            tapCount = now - lastTapTime < 500 ? tapCount + 1 : 1;
-            lastTapTime = now;
-
-            if (tapCount === 2) {
-                event.preventDefault();
-                try {
-                    (event.currentTarget as Element).setPointerCapture(event.pointerId);
-                } catch {
-                    // do nothing
-                }
-                this.activePointerId = event.pointerId;
-                this.start(event.clientY);
-
-                tapCount = 0;
+            event.preventDefault();
+            try {
+                (event.currentTarget as Element).setPointerCapture(event.pointerId);
+            } catch {
+                // do nothing
             }
+            this.activePointerId = event.pointerId;
+            this.start(event.clientY);
         };
 
         const onPointerMove = (event: PointerEvent) => {
+            doubleTap.registerMove(event);
             if (!this.isActive || event.pointerId !== this.activePointerId) {
                 return;
             }
@@ -65,10 +51,6 @@ export class PointerDragZoomController {
         };
 
         const endGesture = (event: PointerEvent) => {
-            if (event.pointerType === 'touch') {
-                activeTouchCount = Math.max(0, activeTouchCount - 1);
-            }
-
             if (!this.isActive || event.pointerId !== this.activePointerId) {
                 return;
             }
@@ -82,16 +64,26 @@ export class PointerDragZoomController {
             }
         };
 
+        const onPointerUp = (event: PointerEvent) => {
+            doubleTap.registerRelease(event);
+            endGesture(event);
+        };
+
+        const onPointerCancel = (event: PointerEvent) => {
+            doubleTap.reset();
+            endGesture(event);
+        };
+
         element.addEventListener('pointerdown', onPointerDown, {passive: false});
         element.addEventListener('pointermove', onPointerMove as EventListener, {passive: false});
-        element.addEventListener('pointerup', endGesture);
-        element.addEventListener('pointercancel', endGesture);
+        element.addEventListener('pointerup', onPointerUp);
+        element.addEventListener('pointercancel', onPointerCancel);
 
         return () => {
             element.removeEventListener('pointerdown', onPointerDown as EventListener);
             element.removeEventListener('pointermove', onPointerMove as EventListener);
-            element.removeEventListener('pointerup', endGesture as EventListener);
-            element.removeEventListener('pointercancel', endGesture as EventListener);
+            element.removeEventListener('pointerup', onPointerUp);
+            element.removeEventListener('pointercancel', onPointerCancel);
         };
     }
 

@@ -154,6 +154,9 @@
 
     * {
         @apply border-border outline-ring/50;
+        /* Turns off page double-tap zoom, which iOS Safari allows despite user-scalable=no. Set on
+           everything because a scroll container stops its ancestors' touch-action from applying. */
+        touch-action: manipulation;
     }
 
     body {
